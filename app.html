@@ -2,7 +2,7 @@
 <html lang="ja">
 <head>
 <meta charset="UTF-8">
-<meta name="taxiops-build" content="20261129176">
+<meta name="taxiops-build" content="20261129177">
 <script src="capacitor.js"></script>
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>TAXI OPS</title>
@@ -1242,7 +1242,7 @@ body.light-base .analysis-body b{ color:#c0392b; }
   <div class="header">
     <div class="lamp"></div>
     <h1 style="font-family:'PT Mono',monospace;letter-spacing:.08em;">TAXI OPS</h1>
-    <span style="display:inline-flex;flex-direction:column;font-size:8.5px;line-height:1.15;color:var(--muted2);margin-left:1px;white-space:nowrap;"><span>v20261129-app176</span><span id="themeNameLbl" style="max-width:96px;overflow:hidden;text-overflow:ellipsis;opacity:.8;"></span></span>
+    <span style="display:inline-flex;flex-direction:column;font-size:8.5px;line-height:1.15;color:var(--muted2);margin-left:1px;white-space:nowrap;"><span>v20261129-app177</span><span id="themeNameLbl" style="max-width:96px;overflow:hidden;text-overflow:ellipsis;opacity:.8;"></span></span>
     <div style="position:relative;display:inline-flex;align-items:center;align-self:center;margin-left:2px;">
       <button id="themeToggleBtn" title="配色を選択" style="background:none;border:1px solid var(--border);border-radius:7px;padding:3px 7px;font-size:13px;line-height:1;vertical-align:middle;cursor:pointer;">🎨</button>
       <div id="themePickerPanel" style="display:none;position:absolute;top:calc(100% + 6px);left:0;z-index:30;background:var(--card);border:1px solid var(--border);border-radius:12px;padding:10px;box-shadow:0 10px 28px -8px rgba(0,0,0,.35);grid-template-columns:repeat(3,1fr);gap:10px;width:130px;"></div>
@@ -3590,6 +3590,74 @@ async function handleBulkReportDownload(){
   const text='#TAXI-OPS-REPORTS# '+n+'出番 '+dates[0]+'〜'+dates[dates.length-1]+'\n\n'+parts.join('\n\n')+'\n';
   saveBlobSmart(new Blob([text],{type:'text/plain'}), 'taxi-ops-reports_'+todayLocalStr()+'.txt', '日報を'+n+'出番分、ファイルに保存しました');
 }
+/* ---------- 日報ファイルの取り込み(app177): 「日報を全部まとめて保存」のファイルから、出番を復元する ----------
+   日報テキストは、キャンセル・B空転・定額負けの行がなく、障割・分割払いは合算済みなので、元の記録と完全には一致しない。既にある日付の出番は変えない */
+function parseReportBulk(text){
+  const out=[];
+  const blocks=String(text).replace(/\r/g,'').split(/\n(?==== \d{4}-\d{2}-\d{2} ===)/);
+  const pos=(la_lo)=>{ const m=/q=(-?[\d.]+),(-?[\d.]+)/.exec(la_lo||''); return m?{la:parseFloat(m[1]),lo:parseFloat(m[2])}:null; };
+  for(const b of blocks){
+    const mdate=/^=== (\d{4}-\d{2}-\d{2}) ===/.exec(b); if(!mdate) continue;
+    const date=mdate[1], lines=b.split('\n');
+    const h1=lines.find(l=>l.charAt(0)==='【')||'';
+    const mh=/出庫(\d{1,2}:\d{2})/.exec(h1), mr=/帰庫(\d{1,2}:\d{2})/.exec(h1);
+    if(!mh) continue;
+    const dep=parseTime(mh[1]); if(dep===null) continue;
+    const hi=lines.findIndex(l=>/^(迎車時刻|時刻)\t/.test(l)); if(hi<0) continue;
+    const H=lines[hi].split('\t'), ix=(n)=>H.indexOf(n);
+    const iT=ix('降車時刻')>=0?ix('降車時刻'):ix('時刻');
+    const iPuT=ix('迎車時刻'), iBdT=ix('乗車時刻');
+    const iTy=ix('種別'), iF=ix('運賃'), iTo=ix('高速代'), iFe=ix('手数料'), iD=ix('距離(km)'), iA=ix('実車距離(km)'), iP=ix('支払い'), iN=ix('備考');
+    const iPuA=ix('迎車ボタン地'), iBdA=ix('迎車地'), iDrA=ix('降車地'), iPuL=ix('迎車ボタン地リンク'), iBdL=ix('迎車地リンク'), iDrL=ix('降車地リンク');
+    if(iT<0||iTy<0||iF<0) continue;
+    const entries=[];
+    for(let k=hi+1;k<lines.length;k++){
+      const c=lines[k].split('\t');
+      if(!/^\d{1,2}:\d{2}$/.test((c[iT]||'').trim())) continue;
+      const t=parseTime(c[iT].trim()); if(t===null) continue;
+      const num=(i)=>{ const v=parseFloat(c[i]); return isNaN(v)?0:v; };
+      const toll=num(iTo), fee=num(iFe);
+      let note=(iN>=0?c[iN]:'')||''; const thanks=/サンキュー消費/.test(note); note=note.replace(/サンキュー消費/,'').trim();
+      const e={ id:Date.now()+'-'+Math.random().toString(36).slice(2,7)+k, time:t, fare:num(iF)+toll+fee, toll, fee, dist:num(iD),
+        type:c[iTy]||'GO', pay:((iP>=0?c[iP]:'')||'GOPay').split('+')[0], thanks, note, comment:null };
+      if(iA>=0 && c[iA]!=='' && c[iA]!==undefined && !isNaN(parseFloat(c[iA]))) e.actualDist=parseFloat(c[iA]);
+      const mk=(tIdx,aIdx,lIdx,tv)=>{
+        const ps=lIdx>=0?pos(c[lIdx]):null, ad=(aIdx>=0?(c[aIdx]||''):'').trim(), tt=(tIdx>=0&&c[tIdx])?parseTime(c[tIdx].trim()):tv;
+        if(!ps && !ad && (tt===null||tt===undefined||tIdx<0)) return null;
+        const o={}; if(tt!==null&&tt!==undefined) o.t=tt; if(ps){ o.la=ps.la; o.lo=ps.lo; } if(ad && ad.indexOf('座標')!==0) o.ad=ad; return o;
+      };
+      const pu=mk(iPuT,iPuA,iPuL), bd=mk(iBdT,iBdA,iBdL), dr=mk(-1,iDrA,iDrL,t);
+      if(pu && (pu.la!=null||pu.t!=null||pu.ad)) e.pu=pu;
+      if(bd && (bd.la!=null||bd.t!=null||bd.ad)) e.bd=bd;
+      if(dr && (dr.la!=null||dr.ad)) e.dr=dr;
+      entries.push(e);
+    }
+    if(!entries.length) continue;
+    entries.sort((a,b)=>a.time-b.time);
+    const rests=[], rl=lines.find(l=>l.indexOf('休憩\t')===0);
+    if(rl){ const re=/(\d{1,2}:\d{2})〜(\d{1,2}:\d{2})\(/g; let m; const base=evDayStart(date);
+      while((m=re.exec(rl))){ const a=parseTime(m[1]), z=parseTime(m[2]); if(a!==null&&z!==null) rests.push({s:(base+a*3600)*1000, e:(base+z*3600)*1000}); } }
+    out.push({date, st:{ depTime:dep, shiftDate:date, returnTime:mr?parseTime(mr[1]):null, entries, selType:'連配GO', selPay:'GOPay', goRank:null, renpaiStart:null, weather:null, startDist:0, endDist:null, rests }});
+  }
+  return out;
+}
+function importReportBulk(text){
+  const list=parseReportBulk(text);
+  if(!list.length){ toast('日報の出番が見つかりませんでした。「日報を全部まとめて保存」のファイルを選んでください'); return; }
+  const have=new Set(shiftDateKeysAll());
+  const add=list.filter(x=>!have.has(x.date));
+  if(!add.length){ toast('ファイルの'+list.length+'出番は、すべて保存済みの日付でした(変更なし)'); return; }
+  if(!window.confirm('ファイルの'+list.length+'出番のうち、まだない'+add.length+'出番('+add[0].date+'〜'+add[add.length-1].date+')を取り込みます。既にある日付の出番は変えません。\n※日報テキストにない情報(キャンセル等の行、分割払いの内訳)は戻りません。よろしいですか?')) return;
+  let n=0; for(const x of add){ try{ localStorage.setItem(LS_PREFIX+'shift:'+x.date, JSON.stringify(x.st)); n++; }catch(e){} }
+  toast(n+'出番を取り込みました');
+  setTimeout(()=>location.reload(), 800);
+}
+function pickReportFile(){
+  const inp=document.createElement('input'); inp.type='file'; inp.accept='.txt,text/plain'; inp.style.display='none';
+  document.body.appendChild(inp);
+  inp.onchange=async()=>{ const f=inp.files&&inp.files[0]; inp.remove(); if(!f) return; try{ importReportBulk(await f.text()); }catch(e){ toast('ファイルを読めませんでした'); } };
+  inp.click();
+}
 async function handleFullImportFile(file){
   try{ const raw=(await file.text()).trim(); if(raw.indexOf('#GYOTOU-FULL#')!==0){ toast('全データのファイルではありません'); return; } importFullBackupText(raw); }
   catch(e){ toast('ファイルを読めませんでした'); }
@@ -3659,6 +3727,9 @@ function renderSetup(){
             <button class="btn-ghost" id="updateCheckBtnS">🔄 今すぐ更新を確認</button>
             <button class="btn-ghost" id="updateDiscardBtnS">↩ 同梱版に戻す</button>
           </div>
+          <div class="footer-row">
+            <button class="btn-ghost" id="bulkImportBtnS">📥 日報ファイルを取り込む</button>
+          </div>
         </div>
         <div style="font-size:10px;color:var(--muted);text-align:center;padding:2px 0;">実行中の版: build ${window.__TAXIOPS?window.__TAXIOPS.build:'?'}(${window.__TAXIOPS&&window.__TAXIOPS.source==='remote'?'更新版':'同梱版'}) ・ 最後のバックアップ: ${(()=>{const a=backupAgeDays(); return a===null?'まだありません':(a<1?'今日':Math.floor(a)+'日前');})()}</div>
       </div>
@@ -3677,6 +3748,7 @@ function renderSetup(){
   document.getElementById('helpBtnS').onclick = openHelpModal;
   document.getElementById('healthBtnS').onclick = taxiopsTrackHealth;
   document.getElementById('saveDiagBtnS').onclick = taxiopsSaveDiag;
+  document.getElementById('bulkImportBtnS').onclick = pickReportFile;
   document.getElementById('updateCheckBtnS').onclick = ()=>taxiopsRunCheck(true);
   document.getElementById('updateDiscardBtnS').onclick = taxiopsDiscardAndReload;
   wireMoreSheet('S');
@@ -4705,6 +4777,7 @@ function renderMain(){
       </div>
       <div class="footer-row">
         <button class="btn-ghost" id="saveDiagBtn">🩺 保存機能の診断</button>
+        <button class="btn-ghost" id="bulkImportBtn">📥 日報ファイルを取り込む</button>
       </div>
     </div>
         <div style="font-size:10px;color:var(--muted);text-align:center;padding:2px 0;">実行中の版: build ${window.__TAXIOPS?window.__TAXIOPS.build:'?'}(${window.__TAXIOPS&&window.__TAXIOPS.source==='remote'?'更新版':'同梱版'}) ・ 最後のバックアップ: ${(()=>{const a=backupAgeDays(); return a===null?'まだありません':(a<1?'今日':Math.floor(a)+'日前');})()}</div>
@@ -4788,6 +4861,7 @@ function renderMain(){
   document.getElementById('updateCheckBtn').onclick = ()=>taxiopsRunCheck(true);
   document.getElementById('updateDiscardBtn').onclick = taxiopsDiscardAndReload;
   document.getElementById('saveDiagBtn').onclick = taxiopsSaveDiag;
+  document.getElementById('bulkImportBtn').onclick = pickReportFile;
   document.getElementById('helpBtn').onclick = openHelpModal;
   document.getElementById('healthBtn').onclick = taxiopsTrackHealth;
   document.getElementById('restListBtn').onclick = openRestModal;
