@@ -2000,7 +2000,7 @@ function openHelpModal(){
   const body=[
     det('はじめに(TAXI OPSとTAXI INTEL)', p('TAXI OPS(このアプリ)は、出庫から帰庫までの営業中に、運賃・距離・時刻・走行軌跡を記録して、その場で目標との差を見るためのアプリです。\n\nTAXI INTELは、乗務のあとに、Excelにまとめたデータを読み込んで、最新の出番を同じ曜日の過去と比べる分析アプリです。\n\n記録したデータは、この端末の中だけに保存されます。外に出る通信は、住所の取得(国土地理院)、地図の表示(地理院タイル)、更新の確認、INTEL本体の取得(初回と更新時)、トンネルなど測位のない区間を補う経路の検索(OSRM。区間の両端の位置だけを送ります)の5つだけです。'), true),
     det('1日の流れ', p('1. 出庫: 出番日と出庫時刻を入れて、ボタン列の左端の「出庫」を押します。走行軌跡の記録が自動で始まります(通知に「記録中」)。最初の画面の「⋯ その他」からも、設定・使い方・診断が開けます。\n2. 営業中: お客さんごとに、迎車 → 乗車 → 降車のボタンを押します(時刻と位置が残ります)。降車したら「記録する」で、代金・距離・種別・支払いを入れます。\n3. 休憩: 自動で数えます(下の「休憩」を参照)。\n4. 帰庫: 「⋯」→「乗務終了・まとめを見る」→ 帰庫時刻を入れます。\n5. まとめ画面: 日報コピー、画像の保存(①②)、「🗺 走行軌跡を見る」。最後に「✕」で次の出番へ。')),
-    det('営業中の画面の見方', p('・時間帯別の目標: 「◯時迄に¥◯」が、いまの時間帯の目標です。\n・距離の目標: ◯kmごとに¥◯のペースに対する差です。\n・「走行距離 ▸降車時点」または「📏 距離確認」ボタンを押すと、直近の降車時点の距離(メーター系と、GPSの実車・迎車・空車別)が出ます。\n・乗車ボタンを押し忘れても、あとから記録の編集で「迎車・乗車の時刻」を入れられます。\n・記録一覧に「⚠乗車時刻なし」が出た記録は、地図の線が灰色になります。時刻を入れると色が付きます。\n・「⋯」→「📡 無線が鳴った場所」で、過去の出番で無線(連配GO・GO・自社無線)が鳴ったときにいた場所(迎車ボタンを押した地点)を、今の時刻の前後・町名ごとに集計して見られます。今の位置からの距離つきで、近い順にも並べ替えられます。')),
+    det('営業中の画面の見方', p('・時間帯別の目標: 「◯時迄に¥◯」が、いまの時間帯の目標です。\n・距離の目標: ◯kmごとに¥◯のペースに対する差です。\n・「走行距離 ▸降車時点」または「📏 距離確認」ボタンを押すと、直近の降車時点の距離(メーター系と、GPSの実車・迎車・空車別)が出ます。\n・乗車ボタンを押し忘れても、あとから記録の編集で「迎車・乗車の時刻」を入れられます。\n・記録一覧に「⚠乗車時刻なし」が出た記録は、地図の線が灰色になります。時刻を入れると色が付きます。')),
     det('休憩', p('・休憩は自動で数えます。完全停止して10分たつと休憩が始まり、走り出すと止まって記録されます(軌跡の記録が動いているときだけ。乗車中・帰庫後は始まりません。走り出した地点が300m以上離れていたら、測位が途切れたとみなして記録しません)。\n・出庫してから走り出すまでの待ちも、10分以上なら休憩です。\n・画面の「休憩」の表示は、押すと記録の確認・修正が開きます。違っていたら、そこで削除できます。\n・休憩として数えるのは、設定した最短時間(初期値10分)以上のときだけです。\n・休憩中に迎車・乗車のボタンを押すと、休憩は自動で止まります(降車では止まりません)。\n・記録の確認・修正は「⋯」→「☕ 休憩の記録・修正」。日報コピーの末尾に、休憩の行が付きます。')),
     det('地図・軌跡・動画', p('・「📍」で、1日の走行軌跡の地図が開きます。線の色は、赤=実車、黄=迎車、青=空車、灰=乗車時刻が未入力です。\n・矢印は、迎車ボタン(黄)・乗車(赤)・降車(青)を押した地点で、向きは進行方向です。タップすると住所が出ます。タクシーの絵は、現在地と終点です(上から見た形で、進行方向に向きます。曲がり角ではなめらかに回ります)。\n・「▶」で、1日の走行を約30秒に縮めて再生します。\n・「🎬」を押すと、動画にする範囲(開始・終了の時刻)を聞かれます。初期値は出庫〜帰庫の時刻で、手入力で変えられます(24時を過ぎる時刻は2510のように入れます)。その範囲の再生を約30秒の小さい動画にして、ギャラリーの「TAXI-OPS」アルバムに保存します(名前は TAXI_OPS_日付)。録っている間は、画面を閉じないでください。\n・「📸 保存」で、地図を画像にします。\n・住所が空の地点、灰色の区間(乗車時刻のない記録)、距離が未入力の記録は、「⋯」→「🔍 記録の点検」で、1つの画面にまとめて出ます。そこで、住所の取得や、GPSでの距離の補完もできます(過去の出番は、詳細の「🔍 記録の点検」)。')),
     det('まとめ画面と画像', p('・出番のまとめ(売上・組数・時間単価・月間累計・目標との差・無線関連・運賃帯)が出ます。\n・「📸 ①ミドル・ロングまで」と「②」で、スマホの画面にそのまま収まる縦横比の画像を作れます(上のステータスバーと下のボタン欄の分は、余白として空けてあります)。\n・画像は、ギャラリーの「TAXI-OPS」アルバムに、①②③④の順に並ぶように保存されます。Xに投稿するときは、画像ボタン→「コレクション」→「TAXI-OPS」を開いて、①→④の順にタップして選びます(選んだ順が投稿の順になります)。\n・過去の出番は「履歴」から開けます。記録や時刻は、あとから直せます。')),
@@ -4653,11 +4653,13 @@ function renderMain(){
     </div>
     <div class="footer-row">
       <button class="btn-ghost" id="openIntelBtn2">📊 INTEL(Excel)</button>
-      <button class="btn-ghost" id="hotBtn">📡 無線が鳴った場所</button>
     </div>
     <div class="footer-row">
       <button class="btn-ghost" id="restListBtn">☕ 休憩の記録・修正</button>
       <button class="btn-ghost" id="distListBtn">📏 距離確認</button>
+    </div>
+    <div class="footer-row">
+      <button class="btn-ghost" id="spotBtn">📍 迎車スポット(今の時間帯)</button>
     </div>
     <div class="footer-row">
       <button class="btn-ghost" id="checkHubBtn">🔍 記録の点検</button>
@@ -4777,13 +4779,13 @@ function renderMain(){
   document.getElementById('rankMenuBtn').onclick = openRankModal;
   document.getElementById('distCell').onclick = openDistModal;
   document.getElementById('distListBtn').onclick = openDistModal;
+  document.getElementById('spotBtn').onclick = ()=>{ spotShift=0; openSpotModal(); };
   document.getElementById('checkHubBtn').onclick = ()=>openCheckHub();
   wireMoreSheet();
   document.getElementById('fullImportBtn2').onclick = ()=>document.getElementById('fullImportInput2').click();
   document.getElementById('fullImportInput2').onchange = (ev)=>{ const f=ev.target.files && ev.target.files[0]; ev.target.value=''; if(f) handleFullImportFile(f); };
   document.getElementById('openHistoryBtn2').onclick = ()=>{ historyMode = true; historyDetailDate = null; render(); };
   document.getElementById('openIntelBtn2').onclick = openIntel;
-  document.getElementById('hotBtn').onclick = openHotModal;
 }
 
 // 「グラフ」「サマリー」の全画面シート(管理メニューと同じ重ね表示)
@@ -6947,79 +6949,65 @@ function openSettingsModal(){
     setTimeout(()=>{ location.reload(); }, 700);
   };
 }
-/* ---------- 無線が鳴った場所(app171): 過去の出番の「迎車ボタン地」(=無線が鳴ったとき自分がいた場所)を、今の時刻の前後・町名ごとに集計 ---------- */
-const HOT_TYPES=['連配GO','GO','自社無線'];
-let hotWin=1, hotSame=true, hotSort='cnt';
-function hotArea(ad){ return String(ad||'').replace(/[〇一二三四五六七八九十]+丁目$/,'').replace(/[0-9０-９]+丁目$/,''); }
-function hotActive(){ return !!(state&&state.shiftDate&&state.depTime!==null&&state.depTime!==undefined); }
-function hotNowH(){ if(hotActive()) return evNowH(); const n=new Date(); let h=n.getHours()+n.getMinutes()/60; if(h<5) h+=24; return h; }
-function hotCollect(){
-  const out=[], cur=hotActive()?state.shiftDate:null;
+/* ---------- 迎車スポット(app171): 過去の「迎車ボタン地」を、今の時間帯前後で場所別に集計 ---------- */
+let spotWin=60, spotShift=0, spotSame=true;
+function spotCollect(){
+  const RADIO=['連配GO','GO','自社無線'], out=[];
   shiftDateKeysAll().forEach(d=>{
-    const st=(d===cur)?state:loadShiftByDate(d); if(!st||!st.entries) return;
-    const rest=isRestDayStr(d), seen=new Set();
-    st.entries.slice().sort((a,b)=>a.time-b.time).forEach(e=>{
-      if(!HOT_TYPES.includes(e.type||'連配GO') || e.pay==='障割' || !e.pu || e.pu.t==null || !e.pu.ad) return;
-      if(seen.has(e.time)) return; seen.add(e.time);
-      const cx=(e.pay==='キャンセル'||e.pay==='B空転'||e.pay==='定額負け');
-      out.push({d, t:e.pu.t, la:e.pu.la, lo:e.pu.lo, area:hotArea(e.pu.ad), rest, cx, fare:cx?0:netFare(e)});
+    const st=(state&&state.shiftDate===d&&state.depTime!==null&&state.depTime!==undefined)?state:loadShiftByDate(d);
+    if(!st||!st.entries) return;
+    const seen=new Set();
+    st.entries.forEach(e=>{
+      if(e.pay==='障割'||!e.pu||e.pu.la==null||e.pu.t==null) return;
+      if(RADIO.indexOf(e.type||'連配GO')<0) return;
+      const k=e.pu.t.toFixed(4); if(seen.has(k)) return; seen.add(k);
+      out.push({d,t:e.pu.t,la:e.pu.la,lo:e.pu.lo,ad:e.pu.ad||'',fare:netFare(e)});
     });
   });
   return out;
 }
-function hotRank(pos){
-  const items=hotCollect(), now=hotNowH(), base=hotActive()?state.shiftDate:todayLocalStr(), rest=isRestDayStr(base);
-  const same=items.filter(x=>!hotSame||x.rest===rest);
-  const pick=same.filter(x=>Math.abs(x.t-now)<=hotWin);
-  const m=new Map();
-  pick.forEach(x=>{
-    let a=m.get(x.area); if(!a){ a={area:x.area,n:0,days:new Set(),sla:0,slo:0,c:0,fare:0,fn:0,ts:[]}; m.set(x.area,a); }
-    a.n++; a.days.add(x.d); if(x.la!=null){ a.sla+=x.la; a.slo+=x.lo; a.c++; } if(!x.cx){ a.fare+=x.fare; a.fn++; } a.ts.push(x.t);
-  });
-  const rows=[...m.values()].map(a=>{
-    const la=a.c?a.sla/a.c:null, lo=a.c?a.slo/a.c:null;
-    return {area:a.area,n:a.n,days:a.days.size,la,lo,avg:a.fn?a.fare/a.fn:null,ts:a.ts.sort((p,q)=>p-q),km:(pos&&la!=null)?trackDistM(pos,{la,lo})/1000:null};
-  });
-  if(hotSort==='near' && pos) rows.sort((p,q)=>(p.km==null?1e9:p.km)-(q.km==null?1e9:q.km)||q.days-p.days);
-  else rows.sort((p,q)=>q.days-p.days||q.n-p.n);
-  return {rows,total:pick.length,shifts:new Set(same.map(x=>x.d)).size,now,rest};
-}
-function openHotModal(){
+function openSpotModal(){
   closeBackupModal();
+  const n=new Date();
+  let nowH=n.getHours()+n.getMinutes()/60;
+  if(state&&state.shiftDate&&state.depTime!==null&&state.depTime!==undefined){ try{ nowH=evNowH(); }catch(e){} }
+  else if(nowH<5) nowH+=24;
+  const c=nowH+spotShift, half=spotWin/60;
+  const todayRest=isRestDayStr((state&&state.shiftDate)||todayLocalStr());
+  const all=spotCollect();
+  const allDates=new Set(all.map(x=>x.d));
+  const rows=all.filter(x=>Math.abs(x.t-c)<=half && (!spotSame || isRestDayStr(x.d)===todayRest));
+  const g=new Map();
+  rows.forEach(x=>{
+    const town=x.ad ? x.ad.replace(/[〇一二三四五六七八九十]+丁目$/,'') : ('座標'+x.la.toFixed(2)+','+x.lo.toFixed(2));
+    let o=g.get(town); if(!o){ o={town,n:0,days:new Set(),la:0,lo:0,fare:0,ts:[]}; g.set(town,o); }
+    o.n++; o.days.add(x.d); o.la+=x.la; o.lo+=x.lo; o.fare+=x.fare; o.ts.push(x.t);
+  });
+  const here=(typeof evNowPos==='function')?evNowPos():null;
+  const list=[...g.values()].map(o=>{ o.la/=o.n; o.lo/=o.n; o.km=here?trackDistM(here,{la:o.la,lo:o.lo})/1000:null; return o; })
+    .sort((a,b)=>b.days.size-a.days.size||b.n-a.n).slice(0,12);
   const ov=document.createElement('div'); ov.id='backupModal';
   ov.style.cssText='position:fixed;left:0;right:0;top:0;bottom:0;background:rgba(0,0,0,.72);z-index:600;display:flex;align-items:center;justify-content:center;padding:14px;';
+  const sb=(id,label,on)=>'<button class="btn-ghost" id="'+id+'" style="flex:1;padding:7px 2px;font-size:12px;'+(on?'font-weight:700;border-color:var(--amber);color:var(--amber);':'')+'">'+label+'</button>';
+  const body=list.length ? list.map(o=>{
+    const ts=o.ts.slice().sort((a,b)=>a-b).map(fmtTime).join(' ');
+    return '<div style="padding:6px 0;border-bottom:1px solid var(--border);"><div style="display:flex;justify-content:space-between;gap:8px;font-size:13px;color:var(--text);"><b><a href="https://maps.google.com/?q='+o.la.toFixed(5)+','+o.lo.toFixed(5)+'" target="_blank" style="color:var(--text);">'+o.town+'</a></b><span style="white-space:nowrap;"><b>'+o.days.size+'出番</b> / '+o.n+'件</span></div><div style="font-size:10.5px;color:var(--muted);">平均運賃¥'+fmtYen(o.fare/o.n)+(o.km!=null?' ・ ここから約'+o.km.toFixed(1)+'km':'')+' ・ '+ts+'</div></div>';
+  }).join('') : '<div style="font-size:12px;color:var(--muted);padding:8px 0;">この条件に当たる迎車ボタンの記録がありません。幅を広げるか、曜日の絞り込みを外してください。</div>';
+  ov.innerHTML='<div style="width:100%;max-width:440px;max-height:92vh;overflow:auto;background:var(--card);border:1px solid var(--border);border-radius:14px;padding:14px;display:flex;flex-direction:column;gap:8px;box-shadow:0 10px 40px rgba(0,0,0,.5);">'
+    +'<div style="font-weight:700;font-size:15px;color:var(--text);">📍 迎車スポット <span style="font-weight:400;font-size:12px;color:var(--muted);">'+fmtTime(c)+' 前後±'+spotWin+'分</span></div>'
+    +'<div style="font-size:11px;color:var(--muted);line-height:1.5;">過去の出番で、連配GO・GO・自社無線の迎車ボタンを押した場所です(出番数が多い順)。自分が走った場所だけの記録なので、参考の目安です。</div>'
+    +'<div style="display:flex;gap:6px;">'+sb('spW30','±30分',spotWin===30)+sb('spW60','±60分',spotWin===60)+sb('spW90','±90分',spotWin===90)+'</div>'
+    +'<div style="display:flex;gap:6px;">'+sb('spPrev','−1時間',false)+sb('spNow','今の時刻',spotShift===0)+sb('spNext','+1時間',false)+'</div>'
+    +'<div style="display:flex;gap:6px;">'+sb('spSame',(todayRest?'土日祝':'平日')+'だけ',spotSame)+'</div>'
+    +'<div style="font-size:11px;color:var(--text);">対象 '+rows.length+'件(全'+allDates.size+'出番中)</div>'
+    +body+'<button class="btn-ghost" id="bkClose" style="margin-top:6px;">閉じる</button></div>';
   document.body.appendChild(ov);
+  document.getElementById('bkClose').onclick=closeBackupModal;
   ov.addEventListener('click',(ev)=>{ if(ev.target===ov) closeBackupModal(); });
-  let pos=null; const f=trackDiag&&trackDiag.lastFix; if(f && Date.now()/1000-f.t<=180) pos={la:f.la,lo:f.lo};
-  let locTried=!!pos;
-  const paint=()=>{
-    const r=hotRank(pos);
-    const tb=(on,txt,id)=>'<button class="btn-ghost" id="'+id+'" style="flex:1;padding:6px 2px;font-size:11px;'+(on?'font-weight:700;color:var(--amber);border-color:var(--amber);':'')+'">'+txt+'</button>';
-    const rows=r.rows.slice(0,10).map((x,i)=>{
-      const tms=x.ts.slice(0,4).map(t=>fmtTime(t)).join(' ')+(x.ts.length>4?' …':'');
-      const link=x.la!=null?' ・ <a href="https://maps.google.com/?q='+x.la.toFixed(5)+','+x.lo.toFixed(5)+'" target="_blank" rel="noopener" style="color:var(--amber);">地図</a>':'';
-      return '<div style="padding:6px 0;border-bottom:1px solid var(--border);"><div style="display:flex;justify-content:space-between;gap:8px;font-size:14px;color:var(--text);"><b>'+(i+1)+'. '+x.area+'</b><span style="font-family:\'PT Mono\',monospace;white-space:nowrap;">'+x.days+'日/'+x.n+'件</span></div><div style="font-size:11px;color:var(--muted);">'+(x.km!=null?'今の位置から'+x.km.toFixed(1)+'km ・ ':'')+(x.avg!=null?'平均¥'+fmtYen(x.avg)+' ・ ':'')+tms+link+'</div></div>';
-    }).join('');
-    ov.innerHTML='<div style="width:100%;max-width:440px;max-height:92vh;overflow:auto;background:var(--card);border:1px solid var(--border);border-radius:14px;padding:14px;display:flex;flex-direction:column;gap:8px;box-shadow:0 10px 40px rgba(0,0,0,.5);">'
-      +'<div style="font-weight:700;font-size:15px;color:var(--text);">📡 無線が鳴った場所</div>'
-      +'<div style="font-size:11px;color:var(--muted);line-height:1.5;">過去の出番で、連配GO・GO・自社無線の迎車ボタンを押した地点(=鳴ったときにいた場所)を集計しています。<br>対象 '+fmtTime(Math.max(0,r.now-hotWin))+'〜'+fmtTime(r.now+hotWin)+' ・ '+(hotSame?(r.rest?'土日祝':'平日')+'の出番のみ':'すべての出番')+' ・ '+r.shifts+'出番 '+r.total+'件</div>'
-      +'<div style="display:flex;gap:6px;">'+tb(hotWin===1,'前後1時間','hwA')+tb(hotWin===2,'前後2時間','hwB')+tb(hotSame,(r.rest?'土日祝':'平日')+'だけ','hsA')+tb(!hotSame,'全部','hsB')+'</div>'
-      +'<div style="display:flex;gap:6px;">'+tb(hotSort==='cnt','回数順','hoA')+tb(hotSort==='near','近い順'+((!pos&&locTried)?'(位置なし)':(!pos?'(取得中)':'')),'hoB')+'</div>'
-      +(rows||'<div style="font-size:12px;color:var(--muted);padding:8px 0;">この条件に当てはまる記録がありません。時間幅や「全部」に切り替えてみてください。</div>')
-      +(r.shifts<10?'<div style="font-size:10px;color:var(--muted2);">※出番が'+r.shifts+'件分なので、傾向はまだ偏ります(10出番以上で安定)。</div>':'')
-      +'<button class="btn-ghost" id="bkClose" style="margin-top:6px;">閉じる</button></div>';
-    const on=(id,fn)=>{ const b=document.getElementById(id); if(b) b.onclick=()=>{ fn(); paint(); }; };
-    on('hwA',()=>{hotWin=1;}); on('hwB',()=>{hotWin=2;}); on('hsA',()=>{hotSame=true;}); on('hsB',()=>{hotSame=false;});
-    on('hoA',()=>{hotSort='cnt';}); on('hoB',()=>{ if(pos) hotSort='near'; else toast('現在地を取得できていません'); });
-    document.getElementById('bkClose').onclick=closeBackupModal;
-  };
-  paint();
-  if(!pos && navigator.geolocation){
-    navigator.geolocation.getCurrentPosition(
-      (q)=>{ pos={la:q.coords.latitude,lo:q.coords.longitude}; locTried=true; if(document.getElementById('backupModal')===ov) paint(); },
-      ()=>{ locTried=true; if(document.getElementById('backupModal')===ov) paint(); },
-      {enableHighAccuracy:true,timeout:6000,maximumAge:60000});
-  }
+  const on=(id,f)=>{ document.getElementById(id).onclick=()=>{ f(); openSpotModal(); }; };
+  on('spW30',()=>{spotWin=30;}); on('spW60',()=>{spotWin=60;}); on('spW90',()=>{spotWin=90;});
+  on('spPrev',()=>{spotShift-=1;}); on('spNext',()=>{spotShift+=1;}); on('spNow',()=>{spotShift=0;});
+  on('spSame',()=>{spotSame=!spotSame;});
 }
 function openRestModal(){
   closeBackupModal();
