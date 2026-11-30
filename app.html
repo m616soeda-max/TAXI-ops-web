@@ -2,7 +2,7 @@
 <html lang="ja">
 <head>
 <meta charset="UTF-8">
-<meta name="taxiops-build" content="20261129183">
+<meta name="taxiops-build" content="20261129184">
 <script src="capacitor.js"></script>
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>TAXI OPS</title>
@@ -1242,7 +1242,7 @@ body.light-base .analysis-body b{ color:#c0392b; }
   <div class="header">
     <div class="lamp"></div>
     <h1 style="font-family:'PT Mono',monospace;letter-spacing:.08em;">TAXI OPS</h1>
-    <span style="display:inline-flex;flex-direction:column;font-size:8.5px;line-height:1.15;color:var(--muted2);margin-left:1px;white-space:nowrap;"><span>v20261129-app183</span><span id="themeNameLbl" style="max-width:96px;overflow:hidden;text-overflow:ellipsis;opacity:.8;"></span></span>
+    <span style="display:inline-flex;flex-direction:column;font-size:8.5px;line-height:1.15;color:var(--muted2);margin-left:1px;white-space:nowrap;"><span>v20261129-app184</span><span id="themeNameLbl" style="max-width:96px;overflow:hidden;text-overflow:ellipsis;opacity:.8;"></span></span>
     <div style="position:relative;display:inline-flex;align-items:center;align-self:center;margin-left:2px;">
       <button id="themeToggleBtn" title="配色を選択" style="background:none;border:1px solid var(--border);border-radius:7px;padding:3px 7px;font-size:13px;line-height:1;vertical-align:middle;cursor:pointer;">🎨</button>
       <div id="themePickerPanel" style="display:none;position:absolute;top:calc(100% + 6px);left:0;z-index:30;background:var(--card);border:1px solid var(--border);border-radius:12px;padding:10px;box-shadow:0 10px 28px -8px rgba(0,0,0,.35);grid-template-columns:repeat(3,1fr);gap:10px;width:130px;"></div>
@@ -1294,6 +1294,7 @@ let state = { depTime:null, shiftDate:null, returnTime:null, entries:[], selType
 const DEFAULT_START_TIME = 7.5; // 出庫・連配開始のデフォルト時刻(07:30)。開始前の画面で修正可能
 let setupDefaultsApplied = false; // 開始前画面の初期値(連配開始7:30)を今回の入力で適用済みか
 let summaryMode = false;
+let previewMode = false; // 確認モード(出庫せずに画面を試す。何も保存せず、軌跡も記録しない)
 let editingId = null;
 let pendingElsePayConfirm = false; // 「それ以外」誤タップ防止用のダブルタップ確認状態
 let autoTimeVal = null;   // 支払い種別チップで自動入力した降車時刻(app103)
@@ -1502,7 +1503,7 @@ function fmtDateLabel(dateStr){
 /* ---------- persistence (localStorage: ダウンロードして単体で開いても保存されるように) ---------- */
 const LS_PREFIX = 'andon-meter:';
 async function saveState(){
-  if(!state.shiftDate) return;
+  if(!state.shiftDate || previewMode) return;
   try{
     localStorage.setItem(LS_PREFIX+'shift:'+state.shiftDate, JSON.stringify(state));
     localStorage.setItem(LS_PREFIX+'current-shift', state.shiftDate);
@@ -2283,7 +2284,8 @@ function render(){
   try{ syncTracking(); }catch(e){}
 }
 function renderCore(){
-  const dateLabel = state.depTime!==null ? (fmtDateLabel(state.shiftDate)+'<br>出庫'+fmtTime(state.depTime)) : '';
+  if(previewMode && state.depTime===null) previewMode=false;
+  const dateLabel = state.depTime!==null ? (fmtDateLabel(state.shiftDate)+'<br>'+(previewMode?'<span style="color:var(--red);font-weight:700;">確認中 ✕終了</span>':'出庫'+fmtTime(state.depTime))) : '';
   document.getElementById('dateLabel').innerHTML = dateLabel;
   if(historyMode){
     document.getElementById('setupView').style.display='none';
@@ -3789,6 +3791,22 @@ async function handleFullImportFile(file){
   try{ const raw=(await file.text()).trim(); if(raw.indexOf('#GYOTOU-FULL#')!==0){ toast('全データのファイルではありません'); return; } importFullBackupText(raw); }
   catch(e){ toast('ファイルを読めませんでした'); }
 }
+function startPreview(){
+  const t = parseTime(document.getElementById('depInput').value);
+  if(t===null){ toast('出庫時刻の形式が正しくありません(例: 0730)'); return; }
+  previewMode = true; skipDraftOnce = true;
+  state.depTime = t; state.shiftDate = document.getElementById('dateInput').value || todayLocalStr();
+  state.entries = []; state.returnTime = null; state.evPu = state.evBd = state.evDr = null; state.rests = []; state.restRun = null;
+  state.startDist = 0; state.endDist = null; state.selType = '連配GO'; state.selPay = 'GOPay'; state.selThanks = false;
+  editingId = null; mainViewMode = 'form'; setupDefaultsApplied = false;
+  render();
+  toast('確認モード: 保存も軌跡の記録もしません。右上の「確認中 ✕終了」で戻ります', 4000);
+}
+function exitPreview(){
+  previewMode = false; summaryMode = false; historyMode = false; editingId = null; skipDraftOnce = true; mainViewMode = 'form';
+  state = {depTime:null, shiftDate:null, returnTime:null, entries:[], selType:'連配GO', selPay:'GOPay', goRank:null, renpaiStart:null, weather:null};
+  render(); toast('確認モードを終了しました');
+}
 function renderSetup(){
   // 連配開始の初期値を07:30に(最初の描画時のみ。以後にクリア・修正した値は上書きしない)
   if(!setupDefaultsApplied){
@@ -3831,7 +3849,10 @@ function renderSetup(){
         <button class="btn-ghost" id="fullSaveBtn" style="flex:1;font-size:12px;padding:10px 4px;white-space:nowrap;">💾 全データを保存</button>
         <button class="btn-ghost" id="fullImportBtn" style="flex:1;font-size:12px;padding:10px 4px;white-space:nowrap;">📥 全データを取り込む</button>
       </div>
-      <button class="btn-ghost" id="moreMenuBtnS" style="width:100%;margin-top:8px;font-size:12px;padding:10px 4px;">⋯ その他(設定・使い方・診断)</button>
+      <div style="display:flex;gap:8px;margin-top:8px;">
+        <button class="btn-ghost" id="previewStartBtn" style="flex:1;font-size:12px;padding:10px 4px;white-space:nowrap;">👀 画面確認</button>
+        <button class="btn-ghost" id="moreMenuBtnS" style="flex:1;font-size:12px;padding:10px 4px;white-space:nowrap;">⋯ その他</button>
+      </div>
       <p class="setup-hint" style="font-size:10px;color:var(--muted);margin:6px 0 0;line-height:1.4;">全データ = 過去の出番と設定(バックアップ・引っ越し用)</p>
       <input type="file" id="fullImportInput" style="display:none;">
     </div>
@@ -3874,6 +3895,7 @@ function renderSetup(){
   document.getElementById('weatherTapArea').onclick = openWeatherModal;
   document.getElementById('openHistoryBtn').onclick = ()=>{ historyMode = true; historyDetailDate = null; render(); };
   document.getElementById('openIntelBtn').onclick = openIntel;
+  document.getElementById('previewStartBtn').onclick = startPreview;
   document.getElementById('settingsBtnS').onclick = openSettingsModal;
   document.getElementById('helpBtnS').onclick = openHelpModal;
   document.getElementById('healthBtnS').onclick = taxiopsTrackHealth;
@@ -5796,6 +5818,7 @@ function renderSummary(){
   document.getElementById('summaryListToggleBtn').onclick = ()=>{ summaryListExpanded = !summaryListExpanded; renderSummary(); };
   document.getElementById('summaryCloseBtn').onclick = async ()=>{
     commitMonthRevenue(state.shiftDate, s.pureTotal, s.pureTotal/TAX_RATE);
+    previewMode = false;
     summaryMode = false;
     editingId = null; skipDraftOnce = true;
     await clearCurrentPointer();
@@ -6769,6 +6792,7 @@ function trackReleaseWake(){ try{ if(trackWakeLock) trackWakeLock.release(); }ca
 
 // 出庫済みで帰庫時刻が未入力の出番だけ記録する(出番日基準で26時間を超えた放置出番は記録しない)
 function trackShouldRun(){
+  if(previewMode) return false;
   return !!(state && state.depTime!==null && state.depTime!==undefined && state.shiftDate
     && (state.returnTime===null || state.returnTime===undefined)
     && depElapsedMin(state.depTime) < 26*60
@@ -8264,6 +8288,7 @@ function trackButtonRowHTML(btnId){
     else applyTheme('amber');
   }catch(e){ applyTheme('amber'); }
   document.getElementById('trackBtn').onclick = ()=>openTrackViewer();
+  document.getElementById('dateLabel').onclick = ()=>{ if(previewMode) showConfirm('確認モードを終了しますか?(入力した内容は消えます。保存されていません)', exitPreview); };
   const resumed = await tryResume();
   render();
   if(resumed){ toast('前回の出番を再開しました'); if(!summaryMode) focusFirstInput(); }
