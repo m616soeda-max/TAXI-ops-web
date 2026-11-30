@@ -2,7 +2,7 @@
 <html lang="ja">
 <head>
 <meta charset="UTF-8">
-<meta name="taxiops-build" content="20261129181">
+<meta name="taxiops-build" content="20261129183">
 <script src="capacitor.js"></script>
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>TAXI OPS</title>
@@ -1242,7 +1242,7 @@ body.light-base .analysis-body b{ color:#c0392b; }
   <div class="header">
     <div class="lamp"></div>
     <h1 style="font-family:'PT Mono',monospace;letter-spacing:.08em;">TAXI OPS</h1>
-    <span style="display:inline-flex;flex-direction:column;font-size:8.5px;line-height:1.15;color:var(--muted2);margin-left:1px;white-space:nowrap;"><span>v20261129-app181</span><span id="themeNameLbl" style="max-width:96px;overflow:hidden;text-overflow:ellipsis;opacity:.8;"></span></span>
+    <span style="display:inline-flex;flex-direction:column;font-size:8.5px;line-height:1.15;color:var(--muted2);margin-left:1px;white-space:nowrap;"><span>v20261129-app183</span><span id="themeNameLbl" style="max-width:96px;overflow:hidden;text-overflow:ellipsis;opacity:.8;"></span></span>
     <div style="position:relative;display:inline-flex;align-items:center;align-self:center;margin-left:2px;">
       <button id="themeToggleBtn" title="配色を選択" style="background:none;border:1px solid var(--border);border-radius:7px;padding:3px 7px;font-size:13px;line-height:1;vertical-align:middle;cursor:pointer;">🎨</button>
       <div id="themePickerPanel" style="display:none;position:absolute;top:calc(100% + 6px);left:0;z-index:30;background:var(--card);border:1px solid var(--border);border-radius:12px;padding:10px;box-shadow:0 10px 28px -8px rgba(0,0,0,.35);grid-template-columns:repeat(3,1fr);gap:10px;width:130px;"></div>
@@ -3669,6 +3669,122 @@ function pickReportFile(){
   inp.onchange=async()=>{ const f=inp.files&&inp.files[0]; inp.remove(); if(!f) return; try{ importReportBulk(await f.text()); }catch(e){ toast('ファイルを読めませんでした'); } };
   inp.click();
 }
+/* ---------- Excelの乗車地を、既存の記録に足す(app181) ----------
+   年月日・時刻(乗車-降車)・乗車地・運賃の列があるExcelを、アプリの中で読む(zipとXMLを自前で解く。外部ライブラリなし・通信なし)。
+   アプリの記録と、日付+降車時刻(±1分)+運賃で突き合わせ、乗車地の住所と乗車時刻が空の記録にだけ足す(座標はないので住所のみ) */
+function xlU16(d,o){ return d[o]|(d[o+1]<<8); }
+function xlU32(d,o){ return (d[o]|(d[o+1]<<8)|(d[o+2]<<16)|(d[o+3]<<24))>>>0; }
+async function xlInflate(bytes){
+  const ds=new DecompressionStream('deflate-raw');
+  return new Uint8Array(await new Response(new Blob([bytes]).stream().pipeThrough(ds)).arrayBuffer());
+}
+async function xlUnzip(buf){
+  const d=new Uint8Array(buf); let e=d.length-22;
+  while(e>=0 && xlU32(d,e)!==0x06054b50) e--;
+  if(e<0) throw new Error('xlsxファイルではありません');
+  const n=xlU16(d,e+10); let p=xlU32(d,e+16); const files={};
+  for(let i=0;i<n;i++){
+    if(xlU32(d,p)!==0x02014b50) break;
+    const meth=xlU16(d,p+10), cs=xlU32(d,p+20), nl=xlU16(d,p+28), el=xlU16(d,p+30), cl=xlU16(d,p+32), lo=xlU32(d,p+42);
+    files[new TextDecoder().decode(d.subarray(p+46,p+46+nl))]={meth,cs,lo};
+    p+=46+nl+el+cl;
+  }
+  const get=async(name)=>{
+    const f=files[name]; if(!f) return null;
+    const s=f.lo+30+xlU16(d,f.lo+26)+xlU16(d,f.lo+28), raw=d.subarray(s,s+f.cs);
+    return new TextDecoder().decode(f.meth===0?raw:await xlInflate(raw));
+  };
+  return {files,get};
+}
+function xlUnesc(t){ return t.replace(/&lt;/g,'<').replace(/&gt;/g,'>').replace(/&quot;/g,'"').replace(/&apos;/g,"'").replace(/&#(\d+);/g,(m,c)=>String.fromCharCode(+c)).replace(/&amp;/g,'&'); }
+function xlCol(s){ let n=0; for(const ch of s) n=n*26+ch.charCodeAt(0)-64; return n-1; }
+async function xlReadSheet(buf){
+  const z=await xlUnzip(buf);
+  const ss=[], sx=await z.get('xl/sharedStrings.xml');
+  if(sx){ const re=/<si[^>]*>([\s\S]*?)<\/si>/g; let m; while((m=re.exec(sx))){ let t='', q; const r2=/<t[^>]*>([\s\S]*?)<\/t>/g; while((q=r2.exec(m[1]))) t+=q[1]; ss.push(xlUnesc(t)); } }
+  const name=Object.keys(z.files).filter(n=>/^xl\/worksheets\/sheet\d+\.xml$/.test(n)).sort((a,b)=>parseInt(a.match(/\d+/)[0])-parseInt(b.match(/\d+/)[0]))[0];
+  if(!name) throw new Error('シートが見つかりません');
+  const xml=await z.get(name), rows=[], re=/<c r="([A-Z]+)(\d+)"([^>]*?)(?:\/>|>([\s\S]*?)<\/c>)/g; let m;
+  while((m=re.exec(xml))){
+    const body=m[4]||'', t=(/ t="(\w+)"/.exec(m[3])||[])[1], v=/<v>([\s\S]*?)<\/v>/.exec(body);
+    let val=null;
+    if(t==='s' && v) val=ss[+v[1]];
+    else if(t==='inlineStr'){ const q=/<t[^>]*>([\s\S]*?)<\/t>/.exec(body); val=q?xlUnesc(q[1]):null; }
+    else if(v){ val=(t==='str')?xlUnesc(v[1]):(t==='b'?v[1]==='1':parseFloat(v[1])); }
+    if(val===null||val===undefined) continue;
+    const r=+m[2]-1; (rows[r]||(rows[r]=[]))[xlCol(m[1])]=val;
+  }
+  return rows;
+}
+function xlKanjiNum(n){ const k='〇一二三四五六七八九'; if(n<10) return k[n]; if(n<20) return '十'+(n%10?k[n%10]:''); if(n<100) return k[Math.floor(n/10)]+'十'+(n%10?k[n%10]:''); return String(n); }
+function xlNormAd(a){
+  a=String(a||'').trim().replace(/[０-９]/g,c=>String.fromCharCode(c.charCodeAt(0)-65248));
+  return a.replace(/(\d+)丁目/,(m,d)=>xlKanjiNum(+d)+'丁目').replace(/麹/g,'麴');
+}
+function xlParseBoarding(rows){
+  const hi=rows.findIndex(r=>r && r.indexOf('乗車地')>=0 && r.indexOf('年月日')>=0 && r.indexOf('時刻')>=0);
+  if(hi<0) throw new Error('「年月日」「時刻」「乗車地」の列が見つかりません');
+  const H=rows[hi], ci=n=>H.indexOf(n), iD=ci('年月日'), iT=ci('時刻'), iA=ci('乗車地'), iF=ci('運賃');
+  const out=[];
+  for(let k=hi+1;k<rows.length;k++){
+    const r=rows[k]; if(!r) continue;
+    let date=null, dv=r[iD];
+    if(typeof dv==='number') date=new Date(Date.UTC(1899,11,30)+Math.round(dv)*86400000).toISOString().slice(0,10);
+    else if(typeof dv==='string'){ const m=/(\d{4})[\/\-.](\d{1,2})[\/\-.](\d{1,2})/.exec(dv); if(m) date=m[1]+'-'+String(m[2]).padStart(2,'0')+'-'+String(m[3]).padStart(2,'0'); }
+    const tm=/(\d{1,2}):(\d{2})\s*[-〜~－]\s*(\d{1,2}):(\d{2})/.exec(String(r[iT]||''));
+    const ad=xlNormAd(r[iA]);
+    if(!date||!tm||!ad) continue;
+    out.push({date, ad, startMin:+tm[1]*60+ +tm[2], endMin:+tm[3]*60+ +tm[4], fare:(iF>=0&&typeof r[iF]==='number')?r[iF]:null});
+  }
+  return out;
+}
+function xlApplyBoarding(recs, getShift){
+  const stat={matched:0,added:0,had:0,unmatched:0,noShift:0,changed:new Set()}, claimed=new Map();
+  const NOT_RIDE=['キャンセル','B空転','定額負け','障割'];
+  for(const rec of recs){
+    const st=getShift(rec.date);
+    if(!st||!st.entries){ stat.noShift++; continue; }
+    let cl=claimed.get(rec.date); if(!cl){ cl=new Set(); claimed.set(rec.date,cl); }
+    const cands=st.entries.filter(e=>{
+      if(NOT_RIDE.indexOf(e.pay)>=0) return false;
+      const d=((Math.round(e.time*60)-rec.endMin)%1440+1440)%1440;
+      return d<=1||d>=1439;
+    });
+    if(!cands.length){ stat.unmatched++; continue; }
+    const free=cands.filter(e=>!cl.has(e.id)), pool=free.length?free:cands;
+    const e=pool.find(x=>rec.fare!=null && netFare(x)===rec.fare) || pool.find(x=>rec.fare!=null && x.fare===rec.fare) || pool[0];
+    cl.add(e.id); stat.matched++;
+    if(e.bd && e.bd.ad){ stat.had++; continue; }
+    const bd=Object.assign({},e.bd||{}); bd.ad=rec.ad;
+    if(bd.t==null) bd.t=Math.round((e.time-((rec.endMin-rec.startMin+1440)%1440)/60)*10000)/10000;
+    e.bd=bd; stat.added++; stat.changed.add(rec.date);
+  }
+  return stat;
+}
+async function importBoardingXlsx(file){
+  let recs;
+  try{ recs=xlParseBoarding(await xlReadSheet(await file.arrayBuffer())); }
+  catch(e){ toast('Excelを読めませんでした: '+String((e&&e.message)||e),4500); return; }
+  if(!recs.length){ toast('乗車地の行が見つかりませんでした'); return; }
+  const cur=(d)=>(state&&state.shiftDate===d&&state.depTime!==null&&state.depTime!==undefined)?state:loadShiftByDate(d);
+  const dry=xlApplyBoarding(recs, (d)=>{ const s=cur(d); return s?JSON.parse(JSON.stringify(s)):null; });
+  if(!dry.added){ toast('足せる乗車地はありませんでした(突き合わせ'+dry.matched+'件・すでにある'+dry.had+'件)',4500); return; }
+  if(!window.confirm('Excel '+recs.length+'件のうち、記録と突き合わせできたのは'+dry.matched+'件です。\n乗車地の住所を新しく足す: '+dry.added+'件('+dry.changed.size+'出番)\nすでにある: '+dry.had+'件 / 突き合わせできない: '+(dry.unmatched+dry.noShift)+'件\n既にある住所は変えません。足してよいですか?')) return;
+  const real=xlApplyBoarding(recs, cur);
+  for(const d of real.changed){
+    const st=cur(d);
+    if(st===state) await saveState();
+    else { try{ localStorage.setItem(LS_PREFIX+'shift:'+d, JSON.stringify(st)); }catch(e){} }
+  }
+  toast('乗車地を'+real.added+'件('+real.changed.size+'出番)足しました',5000);
+  render();
+}
+function pickXlsxFile(){
+  const inp=document.createElement('input'); inp.type='file'; inp.accept='.xlsx,application/vnd.openxmlformats-officedocument.spreadsheetml.sheet'; inp.style.display='none';
+  document.body.appendChild(inp);
+  inp.onchange=async()=>{ const f=inp.files&&inp.files[0]; inp.remove(); if(f) importBoardingXlsx(f); };
+  inp.click();
+}
 async function handleFullImportFile(file){
   try{ const raw=(await file.text()).trim(); if(raw.indexOf('#GYOTOU-FULL#')!==0){ toast('全データのファイルではありません'); return; } importFullBackupText(raw); }
   catch(e){ toast('ファイルを読めませんでした'); }
@@ -3741,6 +3857,9 @@ function renderSetup(){
           <div class="footer-row">
             <button class="btn-ghost" id="bulkImportBtnS">📥 日報ファイルを取り込む</button>
           </div>
+          <div class="footer-row">
+            <button class="btn-ghost" id="xlsxBoardBtnS">📥 Excelの乗車地を取り込む</button>
+          </div>
         </div>
         <div style="font-size:10px;color:var(--muted);text-align:center;padding:2px 0;">実行中の版: build ${window.__TAXIOPS?window.__TAXIOPS.build:'?'}(${window.__TAXIOPS&&window.__TAXIOPS.source==='remote'?'更新版':'同梱版'}) ・ 最後のバックアップ: ${(()=>{const a=backupAgeDays(); return a===null?'まだありません':(a<1?'今日':Math.floor(a)+'日前');})()}</div>
       </div>
@@ -3760,6 +3879,7 @@ function renderSetup(){
   document.getElementById('healthBtnS').onclick = taxiopsTrackHealth;
   document.getElementById('saveDiagBtnS').onclick = taxiopsSaveDiag;
   document.getElementById('bulkImportBtnS').onclick = pickReportFile;
+  document.getElementById('xlsxBoardBtnS').onclick = pickXlsxFile;
   document.getElementById('updateCheckBtnS').onclick = ()=>taxiopsRunCheck(true);
   document.getElementById('updateDiscardBtnS').onclick = taxiopsDiscardAndReload;
   wireMoreSheet('S');
@@ -4791,6 +4911,9 @@ function renderMain(){
         <button class="btn-ghost" id="saveDiagBtn">🩺 保存機能の診断</button>
         <button class="btn-ghost" id="bulkImportBtn">📥 日報ファイルを取り込む</button>
       </div>
+      <div class="footer-row">
+        <button class="btn-ghost" id="xlsxBoardBtn">📥 Excelの乗車地を取り込む</button>
+      </div>
     </div>
         <div style="font-size:10px;color:var(--muted);text-align:center;padding:2px 0;">実行中の版: build ${window.__TAXIOPS?window.__TAXIOPS.build:'?'}(${window.__TAXIOPS&&window.__TAXIOPS.source==='remote'?'更新版':'同梱版'}) ・ 最後のバックアップ: ${(()=>{const a=backupAgeDays(); return a===null?'まだありません':(a<1?'今日':Math.floor(a)+'日前');})()}</div>
       </div>
@@ -4875,6 +4998,7 @@ function renderMain(){
   document.getElementById('updateDiscardBtn').onclick = taxiopsDiscardAndReload;
   document.getElementById('saveDiagBtn').onclick = taxiopsSaveDiag;
   document.getElementById('bulkImportBtn').onclick = pickReportFile;
+  document.getElementById('xlsxBoardBtn').onclick = pickXlsxFile;
   document.getElementById('helpBtn').onclick = openHelpModal;
   document.getElementById('healthBtn').onclick = taxiopsTrackHealth;
   document.getElementById('restListBtn').onclick = openRestModal;
@@ -7071,7 +7195,8 @@ function spotCollect(){
     const seen=new Set();
     st.entries.forEach(e=>{
       const P=(spotKind==='bd')?e.bd:e.pu;
-      if(e.pay==='障割'||!P||P.la==null||P.t==null) return;
+      if(e.pay==='障割'||!P||P.t==null) return;
+      if(P.la==null && !(spotKind==='bd' && P.ad)) return;   // 座標がなくても、乗車地は住所があれば数える(Excel取込分)
       if(spotKind==='bd'){ if(['キャンセル','B空転','定額負け'].indexOf(e.pay)>=0) return; }
       else if(RADIO.indexOf(e.type||'連配GO')<0) return;
       const k=P.t.toFixed(4); if(seen.has(k)) return; seen.add(k);
@@ -7096,11 +7221,11 @@ function openSpotModal(kind){
   const g=new Map();
   rows.forEach(x=>{
     const town=x.ad ? x.ad.replace(/[〇一二三四五六七八九十]+丁目$/,'') : ('座標'+x.la.toFixed(2)+','+x.lo.toFixed(2));
-    let o=g.get(town); if(!o){ o={town,n:0,days:new Set(),la:0,lo:0,fare:0,ts:[]}; g.set(town,o); }
-    o.n++; o.days.add(x.d); o.la+=x.la; o.lo+=x.lo; o.fare+=x.fare; o.ts.push(x.t);
+    let o=g.get(town); if(!o){ o={town,n:0,days:new Set(),la:0,lo:0,nc:0,fare:0,ts:[]}; g.set(town,o); }
+    o.n++; o.days.add(x.d); if(x.la!=null){ o.la+=x.la; o.lo+=x.lo; o.nc++; } o.fare+=x.fare; o.ts.push(x.t);
   });
   const here=(typeof evNowPos==='function')?evNowPos():null;
-  let list=[...g.values()].map(o=>{ o.la/=o.n; o.lo/=o.n; o.km=here?trackDistM(here,{la:o.la,lo:o.lo})/1000:null; return o; });
+  let list=[...g.values()].map(o=>{ if(o.nc){ o.la/=o.nc; o.lo/=o.nc; o.km=here?trackDistM(here,{la:o.la,lo:o.lo})/1000:null; } else { o.la=null; o.lo=null; o.km=null; } return o; });
   if(spotSort==='near') list.sort((a,b)=>(a.km==null)-(b.km==null)||(a.km-b.km)||b.n-a.n);
   else list.sort((a,b)=>b.days.size-a.days.size||b.n-a.n);
   list=list.slice(0,10);
@@ -7109,7 +7234,7 @@ function openSpotModal(kind){
   const sb=(id,label,on)=>'<button class="btn-ghost" id="'+id+'" style="flex:1;padding:8px 2px;font-size:12.5px;'+(on?'font-weight:700;border-color:var(--text);':'')+'">'+label+'</button>';
   const body=list.length ? list.map((o,i)=>{
     const ts=o.ts.slice().sort((a,b)=>a-b).map(fmtTime).join(' ');
-    const nav='google.navigation:q='+o.la.toFixed(5)+','+o.lo.toFixed(5)+'&mode=d';
+    const nav='google.navigation:q='+(o.la!=null?o.la.toFixed(5)+','+o.lo.toFixed(5):encodeURIComponent(o.town))+'&mode=d';
     return '<div style="display:flex;align-items:center;gap:8px;padding:7px 0;border-bottom:1px solid var(--border);"><div style="flex:1;min-width:0;"><div style="display:flex;justify-content:space-between;gap:8px;font-size:14px;color:var(--text);"><b>'+(i+1)+'. '+o.town+'</b><span style="white-space:nowrap;"><b>'+o.days.size+'日/'+o.n+'件</b></span></div><div style="font-size:11px;color:var(--muted);">'+(o.km!=null?'今の位置から'+o.km.toFixed(1)+'km ・ ':'')+'平均¥'+fmtYen(o.fare/o.n)+' ・ '+ts+'</div></div><a href="'+nav+'" style="flex:0 0 auto;padding:11px 12px;border:1px solid var(--border);border-radius:10px;background:var(--card2);color:var(--text);text-decoration:none;font-size:12px;font-weight:700;">🚗 ナビ</a></div>';
   }).join('') : '<div style="font-size:12px;color:var(--muted);padding:8px 0;">この条件に当たる記録がありません。幅を広げるか、「全部」にしてください。</div>';
   const note=allDates.size<10 ? '<div style="font-size:10.5px;color:var(--muted2);">※出番が'+allDates.size+'件分なので、傾向はまだ偏ります(10出番以上で安定)。</div>' : '';
