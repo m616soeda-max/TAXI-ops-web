@@ -2,7 +2,7 @@
 <html lang="ja">
 <head>
 <meta charset="UTF-8">
-<meta name="taxiops-build" content="20261201186">
+<meta name="taxiops-build" content="20261201187">
 <script src="capacitor.js"></script>
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>TAXI OPS</title>
@@ -1242,7 +1242,7 @@ body.light-base .analysis-body b{ color:#c0392b; }
   <div class="header">
     <div class="lamp"></div>
     <h1 style="font-family:'PT Mono',monospace;letter-spacing:.08em;">TAXI OPS</h1>
-    <span style="display:inline-flex;flex-direction:column;font-size:8.5px;line-height:1.15;color:var(--muted2);margin-left:1px;white-space:nowrap;"><span>v20261201-app186</span><span id="themeNameLbl" style="max-width:96px;overflow:hidden;text-overflow:ellipsis;opacity:.8;"></span></span>
+    <span style="display:inline-flex;flex-direction:column;font-size:8.5px;line-height:1.15;color:var(--muted2);margin-left:1px;white-space:nowrap;"><span>v20261201-app187</span><span id="themeNameLbl" style="max-width:96px;overflow:hidden;text-overflow:ellipsis;opacity:.8;"></span></span>
     <div style="position:relative;display:inline-flex;align-items:center;align-self:center;margin-left:2px;">
       <button id="themeToggleBtn" title="配色を選択" style="background:none;border:1px solid var(--border);border-radius:7px;padding:3px 7px;font-size:13px;line-height:1;vertical-align:middle;cursor:pointer;">🎨</button>
       <div id="themePickerPanel" style="display:none;position:absolute;top:calc(100% + 6px);left:0;z-index:30;background:var(--card);border:1px solid var(--border);border-radius:12px;padding:10px;box-shadow:0 10px 28px -8px rgba(0,0,0,.35);grid-template-columns:repeat(3,1fr);gap:10px;width:130px;"></div>
@@ -3753,15 +3753,19 @@ async function importBoardingXlsx(file){
   if(!recs.length){ toast('乗車地の行が見つかりませんでした'); return; }
   const cur=(d)=>(state&&state.shiftDate===d&&state.depTime!==null&&state.depTime!==undefined)?state:loadShiftByDate(d);
   const dry=xlApplyBoarding(recs, (d)=>{ const s=cur(d); return s?JSON.parse(JSON.stringify(s)):null; });
-  if(!dry.added){ toast('足せる乗車地はありませんでした(突き合わせ'+dry.matched+'件・すでにある'+dry.had+'件)',4500); return; }
-  if(!window.confirm('Excel '+recs.length+'件のうち、記録と突き合わせできたのは'+dry.matched+'件です。\n乗車地の住所を新しく足す: '+dry.added+'件('+dry.changed.size+'出番)\nすでにある: '+dry.had+'件 / 突き合わせできない: '+(dry.unmatched+dry.noShift)+'件\n既にある住所は変えません。足してよいですか?')) return;
-  const real=xlApplyBoarding(recs, cur);
-  for(const d of real.changed){
-    const st=cur(d);
-    if(st===state) await saveState();
-    else { try{ localStorage.setItem(LS_PREFIX+'shift:'+d, JSON.stringify(st)); }catch(e){} }
+  const ds=recs.map(r=>r.date).sort(), nDays=new Set(ds).size;
+  if(!window.confirm('Excel '+recs.length+'件('+nDays+'出番・'+ds[0]+'〜'+ds[ds.length-1]+')を読みました。\n\n【乗車地の履歴】全件を保存します(出番にない日付の分も乗車地の集計に使います。出番に乗車地がある日付は二重に数えません)。\n【出番への追加】記録と突き合わせできた'+dry.matched+'件のうち、住所を新しく足すのは'+dry.added+'件('+dry.changed.size+'出番)。既にある住所は変えません。\n\n実行してよいですか?')) return;
+  if(dry.added){
+    const real=xlApplyBoarding(recs, cur);
+    for(const d of real.changed){
+      const st=cur(d);
+      if(st===state) await saveState();
+      else { try{ localStorage.setItem(LS_PREFIX+'shift:'+d, JSON.stringify(st)); }catch(e){} }
+    }
   }
-  toast('乗車地を'+real.added+'件('+real.changed.size+'出番)足しました',5000);
+  const n=spotHistSave(recs);
+  if(n<0) toast('乗車地の履歴を保存できませんでした(容量不足?)',5000);
+  else toast('乗車地の履歴を'+recs.length+'件保存しました(履歴は合計'+n+'件)'+(dry.added?'。出番にも'+dry.added+'件足しました':''),6000);
   render();
 }
 function pickXlsxFile(){
@@ -7193,6 +7197,14 @@ function openSettingsModal(){
   };
 }
 /* ---------- 📡 無線が鳴った場所(app172): 過去の「迎車ボタン地」を、今の時間帯前後で町名ごとに集計 ---------- */
+const SPOT_HIST_KEY = LS_PREFIX+'spot-hist';   // Excelの乗車地履歴 [[日付,乗車分,降車分,住所,運賃],...](全データ保存に含まれる)
+function spotHistLoad(){ try{ const o=JSON.parse(localStorage.getItem(SPOT_HIST_KEY)||'null'); return (o&&Array.isArray(o.rows))?o.rows:[]; }catch(e){ return []; } }
+function spotHistSave(recs){      // 今回のExcelに含まれる日付は置き換え、それ以外の日付は残す
+  const ds=new Set(recs.map(r=>r.date));
+  const keep=spotHistLoad().filter(r=>!ds.has(r[0]));
+  const rows=keep.concat(recs.map(r=>[r.date,r.startMin,r.endMin,r.ad,r.fare==null?0:r.fare]));
+  try{ localStorage.setItem(SPOT_HIST_KEY, JSON.stringify({v:1,rows})); return rows.length; }catch(e){ return -1; }
+}
 let spotWin=60, spotSame=true, spotSort='cnt', spotKind='pu';   // pu=迎車ボタン地(無線が鳴った場所) / bd=乗車ボタン地(乗車した場所)
 function spotCollect(){
   const RADIO=['連配GO','GO','自社無線'], out=[];
@@ -7210,6 +7222,14 @@ function spotCollect(){
       out.push({d,t:P.t,la:P.la,lo:P.lo,ad:P.ad||'',fare:netFare(e)});
     });
   });
+  if(spotKind==='bd'){      // Excel履歴: 乗車地データが出番にない日付だけ足す(二重に数えない)
+    const have=new Set(out.map(x=>x.d));
+    spotHistLoad().forEach(r=>{
+      if(have.has(r[0])) return;
+      let t=r[1]/60; if(t<5) t+=24;
+      out.push({d:r[0],t,la:null,lo:null,ad:r[3]||'',fare:r[4]||0,hist:true});
+    });
+  }
   return out;
 }
 function openSpotModal(kind){
@@ -7225,7 +7245,7 @@ function openSpotModal(kind){
   const all=spotCollect();
   const allDates=new Set(all.map(x=>x.d));
   const _kb=spotKind; spotKind='pu'; const _pu=spotCollect(); spotKind='bd'; const _bd=spotCollect(); spotKind=_kb;
-  const _st=(arr,nm,cur)=>{ if(!arr.length) return '<div style="'+(cur?'font-weight:700;':'')+'">'+nm+': 0件</div>'; const ds=[...new Set(arr.map(x=>x.d))].sort(); const wa=arr.filter(x=>x.la==null).length; return '<div style="'+(cur?'font-weight:700;color:var(--text);':'')+'">'+nm+': '+arr.length+'件 / '+ds.length+'出番 / '+ds[0]+' 〜 '+ds[ds.length-1]+(wa?'(座標なし'+wa+'件)':'')+'</div>'; };
+  const _st=(arr,nm,cur)=>{ if(!arr.length) return '<div style="'+(cur?'font-weight:700;':'')+'">'+nm+': 0件</div>'; const ds=[...new Set(arr.map(x=>x.d))].sort(); const wa=arr.filter(x=>x.la==null&&!x.hist).length, hn=arr.filter(x=>x.hist).length; return '<div style="'+(cur?'font-weight:700;color:var(--text);':'')+'">'+nm+': '+arr.length+'件 / '+ds.length+'出番 / '+ds[0]+' 〜 '+ds[ds.length-1]+(hn?'(うちExcel履歴'+hn+'件)':'')+(wa?'(座標なし'+wa+'件)':'')+'</div>'; };
   const statHtml='<div style="font-size:11px;color:var(--muted);line-height:1.6;background:var(--card2);border-radius:8px;padding:6px 8px;">全期間のデータ'+_st(_pu,'📡 迎車地',spotKind==='pu')+_st(_bd,'🚏 乗車地',spotKind==='bd')+'</div>';
   const rows=all.filter(x=>Math.abs(x.t-c)<=half && (!spotSame || isRestDayStr(x.d)===todayRest));
   const g=new Map();
