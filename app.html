@@ -2,7 +2,7 @@
 <html lang="ja">
 <head>
 <meta charset="UTF-8">
-<meta name="taxiops-build" content="20261204194">
+<meta name="taxiops-build" content="20261204195">
 <script src="capacitor.js"></script>
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>TAXI OPS</title>
@@ -1242,7 +1242,7 @@ body.light-base .analysis-body b{ color:#c0392b; }
   <div class="header">
     <div class="lamp"></div>
     <h1 style="font-family:'PT Mono',monospace;letter-spacing:.08em;">TAXI OPS</h1>
-    <span style="display:inline-flex;flex-direction:column;font-size:8.5px;line-height:1.15;color:var(--muted2);margin-left:1px;white-space:nowrap;"><span>v20261204-app194</span><span id="themeNameLbl" style="max-width:96px;overflow:hidden;text-overflow:ellipsis;opacity:.8;"></span></span>
+    <span style="display:inline-flex;flex-direction:column;font-size:8.5px;line-height:1.15;color:var(--muted2);margin-left:1px;white-space:nowrap;"><span>v20261204-app195</span><span id="themeNameLbl" style="max-width:96px;overflow:hidden;text-overflow:ellipsis;opacity:.8;"></span></span>
     <div style="position:relative;display:inline-flex;align-items:center;align-self:center;margin-left:2px;">
       <button id="themeToggleBtn" title="配色を選択" style="background:none;border:1px solid var(--border);border-radius:7px;padding:3px 7px;font-size:13px;line-height:1;vertical-align:middle;cursor:pointer;">🎨</button>
       <div id="themePickerPanel" style="display:none;position:absolute;top:calc(100% + 6px);left:0;z-index:30;background:var(--card);border:1px solid var(--border);border-radius:12px;padding:10px;box-shadow:0 10px 28px -8px rgba(0,0,0,.35);grid-template-columns:repeat(3,1fr);gap:10px;width:130px;"></div>
@@ -7099,7 +7099,23 @@ function spotCollect(){
   }
   return out;
 }
-function openSpotModal(kind){
+let spotFix=null;   // 「現在地を更新」で取った最新の測位
+function spotHereFix(){   // 軌跡の記録・直近の測位・更新ボタンの測位のうち、いちばん新しいもの(古くても出さずに、何秒前かを表示する)
+  const c=[];
+  if(spotFix) c.push({la:spotFix.la,lo:spotFix.lo,acc:spotFix.acc,ms:spotFix.ms});
+  const f=trackDiag&&trackDiag.lastFix; if(f) c.push({la:f.la,lo:f.lo,acc:f.acc,ms:f.t*1000});
+  const q=trackPts&&trackPts[trackPts.length-1]; if(q && state && trackDate===state.shiftDate) c.push({la:q.la,lo:q.lo,acc:null,ms:q.t*1000});
+  c.sort((a,b)=>b.ms-a.ms); return c[0]||null;
+}
+function spotRefreshPos(){   // 今この瞬間の位置を取り直す。成功=true
+  return new Promise((res)=>{
+    if(!navigator.geolocation){ res(false); return; }
+    let done=false; const fin=(v)=>{ if(!done){ done=true; res(v); } };
+    setTimeout(()=>fin(false),10000);
+    try{ navigator.geolocation.getCurrentPosition((pos)=>{ spotFix={la:pos.coords.latitude,lo:pos.coords.longitude,acc:pos.coords.accuracy,ms:Date.now()}; fin(true); },()=>fin(false),{enableHighAccuracy:true,maximumAge:0,timeout:9000}); }catch(e){ fin(false); }
+  });
+}
+function openSpotModal(kind,noAuto){
   if(kind) spotKind=kind;
   closeBackupModal();
   const n=new Date();
@@ -7123,7 +7139,9 @@ function openSpotModal(kind){
     let o=g.get(town); if(!o){ o={town,n:0,days:new Set(),la:0,lo:0,nc:0,fare:0,ts:[]}; g.set(town,o); }
     o.n++; o.days.add(x.d); if(x.la!=null){ o.la+=x.la; o.lo+=x.lo; o.nc++; } o.fare+=x.fare; o.ts.push(x.t);
   });
-  const here=(typeof evNowPos==='function')?evNowPos():null;
+  const hf=spotHereFix(); const here=hf;
+  const ageS=hf?Math.round((Date.now()-hf.ms)/1000):null;
+  const posLine='<div style="font-size:11px;color:'+((hf&&ageS<=180)?'var(--muted)':'#f59e0b')+';">'+(hf?('現在地: '+(ageS<60?ageS+'秒前':Math.round(ageS/60)+'分前')+'の測位'+(hf.acc!=null?'(精度'+Math.round(hf.acc)+'m)':'')+(ageS>180?' ※古い位置です。🔄で更新':'')):'現在地が取れていません(距離は出せません)。🔄で更新')+'</div>';
   let list=[...g.values()].map(o=>{ if(o.nc){ o.la/=o.nc; o.lo/=o.nc; o.km=here?trackDistM(here,{la:o.la,lo:o.lo})/1000:null; } else { o.la=null; o.lo=null; o.km=null; } return o; });
   if(spotSort==='near') list.sort((a,b)=>(a.km==null)-(b.km==null)||(a.km-b.km)||b.n-a.n);
   else list.sort((a,b)=>b.days.size-a.days.size||b.n-a.n);
@@ -7142,7 +7160,7 @@ function openSpotModal(kind){
     +statHtml
     +'<div style="font-size:11px;color:var(--muted);line-height:1.5;">'+(spotKind==='bd'?'過去の出番で、乗車ボタンを押した地点(=お客様を乗せた場所)を、種別を問わず集計しています。':'過去の出番で、連配GO・GO・自社無線の迎車ボタンを押した地点(=鳴ったときにいた場所)を集計しています。')+'<br>対象 '+fmtTime(c-half)+'〜'+fmtTime(c+half)+(dayName?' ・ '+dayName+'の出番のみ':'')+(spotType?' ・ '+spotType+'のみ':'')+' ・ '+new Set(rows.map(x=>x.d)).size+'出番 '+rows.length+'件</div>'
     +'<div style="display:flex;gap:6px;">'+sb('spW60','前後1時間',spotWin===60)+sb('spWk','平日',spotDay==='wk')+sb('spRest','土日祝',spotDay==='rest')+sb('spAll','全部',spotDay==='all')+'</div>'
-    +'<div style="display:flex;gap:6px;">'+sb('spCnt','回数順',spotSort==='cnt')+sb('spNear','近い順',spotSort==='near')+'</div>'
+    +'<div style="display:flex;gap:6px;">'+sb('spCnt','回数順',spotSort==='cnt')+sb('spNear','近い順',spotSort==='near')+sb('spRef','🔄 現在地更新',false)+'</div>'+posLine
     +(spotKind==='bd'?'<div style="display:flex;gap:6px;">'+sb('spTy1','付け待ち',spotType==='付け待ち')+sb('spTy2','流し',spotType==='流し')+'</div>':'')
     +body+note+'<button class="btn-ghost" id="bkClose" style="margin-top:4px;">閉じる</button></div>';
   document.body.appendChild(ov);
@@ -7153,6 +7171,8 @@ function openSpotModal(kind){
   on('spWk',()=>{spotDay='wk';}); on('spRest',()=>{spotDay='rest';}); on('spAll',()=>{spotDay='all';});
   if(spotKind==='bd'){ on('spTy1',()=>{spotType=(spotType==='付け待ち')?null:'付け待ち';}); on('spTy2',()=>{spotType=(spotType==='流し')?null:'流し';}); }
   on('spCnt',()=>{spotSort='cnt';}); on('spNear',()=>{spotSort='near';});
+  document.getElementById('spRef').onclick=async()=>{ const b=document.getElementById('spRef'); b.textContent='測位中…'; b.disabled=true; const ok=await spotRefreshPos(); toast(ok?'現在地を更新しました':'測位できませんでした(位置情報の許可・電波を確認)'); openSpotModal(null,true); };
+  if(spotSort==='near' && !noAuto && (!hf || ageS>20)){ spotRefreshPos().then((ok)=>{ if(ok && document.getElementById('spRef')) openSpotModal(null,true); }); }
 }
 function openRestModal(){
   closeBackupModal();
@@ -8163,89 +8183,6 @@ function trackButtonRowHTML(btnId){
   return `<div class="summary-actions" style="margin-top:6px;"><button class="btn-ghost" id="${btnId}">🗺 走行軌跡を見る</button></div>`;
 }
 
-
-/* ---------- 起動時: 前出番の迎車地・乗車地の取り込み漏れ点検(app193) ----------
-   直近の保存済み出番(進行中は除く)で、①住所が空の迎車・乗車・降車 ②乗車地(乗車ボタン)なし ③無線(連配GO・GO・自社無線)の迎車地なし を知らせる */
-const SPOTCHK_SKIP_KEY = LS_PREFIX+'spotchk-skip';
-function spotChkSkipped(){ try{ return JSON.parse(localStorage.getItem(SPOTCHK_SKIP_KEY)||'[]'); }catch(e){ return []; } }
-function spotChkScan(st){
-  const EX=['キャンセル','B空転','障割','定額負け'], RADIO=['連配GO','GO','自社無線'];
-  const groups=[];
-  [...st.entries].filter(e=>!EX.includes(e.pay)).sort((a,b)=>a.time-b.time).forEach(e=>{ const g=groups.length?groups[groups.length-1]:null; if(g && Math.abs(g[0].time-e.time)<1e-6) g.push(e); else groups.push([e]); });
-  let noBd=0, noPu=0;
-  groups.forEach(g=>{
-    if(!g.some(e=>e.bd)) noBd++;
-    if(g.some(e=>RADIO.indexOf(e.type||'連配GO')>=0) && !g.some(e=>e.pu)) noPu++;
-  });
-  const a=ckAddr(st);
-  return {rides:groups.length, noBd, noPu, noAd:a.n};
-}
-async function checkPrevShiftSpots(){
-  try{
-    for(let i=0;i<30 && evFillBusy;i++) await new Promise(r=>setTimeout(r,1000));   // 起動時の住所の自動取得が終わるのを待つ
-    if(previewMode || document.getElementById('spotChkOv') || document.getElementById('impChkOv')) return;
-    const inProg=(state&&state.depTime!=null&&state.returnTime==null)?state.shiftDate:null;
-    const dates=shiftDateKeysAll().filter(d=>d!==inProg);
-    if(!dates.length) return;
-    const date=dates[dates.length-1];
-    if(spotChkSkipped().indexOf(date)>=0) return;
-    const st=(state&&state.shiftDate===date&&state.depTime!=null)?state:loadShiftByDate(date);
-    if(!st||!st.entries||!st.entries.length) return;
-    const r=spotChkScan(st);
-    if(!r.noAd && !r.noBd && !r.noPu) return;
-    const lines=[];
-    if(r.noAd) lines.push('住所が空の迎車・乗車・降車: '+r.noAd+'件');
-    if(r.noBd) lines.push('乗車地(乗車ボタン)なし: '+r.noBd+'件('+r.rides+'乗車中)');
-    if(r.noPu) lines.push('無線の迎車地(迎車ボタン)なし: '+r.noPu+'件');
-    const ov=document.createElement('div'); ov.id='spotChkOv'; ov.className='confirm-overlay';
-    ov.innerHTML='<div class="confirm-box"><div class="confirm-msg"><b>'+fmtDateLabel(date)+'の出番</b>に<br>迎車地・乗車地の取り込み漏れがあります<div style="text-align:left;font-size:12px;margin-top:8px;">'+lines.map(t=>'⚠ '+t).join('<br>')+'</div></div><div style="display:flex;flex-direction:column;gap:8px;">'
-      +(r.noAd?'<button class="btn-ghost" id="scAddr" style="font-weight:700;">📍 住所を取得する(通信します)</button>':'')
-      +'<button class="btn-ghost" id="scHub">🔍 記録の点検を開く</button><button class="btn-ghost" id="scOpen">📖 この出番の詳細を開く</button><button class="btn-ghost" id="scLater">あとで</button><button class="btn-ghost" id="scSkip" style="color:var(--muted2);">この出番は確認しない</button></div></div>';
-    document.body.appendChild(ov);
-    const close=()=>ov.remove();
-    document.getElementById('scLater').onclick=close;
-    document.getElementById('scSkip').onclick=()=>{ const a=spotChkSkipped(); a.push(date); try{ localStorage.setItem(SPOTCHK_SKIP_KEY, JSON.stringify(a)); }catch(e){} close(); };
-    document.getElementById('scOpen').onclick=()=>{ close(); summaryMode=false; historyMode=true; historyDetailDate=date; render(); };
-    document.getElementById('scHub').onclick=()=>{ close(); openCheckHub(st, date); };
-    const ab=document.getElementById('scAddr');
-    if(ab) ab.onclick=async()=>{
-      ab.disabled=true; ab.textContent='取得中…';
-      const x=await evFillMissingIn(st,date,{n:40});
-      if(x.changed){ if(st===state) await saveState(); else { try{ localStorage.setItem(LS_PREFIX+'shift:'+date, JSON.stringify(st)); }catch(e){} } }
-      close(); toast('住所を'+x.fixed+'件取得しました'+(x.left?'(取得できなかった分'+x.left+'件。電波のあるところでもう一度)':''), 3500);
-    };
-    ov.addEventListener('click',(e)=>{ if(e.target===ov) close(); });
-  }catch(e){}
-}
-
-
-/* ---------- 起動時: 前出番の日報ファイル未取り込みの点検(app194) ----------
-   隔勤なので、前出番=2日前。昨日・2日前のどちらの出番も保存されていなければ、日報ファイルの取り込み漏れとして知らせる */
-const IMPCHK_SKIP_KEY = LS_PREFIX+'impchk-skip';
-function impChkSkipped(){ try{ return JSON.parse(localStorage.getItem(IMPCHK_SKIP_KEY)||'[]'); }catch(e){ return []; } }
-function checkPrevShiftImported(){
-  try{
-    if(previewMode || document.getElementById('impChkOv')) return;
-    const keys=shiftDateKeysAll();
-    if(!keys.length) return;                                   // 保存された出番が1件もない(入れ直し直後など)は対象外
-    const today=todayLocalStr(), d1=addDaysStr(today,-1), d2=addDaysStr(today,-2);
-    if(keys.indexOf(today)>=0 || keys.indexOf(d1)>=0 || keys.indexOf(d2)>=0) return;
-    if(impChkSkipped().indexOf(d2)>=0) return;
-    const last=keys[keys.length-1];
-    const ov=document.createElement('div'); ov.id='impChkOv'; ov.className='confirm-overlay';
-    ov.innerHTML='<div class="confirm-box"><div class="confirm-msg"><b>前出番('+fmtDateLabel(d2)+')の日報が<br>取り込まれていないようです</b><div style="text-align:left;font-size:12px;margin-top:8px;color:var(--muted);">保存されている最新の出番は '+fmtDateLabel(last)+' です。</div></div><div style="display:flex;flex-direction:column;gap:8px;">'
-      +'<button class="btn-ghost" id="icPick" style="font-weight:700;">📄 日報ファイルを取り込む</button>'
-      +'<button class="btn-ghost" id="icLater">あとで</button>'
-      +'<button class="btn-ghost" id="icSkip" style="color:var(--muted2);">出番ではなかった(確認しない)</button></div></div>';
-    document.body.appendChild(ov);
-    const close=()=>ov.remove();
-    document.getElementById('icLater').onclick=close;
-    document.getElementById('icSkip').onclick=()=>{ const a=impChkSkipped(); a.push(d2); try{ localStorage.setItem(IMPCHK_SKIP_KEY,JSON.stringify(a)); }catch(e){} close(); };
-    document.getElementById('icPick').onclick=()=>{ close(); pickReportFile(); };
-    ov.addEventListener('click',(e)=>{ if(e.target===ov) close(); });
-  }catch(e){}
-}
-
 (async function init(){
   try{
     const savedTheme = localStorage.getItem(LS_PREFIX+'theme');
@@ -8261,8 +8198,6 @@ function checkPrevShiftImported(){
   diagLog('boot',(window.__TAXIOPS?('build '+window.__TAXIOPS.build):''));
   document.addEventListener('visibilitychange', ()=>{ diagLog(document.hidden?'hid':'vis'); });
   setTimeout(()=>{ taxiopsRunCheck('boot'); }, 4000);
-  setTimeout(checkPrevShiftImported, 2500);
-  setTimeout(checkPrevShiftSpots, 10000);
   document.addEventListener('visibilitychange', ()=>{
     if(!document.hidden && Date.now()-(window.__lastUpdateCheck||0) > 3600*1000) taxiopsRunCheck(false);
   });
