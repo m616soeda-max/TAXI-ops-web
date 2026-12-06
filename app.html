@@ -2,7 +2,7 @@
 <html lang="ja">
 <head>
 <meta charset="UTF-8">
-<meta name="taxiops-build" content="20261206203">
+<meta name="taxiops-build" content="20261206204">
 <script src="capacitor.js"></script>
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>TAXI OPS</title>
@@ -1242,7 +1242,7 @@ body.light-base .analysis-body b{ color:#c0392b; }
   <div class="header">
     <div class="lamp"></div>
     <h1 style="font-family:'PT Mono',monospace;letter-spacing:.08em;">TAXI OPS</h1>
-    <span style="display:inline-flex;flex-direction:column;font-size:8.5px;line-height:1.15;color:var(--muted2);margin-left:1px;white-space:nowrap;"><span>v20261206-app203</span><span id="themeNameLbl" style="max-width:96px;overflow:hidden;text-overflow:ellipsis;opacity:.8;"></span></span>
+    <span style="display:inline-flex;flex-direction:column;font-size:8.5px;line-height:1.15;color:var(--muted2);margin-left:1px;white-space:nowrap;"><span>v20261206-app204</span><span id="themeNameLbl" style="max-width:96px;overflow:hidden;text-overflow:ellipsis;opacity:.8;"></span></span>
     <div style="position:relative;display:inline-flex;align-items:center;align-self:center;margin-left:2px;">
       <button id="themeToggleBtn" title="配色を選択" style="background:none;border:1px solid var(--border);border-radius:7px;padding:3px 7px;font-size:13px;line-height:1;vertical-align:middle;cursor:pointer;">🎨</button>
       <div id="themePickerPanel" style="display:none;position:absolute;top:calc(100% + 6px);left:0;z-index:30;background:var(--card);border:1px solid var(--border);border-radius:12px;padding:10px;box-shadow:0 10px 28px -8px rgba(0,0,0,.35);grid-template-columns:repeat(3,1fr);gap:10px;width:130px;"></div>
@@ -7087,7 +7087,7 @@ function restAutoOnMove(prev, p){     // 軌跡に新しい点が増えたとき
     saveState(); evRefreshStat();
   }catch(e){}
 }
-setInterval(restAutoTick, 5000);
+setInterval(restAutoTick, 1000);
 function restFinish(now){       // 稼働中のタイマーを止める。10分以上なら記録、未満なら破棄。戻り値: 記録したらtrue
   const run=state.restRun; if(!run) return false;
   state.restRun=null; restDiscardAt=0;
@@ -7745,6 +7745,10 @@ function evClear(){ state.evPu=state.evBd=state.evDr=null; evRefreshStat(); save
 async function evBtn(k,kind){
   if(!state.shiftDate || state.depTime===null) return;
   let restNote='';
+  if((k==='pu'||k==='bd') && !state.restRun){       // 5秒ごとの自動検出が間に合っていない分を、ここで拾う
+    const ps=restPendingStart();
+    if(ps && Date.now()-ps>=REST_MIN_MS){ state.restRun=ps; state.restAuto=null; }
+  }
   if((k==='pu'||k==='bd') && state.restRun){        // 休憩中に迎車・乗車を押した=休憩はここまで
     const n=Date.now(), el=n-state.restRun;
     restNote = restFinish(n) ? '休憩'+restDurText(el)+'を記録' : '休憩は'+CFG.restMin+'分未満のため削除';
