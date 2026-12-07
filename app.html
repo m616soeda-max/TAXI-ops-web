@@ -2,7 +2,7 @@
 <html lang="ja">
 <head>
 <meta charset="UTF-8">
-<meta name="taxiops-build" content="20261208209">
+<meta name="taxiops-build" content="20261208210">
 <script src="capacitor.js"></script>
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>TAXI OPS</title>
@@ -1255,7 +1255,7 @@ body #evBar button.ev-on.ev-k-dr.ev-k-dr:not(#restBtn){ background-color:#1f78ff
   <div class="header">
     <div class="lamp"></div>
     <h1 style="font-family:'PT Mono',monospace;letter-spacing:.08em;">TAXI OPS</h1>
-    <span style="display:inline-flex;flex-direction:column;font-size:8.5px;line-height:1.15;color:var(--muted2);margin-left:1px;white-space:nowrap;"><span>v20261208-app209</span><span id="themeNameLbl" style="max-width:96px;overflow:hidden;text-overflow:ellipsis;opacity:.8;"></span></span>
+    <span style="display:inline-flex;flex-direction:column;font-size:8.5px;line-height:1.15;color:var(--muted2);margin-left:1px;white-space:nowrap;"><span>v20261208-app210</span><span id="themeNameLbl" style="max-width:96px;overflow:hidden;text-overflow:ellipsis;opacity:.8;"></span></span>
     <div style="position:relative;display:inline-flex;align-items:center;align-self:center;margin-left:2px;">
       <button id="themeToggleBtn" title="配色を選択" style="background:none;border:1px solid var(--border);border-radius:7px;padding:3px 7px;font-size:13px;line-height:1;vertical-align:middle;cursor:pointer;">🎨</button>
       <div id="themePickerPanel" style="display:none;position:absolute;top:calc(100% + 6px);left:0;z-index:30;background:var(--card);border:1px solid var(--border);border-radius:12px;padding:10px;box-shadow:0 10px 28px -8px rgba(0,0,0,.35);grid-template-columns:repeat(3,1fr);gap:10px;width:130px;"></div>
@@ -7500,7 +7500,16 @@ function hmAgLoad(){ try{ const o=JSON.parse(localStorage.getItem(HM_AG_KEY)||'n
 function hmAgSave(o){ try{ localStorage.setItem(HM_AG_KEY,JSON.stringify(o)); }catch(e){} }
 function hmOldAddrs(){ const s=new Set(); spotHistLoad().forEach(r=>{ const a=r[3]||''; if(a && !/^—+$/.test(a)) s.add(a); }); return [...s]; }
 async function hmAgFetch(a){
-  const q=/^(東京都|千葉県|神奈川県|埼玉県)/.test(a)?a:'東京都'+a, mm=q.match(/^(?:.+?[都道府県])?(.+?[区市])/), muni=mm?mm[1]:'';
+  const q=/^(東京都|千葉県|神奈川県|埼玉県)/.test(a)?a:'東京都'+a;
+  let r=await hmAgFetchQ(q);
+  if(r.none && q.indexOf('千代田区')>=0 && q.indexOf('神田')<0){
+    const r2=await hmAgFetchQ(q.replace('千代田区','千代田区神田'));   // 神田三崎町・神田猿楽町など「神田」省略表記の救済
+    if(r2.la!=null) r=r2;
+  }
+  return r;
+}
+async function hmAgFetchQ(q){
+  const mm=q.match(/^(?:.+?[都道府県])?(.+?[区市])/), muni=mm?mm[1]:'';
   const town=muni?q.slice(q.indexOf(muni)+muni.length).replace(/[0-9０-９]+丁目$/,''):'';
   const ac=new AbortController(), tid=setTimeout(()=>ac.abort(),9000);
   try{
