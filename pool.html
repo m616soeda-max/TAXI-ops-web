@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<meta name="taxipool-build" content="2026120801">
+<meta name="taxipool-build" content="2026120802">
 <title>羽田プール</title>
 <style>
   *{ box-sizing:border-box; }
@@ -40,6 +40,16 @@
   .pool-lane-tag{ position:absolute; right:3px; top:50%; transform:translateY(-50%); font-size:9px; font-weight:700; background:rgba(0,0,0,.5); color:#fff; padding:1px 5px; border-radius:4px; pointer-events:none; white-space:nowrap; z-index:2; }
   .foot{ flex:none; font-size:11px; color:#a9c2d2; line-height:1.55; }
   .foot b{ color:#fff; }
+  .pool-cols{ display:flex; gap:3px; flex:1; min-height:0; }
+  .pool-col{ display:flex; flex-direction:column; min-width:0; }
+  .pool-col .pool-grid{ flex:1; min-height:0; }
+  .pool-grid-t3{ grid-auto-flow:row; }
+  .pool-col-tag{ flex:none; text-align:center; font-size:8.5px; font-weight:700; padding-top:2px; line-height:1.3; }
+  .pool-col-tag span{ color:#a9c2d2; font-weight:400; }
+  .pool-cap{ flex:none; text-align:center; font-size:8.5px; color:#7e99ab; padding-top:1px; }
+  .pool-arrow{ flex:0 0 13px; display:flex; align-items:center; justify-content:center; font-size:11px; color:#f5a623; font-weight:700; }
+  .deco-grid{ flex:1; min-height:0; display:grid; grid-template-rows:repeat(19,1fr); gap:2px; }
+  .deco-cell{ border-style:dashed !important; background:transparent !important; }
 </style>
 </head>
 <body>
@@ -70,7 +80,7 @@ const POOL_DATA = {
 const POOL_DATA_T3 = {
   observedAt: 'サンプル表示',
   counts: {p4ud:40, p4w:8, p4e:5, p3o:30, p3e:12, p3w:10, p3h:6},
-  memo: '第3・第4待機所の構成は公式のレーン変更通知ベース。第4の1レーン当たり台数(19台)は第3の公式内訳からの逆算で仮置きです。'
+  memo: '並びは公式図面どおり（上が北）。第4は西から予備待機・進入路・一般UD4列（①は東端）・ワゴン・ECD、第3は西から一般UD3列・ワゴン2列・ECD2列・ハイヤー1列。先頭（出口）はどちらも南端で、車は下から詰めて表示。第4の1列19台は仮置きです。'
 };
 /* ================================================================ */
 
@@ -87,13 +97,19 @@ const LANES = [
   {id:'s1g', stand:1, kind:'一般',       across:8, down:4}
 ];
 const LANES_T3 = [
-  {id:'p4ud', area:'第4待機所', kind:'一般UD', across:4, down:19, color:'#e07840'},
+  {id:'p4ud', area:'第4待機所', kind:'一般UD', across:4, down:19, color:'#e07840', fillEast:true},
   {id:'p4w',  area:'第4待機所', kind:'ワゴン', across:1, down:19, color:'#d8b93a'},
   {id:'p4e',  area:'第4待機所', kind:'ECD',    across:1, down:19, color:'#4aa3b8'},
-  {id:'p3o',  area:'第3待機所', kind:'おもてなし', across:3, down:19, color:'#4caf7d'},
-  {id:'p3e',  area:'第3待機所', kind:'ECD',    across:2, down:19, color:'#4aa3b8'},
+  {id:'p3o',  area:'第3待機所', kind:'一般UD', across:3, down:19, color:'#4caf7d'},
   {id:'p3w',  area:'第3待機所', kind:'ワゴン', across:2, down:19, color:'#d8b93a'},
+  {id:'p3e',  area:'第3待機所', kind:'ECD',    across:2, down:19, color:'#4aa3b8'},
   {id:'p3h',  area:'第3待機所', kind:'ハイヤー', across:1, down:19, color:'#9a9aa2'}
+];
+/* 第4待機所の西側にある、台数データを持たない列（公式図面の並びを再現するための表示専用） */
+const P4_DECO = [
+  {label:'予備', color:'#c9a227'},
+  {label:'進入ワ', color:'#4a7fb8'},
+  {label:'進入E', color:'#5f9e6e'}
 ];
 let tab = 1;
 const cap = lane => lane.across * lane.down;
@@ -102,6 +118,18 @@ function cellsHTML(lane, count){
   let h = '';
   for(let i=0;i<total;i++) h += '<div class="pool-cell">'+(i<count?'<div class="pool-car"></div>':'')+'</div>';
   return '<div class="pool-grid" style="grid-template-rows:repeat('+lane.down+',1fr);grid-template-columns:repeat('+lane.across+',1fr);">'+h+'</div>';
+}
+function cellsT3HTML(lane, count){
+  /* 現実の並び用：列ごとに、下（南＝先頭側）から車を詰める。端数は先頭側の列から配る */
+  const rows = lane.down, cols = lane.across;
+  const order = []; for(let i=0;i<cols;i++) order.push(lane.fillEast ? cols-1-i : i);
+  const fill = new Array(cols).fill(0);
+  const base = Math.floor(count/cols), rem = count%cols;
+  order.forEach((c,i)=>{ fill[c] = base + (i<rem?1:0); });
+  let h = '<div class="pool-grid pool-grid-t3" style="grid-template-rows:repeat('+rows+',1fr);grid-template-columns:repeat('+cols+',1fr);">';
+  for(let r=0;r<rows;r++) for(let c=0;c<cols;c++)
+    h += '<div class="pool-cell">'+((rows-1-r)<fill[c]?'<div class="pool-car"></div>':'')+'</div>';
+  return h+'</div>';
 }
 function laneHTML(counts, lane, tag){
   const n = counts[lane.id]||0;
@@ -155,20 +183,26 @@ function render3(){
   chips += chipHTML('第3待機所(メイン)', sum(p3ids), 'おもてなし'+(counts.p3o||0)+' / 全'+capOf(p3ids)+'台', '#4caf7d');
   chips += chipHTML('一般・おもてなし', sum(['p4ud','p3o']), '並べるレーン / '+capOf(['p4ud','p3o'])+'台', '#5b84c4');
   chips += chipHTML('ECD', sum(['p4e','p3e']), '英語検定 / '+capOf(['p4e','p3e'])+'台', '#4aa3b8');
-  const laneBox = lane => {
+  const laneCol = lane => {
     const n = counts[lane.id]||0;
-    return '<div style="flex:1;min-height:0;display:flex;flex-direction:column;">'
-      + '<div style="flex:none;font-size:9px;font-weight:700;padding:1px 0;">'+lane.kind+' <span style="color:#a9c2d2;font-weight:400;">'+n+'/'+cap(lane)+'</span></div>'
-      + '<div style="flex:1;min-height:0;">'+cellsHTML(lane, n)+'</div></div>';
+    return '<div class="pool-col" style="flex:'+lane.across+';">'
+      + cellsT3HTML(lane, n)
+      + '<div class="pool-col-tag" style="color:'+lane.color+';">'+lane.kind+'<br><span>'+n+'/'+cap(lane)+'</span></div></div>';
   };
-  const colHTML = (title, lanes, color) => {
-    let inner = '<div class="pool-p1" style="letter-spacing:.05em;">'+title+'</div>';
-    lanes.forEach(l=>{ inner += laneBox(l); });
-    return '<div class="pool-block" style="flex:1;min-width:0;background:'+color+'2e;border-color:'+color+'66;">'+inner+'</div>';
-  };
-  const map = '<div style="display:flex;gap:5px;flex:1;min-height:0;">'
-    + colHTML('第4待機所(サブプール)', LANES_T3.filter(l=>l.area==='第4待機所'), '#e07840')
-    + colHTML('第3待機所(メインプール)', LANES_T3.filter(l=>l.area==='第3待機所'), '#4caf7d')
+  const decoCol = d => '<div class="pool-col" style="flex:.62;">'
+    + '<div class="deco-grid">'+('<div class="pool-cell deco-cell"></div>').repeat(19)+'</div>'
+    + '<div class="pool-col-tag" style="color:'+d.color+';">'+d.label+'</div></div>';
+  const block = (title, caption, inner, color, flex) =>
+    '<div class="pool-block" style="flex:'+flex+';min-width:0;background:'+color+'2e;border-color:'+color+'66;">'
+    + '<div class="pool-p1" style="letter-spacing:.05em;">'+title+'</div>'
+    + '<div class="pool-cols">'+inner+'</div>'
+    + '<div class="pool-cap">'+caption+'</div></div>';
+  const p4inner = P4_DECO.map(decoCol).join('') + LANES_T3.filter(l=>l.area==='第4待機所').map(laneCol).join('');
+  const p3inner = LANES_T3.filter(l=>l.area==='第3待機所').map(laneCol).join('');
+  const map = '<div style="display:flex;gap:4px;flex:1;min-height:0;">'
+    + block('第4待機所(サブプール)', '先頭・出発は南端（下）', p4inner, '#e07840', 7.9)
+    + '<div class="pool-arrow">➜</div>'
+    + block('第3待機所(メインプール)', '先頭は南端（下）・乗り場側', p3inner, '#4caf7d', 8)
     + '</div>';
   document.getElementById('totalNum').textContent = sum(p4ids)+sum(p3ids);
   document.getElementById('totalCap').textContent = capOf(p4ids)+capOf(p3ids);
