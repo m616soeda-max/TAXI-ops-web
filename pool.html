@@ -1,0 +1,189 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="taxipool-build" content="2026120801">
+<title>羽田プール</title>
+<style>
+  *{ box-sizing:border-box; }
+  html,body{ margin:0; padding:0; }
+  body{
+    background:linear-gradient(180deg,#081c2c,#0a2438 60%,#081c2c);
+    color:#e8f0f4; font-family:'Hiragino Kaku Gothic ProN','Noto Sans JP',sans-serif;
+    -webkit-text-size-adjust:100%;
+  }
+  .wrap{ display:flex; flex-direction:column; height:100vh; height:100dvh; gap:5px; padding:8px; max-width:520px; margin:0 auto; }
+  .head{ flex:none; display:flex; justify-content:space-between; align-items:center; }
+  .head .title{ font-size:16px; font-weight:700; letter-spacing:.03em; }
+  .head .title .demo{ font-size:10px; color:#ffb454; border:1px solid #ffb454; border-radius:6px; padding:1px 5px; vertical-align:middle; }
+  .head .total{ font-size:11px; color:#a9c2d2; }
+  .head .total b{ color:#fff; font-size:15px; }
+  .tabs{ flex:none; display:flex; gap:6px; }
+  .tabs button{ flex:1; padding:7px; font-size:12.5px; font-weight:700; border-radius:9px; border:1px solid #2b4a61; background:#122f45; color:#cfe2ee; cursor:pointer; }
+  .tabs button.on{ background:#f5a623; border-color:#f5a623; color:#14202b; }
+  .pool-chips{ display:grid; grid-template-columns:repeat(4,1fr); gap:5px; flex:none; }
+  .pool-chip{ background:rgba(255,255,255,.05); border:1px solid #2b4a61; border-top:3px solid #2b4a61; border-radius:9px; padding:3px 2px; text-align:center; }
+  .pool-chip .pc-no{ font-size:9px; color:#a9c2d2; }
+  .pool-chip .pc-num{ font-family:'PT Mono',monospace; font-size:17px; font-weight:700; line-height:1.1; color:#fff; }
+  .pool-chip .pc-num span{ font-size:10px; color:#a9c2d2; font-weight:400; }
+  .pool-chip .pc-sub{ font-size:8.5px; color:#7e99ab; white-space:nowrap; }
+  .pool-map{ flex:1; min-height:0; display:flex; flex-direction:column; gap:4px; }
+  .pool-p1{ flex:none; background:rgba(255,255,255,.07); border:1px solid #2b4a61; border-radius:6px; color:#a9c2d2; text-align:center; font-size:9.5px; padding:2px 0; letter-spacing:.25em; }
+  .pool-block{ min-height:0; display:flex; flex-direction:column; gap:3px; border-radius:9px; padding:4px; border:1px solid #2b4a61; }
+  .pool-lane-wrap{ position:relative; flex:1; min-height:0; }
+  .pool-grid{ display:grid; gap:2px; grid-auto-flow:column; height:100%; }
+  .pool-cell{ border:1px solid rgba(160,190,210,.25); border-radius:3px; display:flex; align-items:center; justify-content:center; background:rgba(160,190,210,.06); min-height:0; overflow:hidden; }
+  .pool-car{ width:84%; height:78%; background:#eae6db; border-radius:2px; position:relative; box-shadow:inset 0 0 0 1px rgba(0,0,0,.28); }
+  .pool-car::before{ content:''; position:absolute; left:24%; right:24%; top:12%; height:32%; background:#54626f; border-radius:1px; }
+  .pool-car::after{ content:''; position:absolute; left:24%; right:24%; bottom:12%; height:24%; background:#71808e; border-radius:1px; }
+  .pool-lane-tag{ position:absolute; right:3px; top:50%; transform:translateY(-50%); font-size:9px; font-weight:700; background:rgba(0,0,0,.5); color:#fff; padding:1px 5px; border-radius:4px; pointer-events:none; white-space:nowrap; z-index:2; }
+  .foot{ flex:none; font-size:11px; color:#a9c2d2; line-height:1.55; }
+  .foot b{ color:#fff; }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <div class="head">
+    <div class="title">羽田空港 タクシープール <span class="demo">試作</span></div>
+    <div class="total">合計 <b id="totalNum">-</b>/<span id="totalCap">-</span></div>
+  </div>
+  <div class="tabs">
+    <button id="tab1" class="on">第1プール(T1・T2)</button>
+    <button id="tab3">第3・第4(T3)</button>
+  </div>
+  <div class="pool-chips" id="chips"></div>
+  <div class="pool-map" id="map"></div>
+  <div class="foot" id="foot"></div>
+</div>
+<script>
+/* ================================================================
+   データ部分（Museが更新するのは、原則ここだけ）
+   counts はTPシステムのライブカメラを目視した概数。
+   データを更新したら、必ず head の taxipool-build を上げること。
+   ================================================================ */
+const POOL_DATA = {
+  observedAt: 'サンプル表示',
+  counts: {kanagawa:18, s4o:15, s4g:18, s3o:18, s3g:20, s2o:11, s2g:14, s1o:20, s1g:22},
+  memo: '出番の日にプールイン前に声をかけてもらえれば、その時点のカメラ実況を入れた版を渡します。'
+};
+const POOL_DATA_T3 = {
+  observedAt: 'サンプル表示',
+  counts: {p4ud:40, p4w:8, p4e:5, p3o:30, p3e:12, p3w:10, p3h:6},
+  memo: '第3・第4待機所の構成は公式のレーン変更通知ベース。第4の1レーン当たり台数(19台)は第3の公式内訳からの逆算で仮置きです。'
+};
+/* ================================================================ */
+
+const STAND_COLORS = {4:'#e07840', 3:'#4caf7d', 2:'#d8b93a', 1:'#5b84c4'};
+const LANES = [
+  {id:'kanagawa', across:9, down:3, color:'#2a9d8f'},
+  {id:'s4o', stand:4, kind:'おもてなし', across:9, down:4},
+  {id:'s4g', stand:4, kind:'一般',       across:9, down:4},
+  {id:'s3o', stand:3, kind:'おもてなし', across:9, down:4},
+  {id:'s3g', stand:3, kind:'一般',       across:9, down:4},
+  {id:'s2o', stand:2, kind:'おもてなし', across:10, down:3},
+  {id:'s2g', stand:2, kind:'一般',       across:10, down:3},
+  {id:'s1o', stand:1, kind:'おもてなし', across:8, down:4},
+  {id:'s1g', stand:1, kind:'一般',       across:8, down:4}
+];
+const LANES_T3 = [
+  {id:'p4ud', area:'第4待機所', kind:'一般UD', across:4, down:19, color:'#e07840'},
+  {id:'p4w',  area:'第4待機所', kind:'ワゴン', across:1, down:19, color:'#d8b93a'},
+  {id:'p4e',  area:'第4待機所', kind:'ECD',    across:1, down:19, color:'#4aa3b8'},
+  {id:'p3o',  area:'第3待機所', kind:'おもてなし', across:3, down:19, color:'#4caf7d'},
+  {id:'p3e',  area:'第3待機所', kind:'ECD',    across:2, down:19, color:'#4aa3b8'},
+  {id:'p3w',  area:'第3待機所', kind:'ワゴン', across:2, down:19, color:'#d8b93a'},
+  {id:'p3h',  area:'第3待機所', kind:'ハイヤー', across:1, down:19, color:'#9a9aa2'}
+];
+let tab = 1;
+const cap = lane => lane.across * lane.down;
+function cellsHTML(lane, count){
+  const total = cap(lane);
+  let h = '';
+  for(let i=0;i<total;i++) h += '<div class="pool-cell">'+(i<count?'<div class="pool-car"></div>':'')+'</div>';
+  return '<div class="pool-grid" style="grid-template-rows:repeat('+lane.down+',1fr);grid-template-columns:repeat('+lane.across+',1fr);">'+h+'</div>';
+}
+function laneHTML(counts, lane, tag){
+  const n = counts[lane.id]||0;
+  return '<div class="pool-lane-wrap">'+cellsHTML(lane, n)+'<div class="pool-lane-tag">'+tag+' '+n+'/'+cap(lane)+'</div></div>';
+}
+function blockHTML(counts, lanes, color, flex, tagOf){
+  let inner = '';
+  lanes.forEach(l=>{ inner += laneHTML(counts, l, tagOf(l)); });
+  return '<div class="pool-block" style="flex:'+flex+';background:'+color+'2e;border-color:'+color+'66;">'+inner+'</div>';
+}
+function chipHTML(label, n, sub, color){
+  return '<div class="pool-chip" style="border-top-color:'+color+';"><div class="pc-no">'+label+'</div>'
+    + '<div class="pc-num">'+n+'<span> 台</span></div><div class="pc-sub">'+sub+'</div></div>';
+}
+function footHTML(data){
+  return '<div>観測: <b>'+data.observedAt+'</b>（MuseがTPシステムのライブカメラを目視した概数）</div><div>'+(data.memo||'')+'</div>';
+}
+function render1(){
+  const counts = POOL_DATA.counts;
+  const byStand = {}; [4,3,2,1].forEach(no=>{ byStand[no]={o:0,g:0}; });
+  LANES.forEach(l=>{
+    if(!l.stand) return;
+    if(l.kind==='おもてなし') byStand[l.stand].o += counts[l.id]||0; else byStand[l.stand].g += counts[l.id]||0;
+  });
+  let chips = '';
+  [1,2,3,4].forEach(no=>{
+    const b = byStand[no];
+    chips += chipHTML(no+'号', b.o+b.g, 'おもてなし'+b.o+' / 一般'+b.g, STAND_COLORS[no]);
+  });
+  const total = [1,2,3,4].reduce((s,no)=>s+byStand[no].o+byStand[no].g, 0);
+  let map = '<div class="pool-p1">P1 駐車場</div>';
+  map += blockHTML(counts, [LANES[0]], LANES[0].color, 3, ()=>'神奈川(対象外)');
+  [4,3,2,1].forEach(no=>{
+    const lanes = LANES.filter(l=>l.stand===no);
+    const rows = lanes.reduce((s,l)=>s+l.down, 0);
+    map += blockHTML(counts, lanes, STAND_COLORS[no], rows, l=>no+'号 '+l.kind);
+  });
+  document.getElementById('totalNum').textContent = total;
+  document.getElementById('totalCap').textContent = 268;
+  document.getElementById('chips').innerHTML = chips;
+  document.getElementById('map').innerHTML = map;
+  document.getElementById('foot').innerHTML = footHTML(POOL_DATA);
+}
+function render3(){
+  const counts = POOL_DATA_T3.counts;
+  const sum = ids => ids.reduce((s,id)=>s+(counts[id]||0), 0);
+  const capOf = ids => ids.reduce((s,id)=>s+cap(LANES_T3.find(x=>x.id===id)), 0);
+  const p4ids = ['p4ud','p4w','p4e'], p3ids = ['p3o','p3e','p3w','p3h'];
+  let chips = '';
+  chips += chipHTML('第4待機所(サブ)', sum(p4ids), '一般UD'+(counts.p4ud||0)+' / 全'+capOf(p4ids)+'台', '#e07840');
+  chips += chipHTML('第3待機所(メイン)', sum(p3ids), 'おもてなし'+(counts.p3o||0)+' / 全'+capOf(p3ids)+'台', '#4caf7d');
+  chips += chipHTML('一般・おもてなし', sum(['p4ud','p3o']), '並べるレーン / '+capOf(['p4ud','p3o'])+'台', '#5b84c4');
+  chips += chipHTML('ECD', sum(['p4e','p3e']), '英語検定 / '+capOf(['p4e','p3e'])+'台', '#4aa3b8');
+  const laneBox = lane => {
+    const n = counts[lane.id]||0;
+    return '<div style="flex:1;min-height:0;display:flex;flex-direction:column;">'
+      + '<div style="flex:none;font-size:9px;font-weight:700;padding:1px 0;">'+lane.kind+' <span style="color:#a9c2d2;font-weight:400;">'+n+'/'+cap(lane)+'</span></div>'
+      + '<div style="flex:1;min-height:0;">'+cellsHTML(lane, n)+'</div></div>';
+  };
+  const colHTML = (title, lanes, color) => {
+    let inner = '<div class="pool-p1" style="letter-spacing:.05em;">'+title+'</div>';
+    lanes.forEach(l=>{ inner += laneBox(l); });
+    return '<div class="pool-block" style="flex:1;min-width:0;background:'+color+'2e;border-color:'+color+'66;">'+inner+'</div>';
+  };
+  const map = '<div style="display:flex;gap:5px;flex:1;min-height:0;">'
+    + colHTML('第4待機所(サブプール)', LANES_T3.filter(l=>l.area==='第4待機所'), '#e07840')
+    + colHTML('第3待機所(メインプール)', LANES_T3.filter(l=>l.area==='第3待機所'), '#4caf7d')
+    + '</div>';
+  document.getElementById('totalNum').textContent = sum(p4ids)+sum(p3ids);
+  document.getElementById('totalCap').textContent = capOf(p4ids)+capOf(p3ids);
+  document.getElementById('chips').innerHTML = chips;
+  document.getElementById('map').innerHTML = map;
+  document.getElementById('foot').innerHTML = footHTML(POOL_DATA_T3);
+}
+function render(){
+  document.getElementById('tab1').className = tab===1 ? 'on' : '';
+  document.getElementById('tab3').className = tab===3 ? 'on' : '';
+  if(tab===3) render3(); else render1();
+}
+document.getElementById('tab1').onclick = ()=>{ tab = 1; render(); };
+document.getElementById('tab3').onclick = ()=>{ tab = 3; render(); };
+render();
+</script>
+</body>
+</html>
