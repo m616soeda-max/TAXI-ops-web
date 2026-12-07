@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
-<meta name="taxidemand-build" content="2026120807">
+<meta name="taxidemand-build" content="2026120808">
 <title>需要マップ</title>
 <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css">
 <style>
@@ -67,7 +67,7 @@ const DEMAND_DATA = {
    "name": "新宿駅",
    "lat": 35.688726,
    "lon": 139.698762,
-   "info": "着0:03 埼京線（池袋 23:58発）<br>着0:29 丸ノ内線（東京 0:11発）"
+   "info": "着0:03 埼京線（池袋 23:58発）<br>着0:27 副都心線→新宿三丁目（渋谷 0:20発）<br>着0:29 丸ノ内線（東京 0:11発）"
   },
   {
    "id": "arr-ikebukuro",
@@ -75,7 +75,7 @@ const DEMAND_DATA = {
    "name": "池袋駅",
    "lat": 35.731946,
    "lon": 139.706626,
-   "info": "着0:33 有楽町線（有楽町 0:14発）<br>着1:03 山手線 内回り（浜松町 0:32発ほか）"
+   "info": "着0:24 副都心線（渋谷 0:08発）<br>着0:30 丸ノ内線（新宿 23:54発）<br>着0:33 有楽町線（有楽町 0:14発）<br>着1:03 山手線 内回り（浜松町 0:32発ほか）"
   },
   {
    "id": "arr-shibuya",
@@ -83,7 +83,7 @@ const DEMAND_DATA = {
    "name": "渋谷駅",
    "lat": 35.658472,
    "lon": 139.700401,
-   "info": "着0:28 銀座線（上野 0:00発）"
+   "info": "着0:28 銀座線（上野 0:00発）<br>着0:31 副都心線（池袋 0:14発）<br>着0:39 半蔵門線（青山一丁目 0:34発）"
   },
   {
    "id": "arr-shinagawa",
@@ -99,7 +99,7 @@ const DEMAND_DATA = {
    "name": "上野駅",
    "lat": 35.714041,
    "lon": 139.777116,
-   "info": "着0:51 京浜東北 北行（浜松町 0:37発ほか）"
+   "info": "着0:30 銀座線（渋谷 0:02発）<br>着0:51 京浜東北 北行（浜松町 0:37発ほか）"
   },
   {
    "id": "arr-akabane",
@@ -404,6 +404,54 @@ const DEMAND_DATA = {
    "lat": 35.794481,
    "lon": 139.790843,
    "info": "着0:45 日比谷線（秋葉原 0:19発・上野 0:22発）"
+  },
+  {
+   "id": "arr-asakusa",
+   "kind": "station",
+   "name": "浅草駅",
+   "lat": 35.709333,
+   "lon": 139.796883,
+   "info": "着0:24 銀座線（渋谷 23:51発・上野 0:19発）"
+  },
+  {
+   "id": "arr-kiyosumishirakawa",
+   "kind": "station",
+   "name": "清澄白河駅",
+   "lat": 35.68205,
+   "lon": 139.798764,
+   "info": "着0:36 半蔵門線（渋谷 0:12発）"
+  },
+  {
+   "id": "arr-oshiage",
+   "kind": "station",
+   "name": "押上駅",
+   "lat": 35.709519,
+   "lon": 139.81359,
+   "info": "着0:39 半蔵門線（渋谷 0:07発）"
+  },
+  {
+   "id": "arr-myogadani",
+   "kind": "station",
+   "name": "茗荷谷駅",
+   "lat": 35.71719,
+   "lon": 139.73694,
+   "info": "着0:25 丸ノ内線（池袋 0:20発）"
+  },
+  {
+   "id": "arr-nakanosakaue",
+   "kind": "station",
+   "name": "中野坂上駅",
+   "lat": 35.697713,
+   "lon": 139.682777,
+   "info": "着0:25 丸ノ内線（新宿 0:22発）"
+  },
+  {
+   "id": "arr-shinkiba",
+   "kind": "station",
+   "name": "新木場駅",
+   "lat": 35.645085,
+   "lon": 139.826463,
+   "info": "着0:31 有楽町線（池袋 23:59発・有楽町 0:18発）"
   }
  ]
 };
