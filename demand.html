@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
-<meta name="taxidemand-build" content="2026120804">
+<meta name="taxidemand-build" content="2026120805">
 <title>需要マップ</title>
 <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css">
 <style>
@@ -18,7 +18,9 @@
   .chips button{ flex:1; padding:6px 2px; font-size:12px; font-weight:700; border-radius:9px; border:1px solid #2b4a61; background:#122f45; color:#cfe2ee; cursor:pointer; white-space:nowrap; }
   .chips button.on{ background:#f5a623; border-color:#f5a623; color:#14202b; }
   .dot{ display:inline-block; width:8px; height:8px; border-radius:50%; margin-right:4px; vertical-align:1px; }
+  .mapwrap{ position:relative; flex:1; min-height:0; display:flex; }
   #map{ flex:1; min-height:0; background:#0a2438; }
+  #locBtn{ position:absolute; left:10px; bottom:12px; z-index:1001; padding:8px 13px; border-radius:20px; border:1px solid #2b4a61; background:rgba(10,36,56,.92); color:#fff; font-size:12px; font-weight:700; cursor:pointer; box-shadow:0 2px 8px rgba(0,0,0,.35); }
   .foot{ flex:none; font-size:10.5px; color:#a9c2d2; line-height:1.5; padding:5px 10px 7px; }
   .leaflet-popup-content{ font-size:12.5px; line-height:1.6; margin:10px 12px; }
   .leaflet-popup-content .pn{ font-size:14px; font-weight:700; margin-bottom:2px; }
@@ -38,8 +40,8 @@
     <button data-f="venue"><span class="dot" style="background:#b07fe8"></span>会場</button>
     <button data-f="station"><span class="dot" style="background:#5b84c4"></span>到着駅</button>
   </div>
-  <div id="map"></div>
-  <div class="foot">ピンをタップすると詳細（料亭=閉店時刻／到着駅=終電の到着時刻／会場=メモ）とナビボタンが出ます。青ピンは「終電が到着する駅」です（区域外の終着駅は含みません）。接待の客が出始めるのは概ね21:00〜22:30。</div>
+  <div class="mapwrap"><div id="map"></div><button id="locBtn">◎ 現在地</button></div>
+  <div class="foot">開くとGPSで現在地を中心に表示します（取れない場合は全体表示）。ピンをタップすると詳細（料亭=閉店時刻／到着駅=終電の到着時刻／会場=メモ）とナビボタンが出ます。青ピンは「終電が到着する駅」です（区域外の終着駅は含みません）。</div>
 </div>
 <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
 <script>
@@ -403,6 +405,19 @@ DEMAND_DATA.points.forEach(p => {
   bounds.push([p.lat, p.lon]);
 });
 if(bounds.length) map.fitBounds(bounds, {padding:[14,14]});
+/* GPS: 開いたら現在地を中心にする（取れなければ全体表示のまま） */
+let myLoc = null, myMarker = null;
+function locateMe(){
+  if(!navigator.geolocation) return;
+  navigator.geolocation.getCurrentPosition(pos => {
+    myLoc = [pos.coords.latitude, pos.coords.longitude];
+    if(myMarker) myMarker.setLatLng(myLoc);
+    else myMarker = L.circleMarker(myLoc, {radius:9, color:'#ffffff', weight:2.5, fillColor:'#1f78ff', fillOpacity:1}).addTo(map).bindPopup('現在地');
+    map.setView(myLoc, 14);
+  }, () => {}, {timeout:6000, maximumAge:60000, enableHighAccuracy:true});
+}
+document.getElementById('locBtn').onclick = () => { if(myLoc) map.setView(myLoc, 14); else locateMe(); };
+locateMe();
 document.querySelectorAll('.chips button').forEach(b => {
   b.onclick = () => {
     document.querySelectorAll('.chips button').forEach(x => x.classList.remove('on'));
