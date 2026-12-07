@@ -1235,17 +1235,19 @@ body.light-base .analysis-body b{ color:#c0392b; }
   .hist-list .entry-fare{font-size:20px;}
   .hist-list .entry-fare span{font-size:14px !important;}
   .hist-list .entry-del{font-size:20px;padding:6px 10px;}
-
-/* ---------- 迎車・乗車・降車ボタン: 地図の矢印・線と同じ色(黄・赤・青)に固定。どの配色でも上書きされない。押すと点滅 ---------- */
-html body #evBar button.ev-k-pu:not(#restBtn){ color:#f0b400 !important; border-color:#f0b400 !important; background-color:rgba(240,180,0,.14) !important; }
-html body #evBar button.ev-k-bd:not(#restBtn){ color:#e5262b !important; border-color:#e5262b !important; background-color:rgba(229,38,43,.14) !important; }
-html body #evBar button.ev-k-dr:not(#restBtn){ color:#1f78ff !important; border-color:#1f78ff !important; background-color:rgba(31,120,255,.14) !important; }
-html body.light-base #evBar button.ev-k-pu:not(#restBtn){ color:#9a6f00 !important; }
-html body #evBar button.ev-k-pu.ev-on:not(#restBtn){ background-color:#f0b400 !important; color:#1b1200 !important; }
-html body #evBar button.ev-k-bd.ev-on:not(#restBtn){ background-color:#e5262b !important; color:#ffffff !important; }
-html body #evBar button.ev-k-dr.ev-on:not(#restBtn){ background-color:#1f78ff !important; color:#ffffff !important; }
-@keyframes evBlink{ 0%,100%{opacity:1;box-shadow:0 0 0 0 rgba(255,255,255,0);} 50%{opacity:.2;box-shadow:0 0 14px 4px currentColor;} }
-#evBar button.ev-blink{ animation:evBlink .3s ease-in-out 4; }
+/* 迎車・乗車・降車ボタン: マップの矢印・線と同じ色(黄/赤/青)。どの配色でも固定。押すと点滅 */
+#evBar button.ev-k-pu.ev-k-pu:not(#restBtn){ --evc:#f0b400; color:#f0b400 !important; border-color:#f0b400 !important; }
+#evBar button.ev-k-bd.ev-k-bd:not(#restBtn){ --evc:#e5262b; color:#e5262b !important; border-color:#e5262b !important; }
+#evBar button.ev-k-dr.ev-k-dr:not(#restBtn){ --evc:#1f78ff; color:#1f78ff !important; border-color:#1f78ff !important; }
+body #evBar button.ev-on.ev-k-pu.ev-k-pu:not(#restBtn){ background-color:#f0b400 !important; color:#1b1200 !important; border-color:#f0b400 !important; }
+body #evBar button.ev-on.ev-k-bd.ev-k-bd:not(#restBtn){ background-color:#e5262b !important; color:#ffffff !important; border-color:#e5262b !important; }
+body #evBar button.ev-on.ev-k-dr.ev-k-dr:not(#restBtn){ background-color:#1f78ff !important; color:#ffffff !important; border-color:#1f78ff !important; }
+@keyframes evBlinkAnim{
+  0%,100%{ filter:brightness(1); box-shadow:0 3px 0 rgba(0,0,0,.42), 0 0 0 0 var(--evc); }
+  20%,60%{ filter:brightness(1.9); box-shadow:0 3px 0 rgba(0,0,0,.42), 0 0 16px 6px var(--evc); }
+  40%,80%{ filter:brightness(.8); box-shadow:0 3px 0 rgba(0,0,0,.42), 0 0 0 0 var(--evc); }
+}
+#evBar button.ev-blink{ animation:evBlinkAnim .9s ease-in-out 1; }
 </style>
 </head>
 <body>
@@ -7752,6 +7754,7 @@ function evBarHTML(){
   if(editingId || !state.shiftDate || state.depTime===null) return '';
   return '<div id="evBar" style="display:flex;gap:5px;margin:0 0 5px;">'+evBarInner()+'</div>';
 }
+function evBlink(k){ const b=document.querySelector('#evBar .ev-k-'+k); if(!b) return; b.classList.remove('ev-blink'); void b.offsetWidth; b.classList.add('ev-blink'); setTimeout(()=>{ if(b) b.classList.remove('ev-blink'); },1000); }
 function evClear(){ state.evPu=state.evBd=state.evDr=null; evRefreshStat(); saveState(); }
 async function evBtn(k,kind){
   if(!state.shiftDate || state.depTime===null) return;
@@ -7772,8 +7775,7 @@ async function evBtn(k,kind){
   else {
     state.evDr=o; const ti=document.getElementById('timeInput'); if(ti) ti.value=fmtTime(h);   // 降車は降車時刻に自動入力
   }
-  evRefreshStat(); saveState();
-  { const bb=document.querySelector('#evBar .ev-k-'+k); if(bb){ bb.classList.add('ev-blink'); setTimeout(()=>bb.classList.remove('ev-blink'),1300); } }
+  evRefreshStat(); evBlink(k); saveState();
   toast(({pu:'迎車',bd:'乗車',dr:'降車'})[k]+' '+fmtTime(h)+(pos?'':'(位置が取れていません)')+(restNote?' ・'+restNote:''));
   if(!pos){ setTimeout(()=>evFillMissing(false),60000); }   // 位置なしで押した分は、軌跡から後で補う
   if(pos){
