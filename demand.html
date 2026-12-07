@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
-<meta name="taxidemand-build" content="2026120802">
+<meta name="taxidemand-build" content="2026120803">
 <title>需要マップ</title>
 <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css">
 <style>
@@ -36,10 +36,10 @@
     <button data-f="all" class="on">全部</button>
     <button data-f="ryotei"><span class="dot" style="background:#e07840"></span>料亭</button>
     <button data-f="venue"><span class="dot" style="background:#b07fe8"></span>会場</button>
-    <button data-f="station"><span class="dot" style="background:#5b84c4"></span>終電駅</button>
+    <button data-f="station"><span class="dot" style="background:#5b84c4"></span>到着駅</button>
   </div>
   <div id="map"></div>
-  <div class="foot">ピンをタップすると詳細（料亭=閉店時刻／駅=終電の終着到着時刻／会場=メモ）とナビボタンが出ます。接待の客が出始めるのは概ね21:00〜22:30。立川は区域外のため含みません。</div>
+  <div class="foot">ピンをタップすると詳細（料亭=閉店時刻／到着駅=終電の到着時刻／会場=メモ）とナビボタンが出ます。青ピンは「終電が到着する駅」です（区域外の終着駅は含みません）。接待の客が出始めるのは概ね21:00〜22:30。</div>
 </div>
 <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
 <script>
@@ -52,108 +52,68 @@ const DEMAND_DATA = {
  "updatedAt": "2026-12-08",
  "points": [
   {
-   "id": "st-tokyo",
+   "id": "arr-tokyo",
    "kind": "station",
    "name": "東京駅",
    "lat": 35.681802,
    "lon": 139.764981,
-   "info": "山手線 外回り→品川 着0:59／内回り→池袋 着1:03<br>京浜東北 南行→蒲田 着0:56・北行→上野 着0:51<br>横須賀線→大船 着0:40(発23:50)"
+   "info": "着23:46 東海道線（品川 23:39発）<br>着0:29 中央快速（三鷹 23:55発・吉祥寺 23:58発）"
   },
   {
-   "id": "st-shinjuku",
+   "id": "arr-shinjuku",
    "kind": "station",
    "name": "新宿駅",
    "lat": 35.688726,
    "lon": 139.698762,
-   "info": "山手線 内回り→大崎 発0:41／外回り→池袋 発0:44<br>中央快速 上り→東京 発0:15・下り→武蔵小金井 発0:21<br>各停 西行→中野 発0:53／大江戸線→都庁前 発0:46<br>※到着時刻は多くが未確認"
+   "info": "着0:03 埼京線（池袋 23:58発）"
   },
   {
-   "id": "st-ikebukuro",
+   "id": "arr-ikebukuro",
    "kind": "station",
    "name": "池袋駅",
    "lat": 35.731946,
    "lon": 139.706626,
-   "info": "山手線 外回り→品川 着0:59／内回り→大崎 着0:56<br>埼京線 下り→赤羽 着0:30・上り→新宿 着0:03<br>湘南新宿 北行→籠原 着0:52"
+   "info": "着1:03 山手線 内回り（浜松町 0:32発ほか）"
   },
   {
-   "id": "st-shibuya",
+   "id": "arr-shibuya",
    "kind": "station",
    "name": "渋谷駅",
    "lat": 35.658472,
    "lon": 139.700401,
-   "info": "山手線 外回り→池袋 発0:33／内回り→大崎 発0:48<br>東横線 菊名行 着0:44(発0:11)<br>埼京線 下り→川越 発23:41"
+   "info": "着0:28 銀座線（上野 0:00発）"
   },
   {
-   "id": "st-shinagawa",
+   "id": "arr-shinagawa",
    "kind": "station",
    "name": "品川駅",
    "lat": 35.627484,
    "lon": 139.737765,
-   "info": "山手線 外回り→大崎 着0:50／内回り→池袋 着1:03<br>京浜東北 南行→蒲田 着0:56・北行→上野 着0:51<br>東海道線→平塚 着0:58／横須賀線→大船 着0:40"
+   "info": "着0:59 山手線 外回り（浜松町 0:52発ほか）"
   },
   {
-   "id": "st-ueno",
+   "id": "arr-ueno",
    "kind": "station",
    "name": "上野駅",
    "lat": 35.714041,
    "lon": 139.777116,
-   "info": "山手線 外回り→品川 着0:59／内回り→池袋 着1:03<br>京浜東北 北行→南浦和 着1:00・南行→蒲田 着0:56<br>常磐線快速→松戸 着0:52／銀座線→渋谷 着0:28"
+   "info": "着0:51 京浜東北 北行（浜松町 0:37発ほか）"
   },
   {
-   "id": "st-akihabara",
-   "kind": "station",
-   "name": "秋葉原駅",
-   "lat": 35.69716,
-   "lon": 139.775159,
-   "info": "山手線 外回り→品川 着0:59／内回り→池袋 着1:03<br>京浜東北 南行→蒲田 着0:56・北行→上野 着0:51<br>各停 西行→中野 着1:00・東行→津田沼 着1:04"
-  },
-  {
-   "id": "st-yurakucho",
-   "kind": "station",
-   "name": "有楽町駅",
-   "lat": 35.674957,
-   "lon": 139.763045,
-   "info": "山手線 外回り→品川 着0:59／内回り→池袋 着1:03<br>京浜東北 南行→蒲田 着0:56・北行→上野 着0:51"
-  },
-  {
-   "id": "st-hamamatsucho",
-   "kind": "station",
-   "name": "浜松町駅",
-   "lat": 35.655111,
-   "lon": 139.757058,
-   "info": "山手線 外回り→品川 着0:59／内回り→池袋 着1:03<br>京浜東北 南行→蒲田 着0:56・北行→上野 着0:51<br>モノレール→羽田空港第2ターミナル 発23:59"
-  },
-  {
-   "id": "st-nippori",
-   "kind": "station",
-   "name": "日暮里駅",
-   "lat": 35.728006,
-   "lon": 139.771378,
-   "info": "常磐線快速→松戸 発0:36(着未確認)<br>※山手線・京浜東北は到着ベース再確認中"
-  },
-  {
-   "id": "st-akabane",
+   "id": "arr-akabane",
    "kind": "station",
    "name": "赤羽駅",
    "lat": 35.778926,
    "lon": 139.720245,
-   "info": "埼京線 南行→池袋 発0:45<br>京浜東北 南行→蒲田 発0:05<br>湘南新宿 北行→籠原 発23:51<br>※到着時刻は未確認"
+   "info": "着0:30 埼京線（池袋 0:22発）"
   },
   {
-   "id": "st-kichijoji",
-   "kind": "station",
-   "name": "吉祥寺駅",
-   "lat": 35.702348,
-   "lon": 139.578992,
-   "info": "中央快速 上り→東京 着0:29・下り→武蔵小金井 着0:47<br>各停 東行→中野 着0:49・西行→三鷹 着0:57<br>井の頭線 渋谷行最終 発23:56"
-  },
-  {
-   "id": "st-mitaka",
+   "id": "arr-mitaka",
    "kind": "station",
    "name": "三鷹駅",
    "lat": 35.702314,
    "lon": 139.560947,
-   "info": "中央快速 上り→東京 着0:29・下り→武蔵小金井 着0:47<br>各停 東行→中野 着0:49"
+   "info": "着0:57 各停（吉祥寺 0:55発）"
   },
   {
    "id": "vn-dome",
@@ -396,12 +356,36 @@ const DEMAND_DATA = {
    "info": "閉店 23:00(土日祝 22:30)<br>休: 年末年始"
   },
   {
-   "id": "st-osaki",
+   "id": "arr-osaki",
    "kind": "station",
    "name": "大崎駅",
    "lat": 35.619464,
    "lon": 139.729254,
-   "info": "山手線 外回り→池袋 発0:24<br>湘南新宿 北行→籠原 発23:20・南行→国府津 発23:10<br>埼京線 発23:35／りんかい線→東京テレポート 発0:18<br>※到着時刻は未確認"
+   "info": "着0:50 山手線 外回り（品川 0:47発）<br>着0:56 山手線 内回り（池袋 0:31発）"
+  },
+  {
+   "id": "arr-kamata",
+   "kind": "station",
+   "name": "蒲田駅",
+   "lat": 35.562426,
+   "lon": 139.716662,
+   "info": "着0:56 京浜東北 南行（浜松町 0:39発ほか）"
+  },
+  {
+   "id": "arr-nakano",
+   "kind": "station",
+   "name": "中野駅",
+   "lat": 35.705497,
+   "lon": 139.66576,
+   "info": "着0:49 各停（三鷹 0:34発・吉祥寺 0:37発）<br>着1:00 各停（秋葉原 0:34発）"
+  },
+  {
+   "id": "arr-musashikoganei",
+   "kind": "station",
+   "name": "武蔵小金井駅",
+   "lat": 35.701108,
+   "lon": 139.506789,
+   "info": "着0:47 中央快速（三鷹 0:40発・吉祥寺 0:37発）"
   }
  ]
 };
@@ -409,7 +393,7 @@ const DEMAND_DATA = {
 const KIND = {
   ryotei:  {label:'料亭',   color:'#e07840'},
   venue:   {label:'大箱会場', color:'#b07fe8'},
-  station: {label:'終電駅',  color:'#5b84c4'}
+  station: {label:'終電到着駅',  color:'#5b84c4'}
 };
 document.getElementById('upd').textContent = 'データ: ' + DEMAND_DATA.updatedAt;
 const map = L.map('map', {zoomControl:false, attributionControl:true});
