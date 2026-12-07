@@ -1261,6 +1261,7 @@ body #evBar button.ev-on.ev-k-dr.ev-k-dr:not(#restBtn){ background-color:#1f78ff
       <div id="themePickerPanel" style="display:none;position:absolute;top:calc(100% + 6px);left:0;z-index:30;background:var(--card);border:1px solid var(--border);border-radius:12px;padding:10px;box-shadow:0 10px 28px -8px rgba(0,0,0,.35);grid-template-columns:repeat(3,1fr);gap:10px;width:130px;"></div>
     </div>
     <button id="trackBtn" title="走行軌跡" style="background:none;border:1px solid var(--border);border-radius:7px;padding:3px 5px;font-size:13px;line-height:1;cursor:pointer;align-self:center;">📍</button>
+    <button id="poolBtn" title="羽田プール" style="background:none;border:1px solid var(--border);border-radius:7px;padding:3px 5px;font-size:13px;line-height:1;cursor:pointer;align-self:center;">🅿️</button>
     <div class="sub" id="dateLabel"></div>
   </div>
 
@@ -3535,6 +3536,70 @@ async function openIntel(fromRetry){
   if(html){ intelMount(html); intelBgCheck(); return; }
   try{ html=await intelFetchRemote(); await intelCachePut(html); intelMount(html); }
   catch(e){ intelShowMsg('INTELを取得できませんでした。\n初回はネットワークが必要です。\n'+String((e&&e.message)||e), true); }
+}
+
+/* ---------- 羽田プール(公開リポの pool.html をOpsの中から開く。INTELと同じ方式) ---------- */
+const POOL_URL = 'https://raw.githubusercontent.com/m616soeda-max/TAXI-ops-web/main/pool.html';
+const POOL_CACHE = 'taxiops-pool';
+let poolEl=null, poolFrame=null, poolMounted=false, poolStale=false, poolChecked=false, poolHistPushed=false;
+function poolBuildOf(t){ const m=/name="taxipool-build"\s+content="(\d+)"/.exec(t||''); return m?parseInt(m[1],10):0; }
+async function poolCacheGet(){ try{ if(!window.caches) return null; const c=await caches.open(POOL_CACHE); const r=await c.match('pool.html'); return r?await r.text():null; }catch(e){ return null; } }
+async function poolCachePut(t){ try{ if(!window.caches) return; const c=await caches.open(POOL_CACHE); await c.put('pool.html', new Response(t,{headers:{'Content-Type':'text/html; charset=utf-8'}})); }catch(e){} }
+async function poolFetchRemote(){
+  const r=await fetch(POOL_URL+'?t='+Date.now(),{cache:'no-store'});
+  if(!r.ok) throw new Error('HTTP '+r.status);
+  const t=await r.text();
+  if(!poolBuildOf(t)) throw new Error('プールのファイルではありませんでした');
+  return t;
+}
+function poolHide(){ if(!poolEl) return; poolEl.classList.remove('show'); document.body.classList.remove('pool-open'); poolHistPushed=false; }
+function closePool(){ if(poolHistPushed){ try{ history.back(); return; }catch(e){} } poolHide(); }
+function poolShowMsg(text, retry){
+  const m=document.getElementById('poolMsg'); poolFrame.style.display='none'; m.style.display='flex';
+  m.innerHTML=''; const d=document.createElement('div'); d.style.whiteSpace='pre-wrap'; d.textContent=text; m.appendChild(d);
+  if(retry){ const b=document.createElement('button'); b.textContent='もう一度読み込む'; b.onclick=()=>{ poolStale=true; poolMounted=false; openPool(true); }; m.appendChild(b); }
+}
+function poolMount(html){
+  poolFrame.srcdoc=html; poolFrame.style.display='block';
+  document.getElementById('poolMsg').style.display='none';
+  poolMounted=true; poolStale=false;
+}
+function ensurePoolOverlay(){
+  if(poolEl) return;
+  const st=document.createElement('style');
+  st.textContent='#poolOverlay{position:fixed;left:0;right:0;top:0;bottom:0;z-index:5000;background:var(--bg);display:none;flex-direction:column;}'+
+    '#poolOverlay.show{display:flex;}'+
+    '#poolBar{display:flex;align-items:center;gap:8px;padding:calc(env(safe-area-inset-top,0px) + 6px) 10px 6px;background:var(--card);border-bottom:1px solid var(--border);}'+
+    '#poolBar button,#poolMsg button{flex:none;padding:8px 14px;border-radius:10px;border:1px solid var(--border);background:var(--card2);color:var(--text);font-size:12px;font-weight:700;}'+
+    '#poolBar .t{flex:1;font-size:12px;color:var(--muted);}'+
+    '#poolFrame{flex:1;width:100%;border:0;background:#081c2c;}'+
+    '#poolMsg{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:14px;color:var(--text);font-size:13px;padding:24px;text-align:center;}'+
+    'body.pool-open .toast{z-index:6000;}';
+  document.head.appendChild(st);
+  poolEl=document.createElement('div'); poolEl.id='poolOverlay';
+  poolEl.innerHTML='<div id="poolBar"><button id="poolBackBtn">← Opsに戻る</button><div class="t">羽田プール</div></div><div id="poolMsg"></div><iframe id="poolFrame" style="display:none"></iframe>';
+  document.body.appendChild(poolEl);
+  poolFrame=document.getElementById('poolFrame');
+  document.getElementById('poolBackBtn').onclick=closePool;
+  window.addEventListener('popstate',()=>{ if(poolEl.classList.contains('show')) poolHide(); });
+}
+async function poolBgCheck(){
+  if(poolChecked) return; poolChecked=true;
+  try{
+    const cached=await poolCacheGet(); const t=await poolFetchRemote();
+    if(poolBuildOf(t)>poolBuildOf(cached)){ await poolCachePut(t); poolStale=true; toast('プールの新しい版を取得しました。次に開いたときに反映されます'); }
+  }catch(e){}
+}
+async function openPool(fromRetry){
+  ensurePoolOverlay();
+  poolEl.classList.add('show'); document.body.classList.add('pool-open');
+  if(!fromRetry || !poolHistPushed){ try{ history.pushState({pool:1},''); poolHistPushed=true; }catch(e){} }
+  if(poolMounted && !poolStale){ poolBgCheck(); return; }
+  poolShowMsg('プールを読み込み中…');
+  let html=await poolCacheGet();
+  if(html){ poolMount(html); poolBgCheck(); return; }
+  try{ html=await poolFetchRemote(); await poolCachePut(html); poolMount(html); }
+  catch(e){ poolShowMsg('プールを取得できませんでした。\n初回はネットワークが必要です。\n'+String((e&&e.message)||e), true); }
 }
 
 async function taxiopsRunCheck(manual){
@@ -8732,6 +8797,7 @@ function trackButtonRowHTML(btnId){
     else applyTheme('amber');
   }catch(e){ applyTheme('amber'); }
   document.getElementById('trackBtn').onclick = ()=>openTrackViewer();
+  document.getElementById('poolBtn').onclick = ()=>openPool();
   document.getElementById('dateLabel').onclick = ()=>{ if(previewMode) showConfirm('確認モードを終了しますか?(入力した内容は消えます。保存されていません)', exitPreview); };
   spotSeedOnce();
   const resumed = await tryResume();
