@@ -1,0 +1,432 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<meta name="taxidemand-build" content="2026120801">
+<title>需要マップ</title>
+<link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css">
+<style>
+  *{ box-sizing:border-box; }
+  html,body{ margin:0; padding:0; height:100%; }
+  body{ background:#0a2438; color:#e8f0f4; font-family:'Hiragino Kaku Gothic ProN','Noto Sans JP',sans-serif; -webkit-text-size-adjust:100%; }
+  .wrap{ display:flex; flex-direction:column; height:100vh; height:100dvh; }
+  .head{ flex:none; display:flex; justify-content:space-between; align-items:center; padding:7px 10px 5px; }
+  .head .title{ font-size:15px; font-weight:700; letter-spacing:.03em; }
+  .head .upd{ font-size:10px; color:#a9c2d2; }
+  .chips{ flex:none; display:flex; gap:5px; padding:0 10px 7px; }
+  .chips button{ flex:1; padding:6px 2px; font-size:12px; font-weight:700; border-radius:9px; border:1px solid #2b4a61; background:#122f45; color:#cfe2ee; cursor:pointer; white-space:nowrap; }
+  .chips button.on{ background:#f5a623; border-color:#f5a623; color:#14202b; }
+  .dot{ display:inline-block; width:8px; height:8px; border-radius:50%; margin-right:4px; vertical-align:1px; }
+  #map{ flex:1; min-height:0; background:#0a2438; }
+  .foot{ flex:none; font-size:10.5px; color:#a9c2d2; line-height:1.5; padding:5px 10px 7px; }
+  .leaflet-popup-content{ font-size:12.5px; line-height:1.6; margin:10px 12px; }
+  .leaflet-popup-content .pn{ font-size:14px; font-weight:700; margin-bottom:2px; }
+  .leaflet-popup-content .pk{ font-size:10px; font-weight:700; letter-spacing:.06em; }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <div class="head">
+    <div class="title">需要マップ</div>
+    <div class="upd" id="upd"></div>
+  </div>
+  <div class="chips">
+    <button data-f="all" class="on">全部</button>
+    <button data-f="ryotei"><span class="dot" style="background:#e07840"></span>料亭</button>
+    <button data-f="venue"><span class="dot" style="background:#b07fe8"></span>会場</button>
+    <button data-f="station"><span class="dot" style="background:#5b84c4"></span>終電駅</button>
+  </div>
+  <div id="map"></div>
+  <div class="foot">ピンをタップすると詳細（料亭=閉店時刻／駅=終電／会場=メモ）が出ます。接待の客が出始めるのは概ね21:00〜22:30。立川は区域外のため含みません。</div>
+</div>
+<script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+<script>
+/* ================================================================
+   データ部分（Museが更新するのは、原則ここだけ）
+   データを更新したら、必ず head の taxidemand-build を上げること。
+   座標: 駅・会場は名称検索、料亭の一部は丁目レベルの位置。
+   ================================================================ */
+const DEMAND_DATA = {
+ "updatedAt": "2026-12-08",
+ "points": [
+  {
+   "id": "st-tokyo",
+   "kind": "station",
+   "name": "東京駅",
+   "lat": 35.681802,
+   "lon": 139.764981,
+   "info": "山手線 外回り 0:46・内回り 0:38<br>京浜東北 北行 0:43・南行 0:32<br>中央快速 0:06／総武快速 0:01"
+  },
+  {
+   "id": "st-shinjuku",
+   "kind": "station",
+   "name": "新宿駅",
+   "lat": 35.688726,
+   "lon": 139.698762,
+   "info": "山手線 0:41〜0:44<br>中央快速 上り 0:15・下り 0:21<br>埼京線 下り 0:00／都営新宿線 0:10"
+  },
+  {
+   "id": "st-ikebukuro",
+   "kind": "station",
+   "name": "池袋駅",
+   "lat": 35.731946,
+   "lon": 139.706626,
+   "info": "埼京線 下り 0:22・上り 23:58<br>湘南新宿ライン 北行 23:40・南行 22:52"
+  },
+  {
+   "id": "st-shibuya",
+   "kind": "station",
+   "name": "渋谷駅",
+   "lat": 35.658472,
+   "lon": 139.700401,
+   "info": "山手線 内回り 0:48・外回り 0:33<br>埼京線 下り 23:41・上り 23:36"
+  },
+  {
+   "id": "st-shinagawa",
+   "kind": "station",
+   "name": "品川駅",
+   "lat": 35.627484,
+   "lon": 139.737765,
+   "info": "山手線 外回り 0:47・内回り 0:25<br>京浜東北 南行 0:46／東海道線 0:04"
+  },
+  {
+   "id": "st-ueno",
+   "kind": "station",
+   "name": "上野駅",
+   "lat": 35.714041,
+   "lon": 139.777116,
+   "info": "山手線 0:39〜0:46<br>常磐線快速 0:33／銀座線 浅草行 0:19"
+  },
+  {
+   "id": "st-akihabara",
+   "kind": "station",
+   "name": "秋葉原駅",
+   "lat": 35.69716,
+   "lon": 139.775159,
+   "info": "山手線 0:42〜0:43<br>京浜東北 北行 0:47／総武線各停 西行 0:34"
+  },
+  {
+   "id": "st-yurakucho",
+   "kind": "station",
+   "name": "有楽町駅",
+   "lat": 35.674957,
+   "lon": 139.763045,
+   "info": "山手線 外回り 0:48・内回り 0:36<br>京浜東北 南行 0:34・北行 0:41"
+  },
+  {
+   "id": "st-hamamatsucho",
+   "kind": "station",
+   "name": "浜松町駅",
+   "lat": 35.655111,
+   "lon": 139.757058,
+   "info": "山手線 外回り 0:52(最遅級)<br>大江戸線 0:46／モノレール 23:59"
+  },
+  {
+   "id": "st-nippori",
+   "kind": "station",
+   "name": "日暮里駅",
+   "lat": 35.728006,
+   "lon": 139.771378,
+   "info": "山手線 内回り 0:50<br>常磐線快速 0:36／舎人ライナー 0:30"
+  },
+  {
+   "id": "st-akabane",
+   "kind": "station",
+   "name": "赤羽駅",
+   "lat": 35.778926,
+   "lon": 139.720245,
+   "info": "京浜東北 北行 0:47・南行 0:05<br>埼京線 上り 0:45"
+  },
+  {
+   "id": "st-kichijoji",
+   "kind": "station",
+   "name": "吉祥寺駅",
+   "lat": 35.702348,
+   "lon": 139.578992,
+   "info": "総武線各停 西行 0:55(最遅級)・東行 0:37<br>中央快速 上り 23:58・下り 0:37"
+  },
+  {
+   "id": "st-mitaka",
+   "kind": "station",
+   "name": "三鷹駅",
+   "lat": 35.702314,
+   "lon": 139.560947,
+   "info": "中央快速 下り最終 0:40・上り 23:55<br>総武線各停 東行 0:34"
+  },
+  {
+   "id": "vn-dome",
+   "kind": "venue",
+   "name": "東京ドーム",
+   "lat": 35.705571,
+   "lon": 139.75197,
+   "info": "水道橋・後楽園方面<br>終演見込みは出番日の夕方ブリーフィングで通知"
+  },
+  {
+   "id": "vn-budokan",
+   "kind": "venue",
+   "name": "日本武道館",
+   "lat": 35.693355,
+   "lon": 139.74987,
+   "info": "九段下・飯田橋方面<br>終演見込みは出番日の夕方ブリーフィングで通知"
+  },
+  {
+   "id": "vn-ariake",
+   "kind": "venue",
+   "name": "有明アリーナ",
+   "lat": 35.643341,
+   "lon": 139.794463,
+   "info": "有明・国際展示場方面<br>終演見込みは出番日の夕方ブリーフィングで通知"
+  },
+  {
+   "id": "vn-garden",
+   "kind": "venue",
+   "name": "東京ガーデンシアター",
+   "lat": 35.63775,
+   "lon": 139.792043,
+   "info": "有明ガーデン内<br>終演見込みは出番日の夕方ブリーフィングで通知"
+  },
+  {
+   "id": "vn-kokuritsu",
+   "kind": "venue",
+   "name": "国立競技場",
+   "lat": 35.6801,
+   "lon": 139.713944,
+   "info": "千駄ヶ谷・外苑前方面<br>終演見込みは出番日の夕方ブリーフィングで通知"
+  },
+  {
+   "id": "vn-kokugikan",
+   "kind": "venue",
+   "name": "両国国技館",
+   "lat": 35.696876,
+   "lon": 139.793457,
+   "info": "両国駅前<br>大相撲の日は夕方に需要が出る"
+  },
+  {
+   "id": "vn-forum",
+   "kind": "venue",
+   "name": "東京国際フォーラム",
+   "lat": 35.67679,
+   "lon": 139.763541,
+   "info": "有楽町・丸の内方面<br>終演見込みは出番日の夕方ブリーフィングで通知"
+  },
+  {
+   "id": "vn-nhk",
+   "kind": "venue",
+   "name": "NHKホール",
+   "lat": 35.666516,
+   "lon": 139.697003,
+   "info": "渋谷・原宿方面<br>終演見込みは出番日の夕方ブリーフィングで通知"
+  },
+  {
+   "id": "vn-yoyogi",
+   "kind": "venue",
+   "name": "代々木第一体育館",
+   "lat": 35.667656,
+   "lon": 139.70016,
+   "info": "原宿・渋谷方面<br>終演見込みは出番日の夕方ブリーフィングで通知"
+  },
+  {
+   "id": "vn-tokyotaiiku",
+   "kind": "venue",
+   "name": "東京体育館",
+   "lat": 35.679797,
+   "lon": 139.71252,
+   "info": "千駄ヶ谷駅前<br>終演見込みは出番日の夕方ブリーフィングで通知"
+  },
+  {
+   "id": "ry-asada-akasaka",
+   "kind": "ryotei",
+   "name": "赤坂浅田",
+   "lat": 35.67564,
+   "lon": 139.737137,
+   "info": "閉店 22:30<br>休: 年末年始・お盆"
+  },
+  {
+   "id": "ry-kikunoi",
+   "kind": "ryotei",
+   "name": "赤坂菊乃井",
+   "lat": 35.669376,
+   "lon": 139.735458,
+   "info": "閉店 22:00<br>休: 日曜・月曜"
+  },
+  {
+   "id": "ry-kumagawa",
+   "kind": "ryotei",
+   "name": "球磨川",
+   "lat": 35.672215,
+   "lon": 139.734268,
+   "info": "閉店 22:00<br>休: 土曜・日曜・祝日"
+  },
+  {
+   "id": "ry-koju",
+   "kind": "ryotei",
+   "name": "銀座 小十",
+   "lat": 35.670113,
+   "lon": 139.765488,
+   "info": "閉店 未確認(最終入店 20:30)<br>休: 日曜、祝日不定休"
+  },
+  {
+   "id": "ry-uchiyama",
+   "kind": "ryotei",
+   "name": "銀座うち山",
+   "lat": 35.672913,
+   "lon": 139.768127,
+   "info": "閉店 21:00<br>休: 祝日ほか不定休"
+  },
+  {
+   "id": "ry-mutsukari",
+   "kind": "ryotei",
+   "name": "六雁",
+   "lat": 35.670113,
+   "lon": 139.765488,
+   "info": "閉店 23:00<br>休: 日曜・祝日"
+  },
+  {
+   "id": "ry-shimizu",
+   "kind": "ryotei",
+   "name": "新ばし しみづ",
+   "lat": 35.666859,
+   "lon": 139.757095,
+   "info": "閉店 未確認(最終部 19:15開始)<br>休: 水曜"
+  },
+  {
+   "id": "ry-yamaji",
+   "kind": "ryotei",
+   "name": "割烹 山路",
+   "lat": 35.666859,
+   "lon": 139.757095,
+   "info": "閉店 23:00<br>休: 不定休"
+  },
+  {
+   "id": "ry-asada-nihonbashi",
+   "kind": "ryotei",
+   "name": "日本橋浅田",
+   "lat": 35.687973,
+   "lon": 139.772827,
+   "info": "閉店 22:00(土日 21:30)<br>休: なし(日祝の夕食は休業あり)"
+  },
+  {
+   "id": "ry-imahan",
+   "kind": "ryotei",
+   "name": "人形町今半 本店",
+   "lat": 35.686138,
+   "lon": 139.784744,
+   "info": "閉店 22:00<br>休: 不定休"
+  },
+  {
+   "id": "ry-iseju",
+   "kind": "ryotei",
+   "name": "日本橋 伊勢重",
+   "lat": 35.691463,
+   "lon": 139.778702,
+   "info": "閉店 22:00<br>休: 日曜・祝日"
+  },
+  {
+   "id": "ry-ishikawa",
+   "kind": "ryotei",
+   "name": "神楽坂 石かわ",
+   "lat": 35.701262,
+   "lon": 139.739429,
+   "info": "閉店 22:00<br>休: 日曜・月曜・祝日"
+  },
+  {
+   "id": "ry-shimakin",
+   "kind": "ryotei",
+   "name": "かぐら坂 志満金",
+   "lat": 35.700589,
+   "lon": 139.742075,
+   "info": "閉店 22:00<br>休: 水曜"
+  },
+  {
+   "id": "ry-kadowaki",
+   "kind": "ryotei",
+   "name": "麻布 かどわき",
+   "lat": 35.655128,
+   "lon": 139.735596,
+   "info": "閉店 22:00<br>休: 日曜・祝日"
+  },
+  {
+   "id": "ry-takiya",
+   "kind": "ryotei",
+   "name": "たきや",
+   "lat": 35.655128,
+   "lon": 139.735596,
+   "info": "閉店 未確認(2部制 20:30開始)<br>休: 不定休"
+  },
+  {
+   "id": "ry-kobayashi",
+   "kind": "ryotei",
+   "name": "白金台こばやし",
+   "lat": 35.639008,
+   "lon": 139.719772,
+   "info": "閉店 23:00<br>休: 水曜、年末年始"
+  },
+  {
+   "id": "ry-kochuan",
+   "kind": "ryotei",
+   "name": "壺中庵（八芳園）",
+   "lat": 35.638545,
+   "lon": 139.729469,
+   "info": "閉店 21:00<br>休: 火曜・水曜"
+  },
+  {
+   "id": "ry-asada-aoyama",
+   "kind": "ryotei",
+   "name": "青山浅田",
+   "lat": 35.671932,
+   "lon": 139.717758,
+   "info": "閉店 22:30<br>休: なし(年末年始・お盆除く)"
+  },
+  {
+   "id": "ry-tagetsu",
+   "kind": "ryotei",
+   "name": "太月",
+   "lat": 35.66618,
+   "lon": 139.712097,
+   "info": "閉店 23:00<br>休: 日曜・祝日"
+  },
+  {
+   "id": "ry-seryna",
+   "kind": "ryotei",
+   "name": "六本木 瀬里奈 本店",
+   "lat": 35.664291,
+   "lon": 139.73642,
+   "info": "閉店 23:00(土日祝 22:30)<br>休: 年末年始"
+  }
+ ]
+};
+/* ================================================================ */
+const KIND = {
+  ryotei:  {label:'料亭',   color:'#e07840'},
+  venue:   {label:'大箱会場', color:'#b07fe8'},
+  station: {label:'終電駅',  color:'#5b84c4'}
+};
+document.getElementById('upd').textContent = 'データ: ' + DEMAND_DATA.updatedAt;
+const map = L.map('map', {zoomControl:false, attributionControl:true});
+L.control.zoom({position:'bottomright'}).addTo(map);
+L.tileLayer('https://tile.openstreetmap.org/{z}/{x}/{y}.png', {maxZoom:19, attribution:'© OpenStreetMap contributors'}).addTo(map);
+const layers = {};
+Object.keys(KIND).forEach(k => { layers[k] = L.layerGroup().addTo(map); });
+const bounds = [];
+DEMAND_DATA.points.forEach(p => {
+  const k = KIND[p.kind]; if(!k) return;
+  const m = L.circleMarker([p.lat, p.lon], {radius:8, color:'#ffffff', weight:1.6, fillColor:k.color, fillOpacity:0.92});
+  m.bindPopup('<div class="pk" style="color:'+k.color+'">'+k.label+'</div><div class="pn">'+p.name+'</div><div>'+p.info+'</div>');
+  m.addTo(layers[p.kind]);
+  bounds.push([p.lat, p.lon]);
+});
+if(bounds.length) map.fitBounds(bounds, {padding:[14,14]});
+document.querySelectorAll('.chips button').forEach(b => {
+  b.onclick = () => {
+    document.querySelectorAll('.chips button').forEach(x => x.classList.remove('on'));
+    b.classList.add('on');
+    const f = b.dataset.f;
+    Object.keys(layers).forEach(k => {
+      if(f === 'all' || f === k) map.addLayer(layers[k]); else map.removeLayer(layers[k]);
+    });
+  };
+});
+</script>
+</body>
+</html>
