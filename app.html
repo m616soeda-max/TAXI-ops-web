@@ -2,7 +2,7 @@
 <html lang="ja">
 <head>
 <meta charset="UTF-8">
-<meta name="taxiops-build" content="20261206206">
+<meta name="taxiops-build" content="20261207207">
 <script src="capacitor.js"></script>
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>TAXI OPS</title>
@@ -1255,7 +1255,7 @@ body #evBar button.ev-on.ev-k-dr.ev-k-dr:not(#restBtn){ background-color:#1f78ff
   <div class="header">
     <div class="lamp"></div>
     <h1 style="font-family:'PT Mono',monospace;letter-spacing:.08em;">TAXI OPS</h1>
-    <span style="display:inline-flex;flex-direction:column;font-size:8.5px;line-height:1.15;color:var(--muted2);margin-left:1px;white-space:nowrap;"><span>v20261206-app206</span><span id="themeNameLbl" style="max-width:96px;overflow:hidden;text-overflow:ellipsis;opacity:.8;"></span></span>
+    <span style="display:inline-flex;flex-direction:column;font-size:8.5px;line-height:1.15;color:var(--muted2);margin-left:1px;white-space:nowrap;"><span>v20261207-app207</span><span id="themeNameLbl" style="max-width:96px;overflow:hidden;text-overflow:ellipsis;opacity:.8;"></span></span>
     <div style="position:relative;display:inline-flex;align-items:center;align-self:center;margin-left:2px;">
       <button id="themeToggleBtn" title="配色を選択" style="background:none;border:1px solid var(--border);border-radius:7px;padding:3px 7px;font-size:13px;line-height:1;vertical-align:middle;cursor:pointer;">🎨</button>
       <div id="themePickerPanel" style="display:none;position:absolute;top:calc(100% + 6px);left:0;z-index:30;background:var(--card);border:1px solid var(--border);border-radius:12px;padding:10px;box-shadow:0 10px 28px -8px rgba(0,0,0,.35);grid-template-columns:repeat(3,1fr);gap:10px;width:130px;"></div>
@@ -2018,7 +2018,7 @@ function openHelpModal(){
     det('1日の流れ', p('1. 出庫: 出番日と出庫時刻を入れて、ボタン列の左端の「出庫」を押します。走行軌跡の記録が自動で始まります(通知に「記録中」)。最初の画面の「⋯ その他」からも、設定・使い方・診断が開けます。\n2. 営業中: お客さんごとに、迎車 → 乗車 → 降車のボタンを押します(時刻と位置が残ります)。降車したら「記録する」で、代金・距離・種別・支払いを入れます。\n3. 休憩: 自動で数えます(下の「休憩」を参照)。\n4. 帰庫: 「⋯」→「乗務終了・まとめを見る」→ 帰庫時刻を入れます。\n5. まとめ画面: 日報コピー、画像の保存(①②)、「🗺 走行軌跡を見る」。最後に「✕」で次の出番へ。')),
     det('営業中の画面の見方', p('・時間帯別の目標: 「◯時迄に¥◯」が、いまの時間帯の目標です。\n・距離の目標: ◯kmごとに¥◯のペースに対する差です。\n・「走行距離 ▸降車時点」または「📏 距離確認」ボタンを押すと、直近の降車時点の距離(メーター系と、GPSの実車・迎車・空車別)が出ます。\n・乗車ボタンを押し忘れても、あとから記録の編集で「迎車・乗車の時刻」を入れられます。\n・記録一覧に「⚠乗車時刻なし」が出た記録は、地図の線が灰色になります。時刻を入れると色が付きます。')),
     det('休憩', p('・休憩は自動で数えます。完全停止して10分たつと休憩が始まり、走り出すと止まって記録されます(軌跡の記録が動いているときだけ。乗車中・帰庫後は始まりません。走り出した地点が300m以上離れていたら、測位が途切れたとみなして記録しません)。\n・出庫してから走り出すまでの待ちも、10分以上なら休憩です。\n・画面の「休憩」の表示は、押すと記録の確認・修正が開きます。違っていたら、そこで削除できます。\n・休憩として数えるのは、設定した最短時間(初期値10分)以上のときだけです。\n・休憩中に迎車・乗車のボタンを押すと、休憩は自動で止まります(降車では止まりません)。\n・記録の確認・修正は「⋯」→「☕ 休憩の記録・修正」。日報コピーの末尾に、休憩の行が付きます。')),
-    det('地図・軌跡・動画', p('・「📍」で、1日の走行軌跡の地図が開きます。線の色は、赤=実車、黄=迎車、青=空車、灰=乗車時刻が未入力です。\n・矢印は、迎車ボタン(黄)・乗車(赤)・降車(青)を押した地点で、向きは進行方向です。タップすると住所が出ます。タクシーの絵は、現在地と終点です(上から見た形で、進行方向に向きます。曲がり角ではなめらかに回ります)。\n・「▶」で、1日の走行を約30秒に縮めて再生します。\n・「🎬」を押すと、動画にする範囲(開始・終了の時刻)を聞かれます。初期値は出庫〜帰庫の時刻で、手入力で変えられます(24時を過ぎる時刻は2510のように入れます)。その範囲の再生を約30秒の小さい動画にして、ギャラリーの「TAXI-OPS」アルバムに保存します(名前は TAXI_OPS_日付)。録っている間は、画面を閉じないでください。\n・「📸 保存」で、地図を画像にします。\n・住所が空の地点、灰色の区間(乗車時刻のない記録)、距離が未入力の記録は、「⋯」→「🔍 記録の点検」で、1つの画面にまとめて出ます。そこで、住所の取得や、GPSでの距離の補完もできます(過去の出番は、詳細の「🔍 記録の点検」)。')),
+    det('地図・軌跡・動画', p('・「管理」(出庫前は「⋯その他」)→「🗺 ホットスポット地図」で、過去の乗車地点・迎車地点・降車地点を地図に出します。近いピンは緑の丸にまとめて件数を表示し、拡大すると1本ずつに分かれます。高単価(ミドルの下限以上)を含む所は赤く光ります。月・曜日・時間帯・15分刻み・種別で絞り込め、集まりをタップすると拡大、ピンをタップすると日時・運賃・住所と🚗ナビが出ます。「迎車地」「乗車地」の画面からも「🗺 地図で見る」で開けます。\n・「📍」で、1日の走行軌跡の地図が開きます。線の色は、赤=実車、黄=迎車、青=空車、灰=乗車時刻が未入力です。\n・矢印は、迎車ボタン(黄)・乗車(赤)・降車(青)を押した地点で、向きは進行方向です。タップすると住所が出ます。タクシーの絵は、現在地と終点です(上から見た形で、進行方向に向きます。曲がり角ではなめらかに回ります)。\n・「▶」で、1日の走行を約30秒に縮めて再生します。\n・「🎬」を押すと、動画にする範囲(開始・終了の時刻)を聞かれます。初期値は出庫〜帰庫の時刻で、手入力で変えられます(24時を過ぎる時刻は2510のように入れます)。その範囲の再生を約30秒の小さい動画にして、ギャラリーの「TAXI-OPS」アルバムに保存します(名前は TAXI_OPS_日付)。録っている間は、画面を閉じないでください。\n・「📸 保存」で、地図を画像にします。\n・住所が空の地点、灰色の区間(乗車時刻のない記録)、距離が未入力の記録は、「⋯」→「🔍 記録の点検」で、1つの画面にまとめて出ます。そこで、住所の取得や、GPSでの距離の補完もできます(過去の出番は、詳細の「🔍 記録の点検」)。')),
     det('まとめ画面と画像', p('・出番のまとめ(売上・組数・時間単価・月間累計・目標との差・無線関連・運賃帯)が出ます。\n・「📸 ①ミドル・ロングまで」と「②」で、スマホの画面にそのまま収まる縦横比の画像を作れます(上のステータスバーと下のボタン欄の分は、余白として空けてあります)。\n・画像は、ギャラリーの「TAXI-OPS」アルバムに、①②③④の順に並ぶように保存されます。Xに投稿するときは、画像ボタン→「コレクション」→「TAXI-OPS」を開いて、①→④の順にタップして選びます(選んだ順が投稿の順になります)。\n・過去の出番は「履歴」から開けます。記録や時刻は、あとから直せます。')),
     det('⚙ 設定', p('「⋯」→「⚙ 設定」で、自分の営業所や運用に合わせて、次の値を変えられます。\n・時間帯別の目標(締めの時刻と目標額)と、帰庫までの目標\n・距離の目標(◯kmごとに◯円)\n・時間単価の色分け(赤にする未満、緑にする以上)\n・運賃帯(ミドル・ロングの下限)\n・休憩に数える最短(分)\n・回送まで・帰庫まで・連配のコアタイム(出庫からの時間)\n・出番の目印(名前と、表示する日の下1桁)\n保存すると画面を読み込み直します。「初期値に戻す」で、元の値に戻せます。月間目標は、ホーム画面の「月間目標 ✎」から月ごとに設定します。')),
     det('TAXI INTELとの連携', p('最初の画面(出庫の前)の「📊 INTEL(Excel)」から開きます。出番日でなくても、出庫を押さずに開けます。\n\nOPSの上に重ねて開くので、閉じるときは左上の「← Opsに戻る」を押します(端末の戻るボタンでも閉じます)。\n\nINTELはOPSと同じ保存場所で動くので、「Opsの月間目標との突き合わせ」で、OPSの目標額・予定出番数・確定累計をそのまま読みます。初回だけ通信でINTEL本体を取得し、以降は通信なしで開きます。')),
@@ -3852,6 +3852,9 @@ function renderSetup(){
           <button class="btn-ghost" id="helpBtnS">📘 使い方・困ったとき</button>
         </div>
         <div class="footer-row">
+          <button class="btn-ghost" id="hotMapBtnS">🗺 ホットスポット地図</button>
+        </div>
+        <div class="footer-row">
           <button class="btn-ghost" id="moreMaintToggleS">${moreMaintOpen?'🔧 メンテナンス・診断 ▲':'🔧 メンテナンス・診断 ▼'}</button>
         </div>
         <div id="moreMaintS" style="display:${moreMaintOpen?'flex':'none'};flex-direction:column;gap:8px;">
@@ -3880,6 +3883,7 @@ function renderSetup(){
   document.getElementById('weatherTapArea').onclick = openWeatherModal;
   document.getElementById('openHistoryBtn').onclick = ()=>{ historyMode = true; historyDetailDate = null; render(); };
   document.getElementById('openIntelBtn').onclick = openIntel;
+  document.getElementById('hotMapBtnS').onclick = ()=>openHotMap();
   document.getElementById('previewStartBtn').onclick = startPreview;
   document.getElementById('importSpotBtn').onclick = pickSpotExcel;
   document.getElementById('spotOutBtn').onclick = spotGeoExport;
@@ -4904,6 +4908,9 @@ function renderMain(){
       <button class="btn-ghost" id="helpBtn">📘 使い方・困ったとき</button>
     </div>
     <div class="footer-row">
+      <button class="btn-ghost" id="hotMapBtn">🗺 ホットスポット地図</button>
+    </div>
+    <div class="footer-row">
       <button class="btn-ghost" id="moreMaintToggle">${moreMaintOpen?'🔧 メンテナンス・診断 ▲':'🔧 メンテナンス・診断 ▼'}</button>
     </div>
     <div id="moreMaint" style="display:${moreMaintOpen?'flex':'none'};flex-direction:column;gap:8px;">
@@ -5017,6 +5024,7 @@ function renderMain(){
   document.getElementById('fullImportInput2').onchange = (ev)=>{ const f=ev.target.files && ev.target.files[0]; ev.target.value=''; if(f) handleFullImportFile(f); };
   document.getElementById('openHistoryBtn2').onclick = ()=>{ historyMode = true; historyDetailDate = null; render(); };
   document.getElementById('openIntelBtn2').onclick = openIntel;
+  document.getElementById('hotMapBtn').onclick = ()=>openHotMap();
   document.getElementById('bulkReportBtn').onclick = handleBulkReportDownload;
 }
 
@@ -7366,10 +7374,11 @@ function openSpotModal(kind,noAuto){
     +'<div style="display:flex;gap:6px;">'+sb('spW60','前後1時間',spotWin===60)+sb('spWk','平日',spotDay==='wk')+sb('spRest','土日祝',spotDay==='rest')+sb('spAll','全部',spotDay==='all')+'</div>'
     +'<div style="display:flex;gap:6px;">'+sb('spCnt','回数順',spotSort==='cnt')+sb('spNear','近い順',spotSort==='near')+sb('spRef','🔄 現在地更新',false)+'</div>'+posLine
     +(spotKind==='bd'?'<div style="display:flex;gap:6px;">'+sb('spTy1','付け待ち',spotType==='付け待ち')+sb('spTy2','流し',spotType==='流し')+'</div>':'')
-    +body+note+'<button class="btn-ghost" id="bkClose" style="margin-top:4px;">閉じる</button></div>';
+    +body+note+'<button class="btn-ghost" id="spMap">🗺 地図で見る</button><button class="btn-ghost" id="bkClose" style="margin-top:4px;">閉じる</button></div>';
   document.body.appendChild(ov);
   document.getElementById('bkClose').onclick=closeBackupModal;
   ov.addEventListener('click',(ev)=>{ if(ev.target===ov) closeBackupModal(); });
+  document.getElementById('spMap').onclick=()=>{ closeBackupModal(); openHotMap(spotKind); };
   const on=(id,f)=>{ document.getElementById(id).onclick=()=>{ f(); openSpotModal(); }; };
   on('spW60',()=>{spotWin=60;});
   on('spWk',()=>{spotDay='wk';}); on('spRest',()=>{spotDay='rest';}); on('spAll',()=>{spotDay='all';});
@@ -7377,6 +7386,259 @@ function openSpotModal(kind,noAuto){
   on('spCnt',()=>{spotSort='cnt';}); on('spNear',()=>{spotSort='near';});
   document.getElementById('spRef').onclick=async()=>{ const b=document.getElementById('spRef'); b.textContent='測位中…'; b.disabled=true; const ok=await spotRefreshPos(); toast(ok?'現在地を更新しました':'測位できませんでした(位置情報の許可・電波を確認)'); openSpotModal(null,true); };
   if(spotSort==='near' && !noAuto && (!hf || ageS>20)){ spotRefreshPos().then((ok)=>{ if(ok && document.getElementById('spRef')) openSpotModal(null,true); }); }
+}
+/* ---------- 🗺 ホットスポット地図(app206): 乗車地・迎車地・降車地を、地図上のピンと集まりで見る ----------
+   出番の記録(迎車・乗車・降車ボタンの座標)と、初期画面の「地点入力」で足した座標つきデータを使う。通信は地図タイル(地理院)だけ。
+   近いピンは緑の丸にまとめて件数を表示し、拡大すると1本ずつに分かれる。高単価(ミドル下限以上)を含む所は赤く光る */
+let hm=null;
+const HM_NAME={bd:'乗車地点',pu:'迎車地点',dr:'降車地点'};
+const HM_EXCL=['キャンセル','B空転','定額負け'];
+function hmEsc(s){ return String(s==null?'':s).replace(/&/g,'&amp;').replace(/</g,'&lt;'); }
+function hmCollect(kind){
+  const out=[], seen=new Set();
+  shiftDateKeysAll().forEach(d=>{
+    const st=(state&&state.shiftDate===d&&state.depTime!==null&&state.depTime!==undefined)?state:loadShiftByDate(d);
+    if(!st||!st.entries) return;
+    st.entries.forEach(e=>{
+      if(e.pay==='障割') return;
+      if(kind!=='pu' && HM_EXCL.indexOf(e.pay)>=0) return;
+      const P=e[kind]; if(!P||P.la==null) return;
+      const t=(P.t!=null)?P.t:(kind==='dr'?e.time:null); if(t==null) return;
+      const k=d+'|'+t.toFixed(3); if(seen.has(k)) return; seen.add(k);
+      out.push({d,t,la:P.la,lo:P.lo,ad:P.ad||'',fare:netFare(e),ty:e.type||'連配GO'});
+    });
+  });
+  if(kind!=='dr') spotGeoLoad().forEach(r=>{
+    if(r[1]!==kind) return;
+    if(kind==='bd' && HM_EXCL.indexOf(r[8]||'')>=0) return;
+    const k=r[0]+'|'+Number(r[2]).toFixed(3); if(seen.has(k)) return; seen.add(k);
+    out.push({d:r[0],t:Number(r[2]),la:r[3],lo:r[4],ad:r[5]||'',fare:r[6]||0,ty:r[7]||'連配GO'});
+  });
+  return out;
+}
+function hmTile(tz,tx,ty){
+  const key=tz+'/'+tx+'/'+ty; let im=hm.tileCache.get(key); if(im) return im;
+  im=new Image(); im.onload=()=>hmRequest(); im.onerror=()=>{ im._bad=true; };
+  im.src='https://cyberjapandata.gsi.go.jp/xyz/pale/'+key+'.png';
+  hm.tileCache.set(key,im);
+  if(hm.tileCache.size>300) hm.tileCache.delete(hm.tileCache.keys().next().value);
+  return im;
+}
+function hmRequest(){ if(!hm||hm.raf) return; hm.raf=requestAnimationFrame(()=>{ if(hm){ hm.raf=0; hmDraw(); } }); }
+function hmFit(pts,trim,minZ){      // trim=true: 外れ値(上下2%)を除いて、ふだんの営業範囲に合わせる
+  if(!pts.length) return;
+  const la=pts.map(p=>p.la).sort((a,b)=>a-b), lo=pts.map(p=>p.lo).sort((a,b)=>a-b), n=pts.length;
+  const i0=trim?Math.floor(n*0.02):0, i1=trim?Math.max(i0,Math.ceil(n*0.98)-1):n-1;
+  const a=la[i0], b=la[i1], c=lo[i0], d=lo[i1];
+  let z=18.5;
+  for(; z>3; z-=0.25){ const p1=tmProj(b,c,z), p2=tmProj(a,d,z); if(Math.abs(p2[0]-p1[0])<=hm.W-60 && Math.abs(p2[1]-p1[1])<=hm.H-60) break; }
+  if(a===b && c===d) z=16;
+  z=Math.min(19,Math.max(z,minZ||0));
+  const p1=tmProj(b,c,z), p2=tmProj(a,d,z);
+  hm.z=z; hm.cx=(p1[0]+p2[0])/2; hm.cy=(p1[1]+p2[1])/2;
+}
+function hmZoomAt(mx,my,dz){
+  const nz=Math.max(3,Math.min(19,hm.z+dz)); const f=Math.pow(2,nz-hm.z);
+  const wx=hm.cx-hm.W/2+mx, wy=hm.cy-hm.H/2+my;
+  hm.cx=wx*f-mx+hm.W/2; hm.cy=wy*f-my+hm.H/2; hm.z=nz;
+  hmRequest();
+}
+function hmDraw(){
+  const cv=hm.cv, ctx=cv.getContext('2d'), W=hm.W, H=hm.H, z=hm.z;
+  ctx.setTransform(hm.dpr,0,0,hm.dpr,0,0);
+  const cs=getComputedStyle(document.documentElement);
+  ctx.fillStyle=(cs.getPropertyValue('--card2')||'#20262f').trim()||'#20262f'; ctx.fillRect(0,0,W,H);
+  const ox=hm.cx-W/2, oy=hm.cy-H/2;
+  const tz=Math.max(3,Math.min(18,Math.round(z))), k=Math.pow(2,z-tz), ts=256*k, n=Math.pow(2,tz);
+  for(let ty=Math.floor(oy/ts); ty<=Math.floor((oy+H)/ts); ty++){
+    if(ty<0||ty>=n) continue;
+    for(let tx=Math.floor(ox/ts); tx<=Math.floor((ox+W)/ts); tx++){
+      if(tx<0||tx>=n) continue;
+      const sx=tx*ts-ox, sy=ty*ts-oy, im=hmTile(tz,tx,ty);
+      if(tmReady(im)){ ctx.drawImage(im,sx,sy,ts+0.6,ts+0.6); continue; }
+      const pim=hm.tileCache.get((tz-1)+'/'+(tx>>1)+'/'+(ty>>1));
+      if(tz>3 && tmReady(pim)) ctx.drawImage(pim,(tx&1)*128,(ty&1)*128,128,128,sx,sy,ts+0.6,ts+0.6);
+    }
+  }
+  // 集まりを作る(世界座標のマス目で分けるので、動かしても組み合わせが変わらない)
+  const CELL=40, g=new Map(), hi=hm.hi;
+  for(const p of hm.pts){
+    const w=tmProj(p.la,p.lo,z), key=Math.floor(w[0]/CELL)+','+Math.floor(w[1]/CELL);
+    let c=g.get(key); if(!c){ c={n:0,wx:0,wy:0,hi:0,items:[]}; g.set(key,c); }
+    c.n++; c.wx+=w[0]; c.wy+=w[1]; if(p.fare>=hi) c.hi++; c.items.push(p);
+  }
+  const cl=[];
+  for(const c of g.values()){
+    const x=c.wx/c.n-ox, y=c.wy/c.n-oy;
+    if(x<-50||x>W+50||y<-50||y>H+50) continue;
+    c.x=x; c.y=y; c.r=(c.n===1)?(c.hi?7:5.5):(13+Math.min(11,Math.sqrt(c.n)*2.4)); cl.push(c);
+  }
+  cl.sort((a,b)=>a.hi-b.hi);      // 高単価を含む所を上に重ねる
+  hm.clusters=cl;
+  for(const c of cl){
+    if(c.hi){ const gr=ctx.createRadialGradient(c.x,c.y,c.r*0.6,c.x,c.y,c.r+16); gr.addColorStop(0,'rgba(229,38,43,.6)'); gr.addColorStop(1,'rgba(229,38,43,0)'); ctx.fillStyle=gr; ctx.beginPath(); ctx.arc(c.x,c.y,c.r+16,0,Math.PI*2); ctx.fill(); }
+    ctx.beginPath(); ctx.arc(c.x,c.y,c.r,0,Math.PI*2);
+    if(c.n===1){ ctx.fillStyle=c.hi?'#e5262b':'#2f6fd6'; ctx.fill(); ctx.lineWidth=1.8; ctx.strokeStyle='#fff'; ctx.stroke(); }
+    else{
+      ctx.fillStyle='rgba(112,190,64,.88)'; ctx.fill();
+      if(c.hi){ ctx.lineWidth=3; ctx.strokeStyle='#fff'; ctx.stroke(); }
+      ctx.fillStyle='#16240a'; ctx.font='bold 13px sans-serif'; ctx.textAlign='center'; ctx.textBaseline='middle'; ctx.fillText(String(c.n),c.x,c.y+0.5);
+    }
+  }
+  if(hm.here){ const w=tmProj(hm.here.la,hm.here.lo,z), x=w[0]-ox, y=w[1]-oy; ctx.beginPath(); ctx.arc(x,y,8,0,Math.PI*2); ctx.fillStyle='#1f78ff'; ctx.fill(); ctx.lineWidth=3; ctx.strokeStyle='#fff'; ctx.stroke(); }
+}
+function hmApply(refit){
+  const f=hm.f, hi=hm.hi;
+  hm.pts=hm.all.filter(p=>{
+    if(f.month && p.d.slice(0,7)!==f.month) return false;
+    if(f.dow!=='all'){
+      const rest=isRestDayStr(p.d), w=new Date(p.d+'T00:00:00').getDay();
+      if(f.dow==='wk'){ if(rest) return false; }
+      else if(f.dow==='rest'){ if(!rest) return false; }
+      else if(String(w)!==f.dow) return false;
+    }
+    if(f.hour!=='' && Math.floor(p.t)!==+f.hour) return false;
+    if(f.min!=='' && Math.floor(((p.t-Math.floor(p.t))*60+1e-6)/15)*15!==+f.min) return false;
+    if(f.ty && p.ty!==f.ty) return false;
+    if(f.high && p.fare<hi) return false;
+    return true;
+  });
+  const nHi=hm.pts.filter(p=>p.fare>=hi).length, avg=hm.pts.length?hm.pts.reduce((a,p)=>a+p.fare,0)/hm.pts.length:0;
+  document.getElementById('hmStat').innerHTML='該当 <b>'+fmtNum(hm.pts.length)+'件</b>(全'+fmtNum(hm.all.length)+'件中)'+(hm.pts.length?' ・ 平均¥'+fmtYen(avg):'')+' ・ <span style="color:var(--red);font-weight:700;">高単価ピン '+fmtNum(nHi)+'本(¥'+fmtYen(hi)+'以上)</span>';
+  document.getElementById('hmHighBtn').style.cssText=f.high?'background-color:var(--red);color:#fff;border-color:var(--red);':'';
+  hmInfoHide();
+  if(refit && hm.pts.length) hmFit(hm.pts,true);
+  hmRequest();
+}
+function hmRebuild(){      // 表示対象を変えたとき: データを読み直し、月の選択肢も作り直す
+  hm.all=hmCollect(hm.f.kind);
+  const ms=[...new Set(hm.all.map(p=>p.d.slice(0,7)))].sort().reverse();
+  if(ms.indexOf(hm.f.month)<0) hm.f.month='';
+  document.getElementById('hmMonth').innerHTML='<option value="">全期間</option>'+ms.map(m=>'<option value="'+m+'">'+m.slice(0,4)+'年'+parseInt(m.slice(5),10)+'月</option>').join('');
+  document.getElementById('hmMonth').value=hm.f.month;
+  hmApply(true);
+  if(!hm.all.length) toast('座標つきの'+HM_NAME[hm.f.kind]+'がまだありません');
+}
+function hmInfoHide(){ const el=document.getElementById('hmInfo'); if(el) el.style.display='none'; }
+function hmShowInfo(items,la,lo){
+  const el=document.getElementById('hmInfo'); if(!el) return;
+  const nav='google.navigation:q='+la.toFixed(5)+','+lo.toFixed(5)+'&mode=d';
+  const sorted=items.slice().sort((a,b)=>b.fare-a.fare);
+  let h;
+  if(items.length===1){
+    const p=items[0];
+    h='<b>'+HM_NAME[hm.f.kind]+'</b> '+fmtDateLabel(p.d)+' '+fmtTime(p.t)+' ・ <b>¥'+fmtYen(p.fare)+'</b> ・ '+hmEsc(p.ty)+'<br>'+(hmEsc(p.ad)||'住所未取得 ('+p.la.toFixed(4)+', '+p.lo.toFixed(4)+')');
+  } else {
+    const avg=items.reduce((a,p)=>a+p.fare,0)/items.length, days=new Set(items.map(p=>p.d)).size;
+    h='<b>'+items.length+'件</b>('+days+'出番) ・ 平均¥'+fmtYen(avg)+' ・ 最高¥'+fmtYen(sorted[0].fare)+'<br>'
+      +(hmEsc(sorted[0].ad)||'')+'<div style="margin-top:3px;font-size:11px;opacity:.9;">'
+      +sorted.slice(0,5).map(p=>fmtDateLabel(p.d)+' '+fmtTime(p.t)+' ¥'+fmtYen(p.fare)+' '+hmEsc(p.ty)).join('<br>')+(sorted.length>5?'<br>ほか'+(sorted.length-5)+'件':'')+'</div>';
+  }
+  el.innerHTML='<div style="flex:1;min-width:0;">'+h+'</div><a href="'+nav+'" style="flex:0 0 auto;align-self:center;padding:9px 10px;border:1px solid #888;border-radius:10px;color:#fff;text-decoration:none;font-size:12px;font-weight:700;">🚗 ナビ</a>';
+  el.style.display='flex';
+}
+function hmTap(x,y){
+  let best=null, bd=1e9;
+  for(const c of (hm.clusters||[])){ const d=Math.hypot(c.x-x,c.y-y); if(d<=c.r+10 && d<bd){ bd=d; best=c; } }
+  if(!best){ hmInfoHide(); return; }
+  const la=best.items.reduce((a,p)=>a+p.la,0)/best.n, lo=best.items.reduce((a,p)=>a+p.lo,0)/best.n;
+  const spread=Math.max(...best.items.map(p=>Math.abs(p.la-la)*111000+Math.abs(p.lo-lo)*91000));
+  if(best.n>1 && hm.z<18.2 && spread>8){ hmInfoHide(); hmFit(best.items,false,hm.z+1.2); hmRequest(); return; }
+  hmShowInfo(best.items,la,lo);
+}
+function hmResize(){
+  if(!hm) return; const box=document.getElementById('hmBox'); if(!box) return;
+  const r=box.getBoundingClientRect(); hm.dpr=window.devicePixelRatio||1;
+  hm.W=Math.max(100,Math.round(r.width)); hm.H=Math.max(100,Math.round(r.height));
+  hm.cv.width=Math.round(hm.W*hm.dpr); hm.cv.height=Math.round(hm.H*hm.dpr);
+  hm.cv.style.width=hm.W+'px'; hm.cv.style.height=hm.H+'px';
+  hmRequest();
+}
+function closeHotMap(){
+  if(!hm) return;
+  if(hm.raf) cancelAnimationFrame(hm.raf);
+  window.removeEventListener('resize',hm.onResize);
+  const ov=document.getElementById('hmOverlay'); if(ov) ov.remove();
+  document.body.classList.remove('hm-open'); hm=null;
+}
+function openHotMap(kind){
+  if(hm) return;
+  closeBackupModal();
+  if(!document.getElementById('hmStyle')){
+    const st=document.createElement('style'); st.id='hmStyle';
+    st.textContent='#hmOverlay{position:fixed;left:0;right:0;top:0;bottom:0;z-index:550;background:var(--bg);display:flex;flex-direction:column;gap:4px;padding:calc(env(safe-area-inset-top,0px) + 4px) 6px calc(env(safe-area-inset-bottom,0px) + 6px);box-sizing:border-box;}'
+      +'#hmOverlay select{height:30px;font-size:12px;padding:0 3px;font-family:"Zen Kaku Gothic New",sans-serif;}'
+      +'#hmOverlay .hm-f{display:flex;flex-direction:column;gap:1px;min-width:0;font-size:9px;color:var(--muted);}'
+      +'#hmOverlay .hm-b{flex:0 0 auto;padding:5px 8px;font-size:11px;min-height:0;}'
+      +'#hmBox{position:relative;flex:1;min-height:0;border:1px solid var(--border);border-radius:10px;overflow:hidden;background:var(--card2);}'
+      +'body.hm-open .toast{z-index:6000;}';
+    document.head.appendChild(st);
+  }
+  const opt=(arr)=>arr.map(a=>'<option value="'+a[0]+'">'+a[1]+'</option>').join('');
+  const dowOpts=opt([['all','全曜日'],['wk','平日'],['rest','土日祝'],['1','月'],['2','火'],['3','水'],['4','木'],['5','金'],['6','土'],['0','日']]);
+  const hrOpts='<option value="">全時間</option>'+Array.from({length:25},(_,i)=>i+5).map(h=>'<option value="'+h+'">'+h+'時</option>').join('');
+  const ov=document.createElement('div'); ov.id='hmOverlay';
+  ov.innerHTML='<div style="display:flex;align-items:center;gap:5px;"><div style="flex:1;font-weight:700;font-size:13px;color:var(--text);white-space:nowrap;">🗺 ホットスポット</div>'
+    +'<button id="hmHighBtn" class="btn-ghost hm-b">高単価のみ</button><button id="hmResetBtn" class="btn-ghost hm-b">リセット</button><button id="hmClose" class="btn-ghost hm-b">✕</button></div>'
+    +'<div style="display:grid;grid-template-columns:repeat(3,1fr);gap:4px 5px;">'
+    +'<label class="hm-f">表示対象<select id="hmKind">'+opt([['bd','乗車地点'],['pu','迎車地点'],['dr','降車地点']])+'</select></label>'
+    +'<label class="hm-f">月<select id="hmMonth"></select></label>'
+    +'<label class="hm-f">曜日<select id="hmDow">'+dowOpts+'</select></label>'
+    +'<label class="hm-f">時間帯<select id="hmHour">'+hrOpts+'</select></label>'
+    +'<label class="hm-f">分(15分刻み)<select id="hmMin"><option value="">全分</option><option value="0">00分台</option><option value="15">15分台</option><option value="30">30分台</option><option value="45">45分台</option></select></label>'
+    +'<label class="hm-f">種別<select id="hmTy"><option value="">全種別</option>'+TYPES.map(t=>'<option value="'+t+'">'+t+'</option>').join('')+'</select></label></div>'
+    +'<div id="hmStat" style="font-size:10.5px;line-height:1.4;color:var(--text);"></div>'
+    +'<div id="hmBox"><canvas id="hmCanvas" style="touch-action:none;display:block;"></canvas>'
+    +'<div style="position:absolute;right:8px;top:8px;display:flex;flex-direction:column;gap:6px;"><button id="hmZin" class="tm-btn" style="width:36px;padding:7px 0;font-size:15px;flex:none;">＋</button><button id="hmZout" class="tm-btn" style="width:36px;padding:7px 0;font-size:15px;flex:none;">－</button><button id="hmFitBtn" class="tm-btn" style="width:36px;padding:7px 0;font-size:11px;flex:none;">全体</button><button id="hmHere" class="tm-btn" style="width:36px;padding:7px 0;font-size:14px;flex:none;">🎯</button></div>'
+    +'<div class="tm-attr">地理院タイル(淡色地図)</div>'
+    +'<div id="hmInfo" style="display:none;position:absolute;left:8px;right:8px;bottom:22px;gap:8px;background:rgba(20,22,28,.94);color:#fff;border-radius:10px;padding:8px 10px;font-size:12px;line-height:1.45;"></div></div>';
+  document.body.appendChild(ov); document.body.classList.add('hm-open');
+  hm={cv:document.getElementById('hmCanvas'), W:300,H:300,dpr:1,z:12,cx:0,cy:0, tileCache:new Map(), raf:0, all:[], pts:[], clusters:[], pointers:new Map(), here:null,
+      hi:CFG.midMin, f:{kind:(kind==='pu'||kind==='dr')?kind:'bd', month:'', dow:'all', hour:'', min:'', ty:'', high:false}};
+  const w0=tmProj(35.681,139.767,12); hm.cx=w0[0]; hm.cy=w0[1];
+  hm.onResize=()=>hmResize(); window.addEventListener('resize',hm.onResize);
+  document.getElementById('hmKind').value=hm.f.kind;
+  hmResize();
+  const bind=(id,key,rebuild)=>{ document.getElementById(id).onchange=(e)=>{ hm.f[key]=e.target.value; if(rebuild) hmRebuild(); else hmApply(true); }; };
+  bind('hmKind','kind',true); bind('hmMonth','month'); bind('hmDow','dow'); bind('hmHour','hour'); bind('hmMin','min'); bind('hmTy','ty');
+  document.getElementById('hmClose').onclick=closeHotMap;
+  document.getElementById('hmHighBtn').onclick=()=>{ hm.f.high=!hm.f.high; hmApply(true); };
+  document.getElementById('hmResetBtn').onclick=()=>{
+    hm.f.month=''; hm.f.dow='all'; hm.f.hour=''; hm.f.min=''; hm.f.ty=''; hm.f.high=false;
+    document.getElementById('hmMonth').value=''; document.getElementById('hmDow').value='all'; document.getElementById('hmHour').value=''; document.getElementById('hmMin').value=''; document.getElementById('hmTy').value='';
+    hmApply(true);
+  };
+  document.getElementById('hmZin').onclick=()=>hmZoomAt(hm.W/2,hm.H/2,1);
+  document.getElementById('hmZout').onclick=()=>hmZoomAt(hm.W/2,hm.H/2,-1);
+  document.getElementById('hmFitBtn').onclick=()=>{ if(hm.pts.length) hmFit(hm.pts,true); hmRequest(); };
+  document.getElementById('hmHere').onclick=async()=>{
+    const b=document.getElementById('hmHere'); if(b) b.textContent='…';
+    await spotRefreshPos();
+    if(!hm) return;
+    const f=spotHereFix(); document.getElementById('hmHere').textContent='🎯';
+    if(!f){ toast('現在地が取れていません(位置情報の許可・電波を確認)'); return; }
+    hm.here={la:f.la,lo:f.lo}; const w=tmProj(f.la,f.lo,Math.max(hm.z,15)); hm.z=Math.max(hm.z,15); hm.cx=w[0]; hm.cy=w[1]; hmRequest();
+  };
+  const cv=hm.cv;
+  cv.addEventListener('pointerdown',(e)=>{ cv.setPointerCapture(e.pointerId); hm.pointers.set(e.pointerId,{x:e.offsetX,y:e.offsetY}); hm.tap=(hm.pointers.size===1)?{x:e.offsetX,y:e.offsetY,moved:false}:{moved:true}; });
+  cv.addEventListener('pointermove',(e)=>{
+    const P=hm.pointers; if(!P.has(e.pointerId)) return;
+    const old=P.get(e.pointerId), nw={x:e.offsetX,y:e.offsetY};
+    if(hm.tap && hm.tap.x!==undefined && Math.hypot(nw.x-hm.tap.x,nw.y-hm.tap.y)>8) hm.tap.moved=true;
+    if(P.size===1){ hm.cx-=nw.x-old.x; hm.cy-=nw.y-old.y; P.set(e.pointerId,nw); hmRequest(); return; }
+    if(P.size===2){
+      const ids=[...P.keys()], a=P.get(ids[0]), b=P.get(ids[1]); P.set(e.pointerId,nw);
+      const a2=P.get(ids[0]), b2=P.get(ids[1]);
+      const d0=Math.hypot(a.x-b.x,a.y-b.y), d1=Math.hypot(a2.x-b2.x,a2.y-b2.y);
+      const m0={x:(a.x+b.x)/2,y:(a.y+b.y)/2}, m1={x:(a2.x+b2.x)/2,y:(a2.y+b2.y)/2};
+      hm.cx-=m1.x-m0.x; hm.cy-=m1.y-m0.y;
+      if(d0>10 && d1>10) hmZoomAt(m1.x,m1.y,Math.log2(d1/d0)); else hmRequest();
+    }
+  });
+  const up=(e)=>{ hm.pointers.delete(e.pointerId); const tp=hm.tap; if(tp && tp.x!==undefined && !tp.moved && e.type==='pointerup' && hm.pointers.size===0) hmTap(tp.x,tp.y); if(hm.pointers.size===0) hm.tap=null; };
+  cv.addEventListener('pointerup',up); cv.addEventListener('pointercancel',up);
+  cv.addEventListener('wheel',(e)=>{ e.preventDefault(); hmZoomAt(e.offsetX,e.offsetY,-e.deltaY*0.002); },{passive:false});
+  hmRebuild();
 }
 function openRestModal(){
   closeBackupModal();
