@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<meta name="taxipool-build" content="2026120802">
+<meta name="taxipool-build" content="2026120803">
 <title>羽田プール</title>
 <style>
   *{ box-sizing:border-box; }
@@ -69,16 +69,18 @@
 <script>
 /* ================================================================
    データ部分（Museが更新するのは、原則ここだけ）
-   counts はTPシステムのライブカメラを目視した概数。
+   counts はTPシステムのライブカメラを目視した概数。実況更新時は observedTs（観測時刻のエポックミリ秒）も必ずセットすること。
    データを更新したら、必ず head の taxipool-build を上げること。
    ================================================================ */
 const POOL_DATA = {
   observedAt: 'サンプル表示',
+  observedTs: null,
   counts: {kanagawa:18, s4o:15, s4g:18, s3o:18, s3g:20, s2o:11, s2g:14, s1o:20, s1g:22},
   memo: '出番の日にプールイン前に声をかけてもらえれば、その時点のカメラ実況を入れた版を渡します。'
 };
 const POOL_DATA_T3 = {
   observedAt: 'サンプル表示',
+  observedTs: null,
   counts: {p4ud:40, p4w:8, p4e:5, p3o:30, p3e:12, p3w:10, p3h:6},
   memo: '並びは公式図面どおり（上が北）。第4は西から予備待機・進入路・一般UD4列（①は東端）・ワゴン・ECD、第3は西から一般UD3列・ワゴン2列・ECD2列・ハイヤー1列。先頭（出口）はどちらも南端で、車は下から詰めて表示。第4の1列19台は仮置きです。'
 };
@@ -144,8 +146,17 @@ function chipHTML(label, n, sub, color){
   return '<div class="pool-chip" style="border-top-color:'+color+';"><div class="pc-no">'+label+'</div>'
     + '<div class="pc-num">'+n+'<span> 台</span></div><div class="pc-sub">'+sub+'</div></div>';
 }
+function freshHTML(data){
+  if(!data.observedTs) return '観測: <b>'+data.observedAt+'</b>';
+  const d = new Date(data.observedTs);
+  const hh = String(d.getHours()).padStart(2,'0'), mm = String(d.getMinutes()).padStart(2,'0');
+  const min = Math.max(0, Math.round((Date.now()-data.observedTs)/60000));
+  const ago = min<1 ? 'たった今' : (min<60 ? min+'分前' : Math.floor(min/60)+'時間'+(min%60 ? (min%60)+'分' : '')+'前');
+  const warn = min>30 ? ' <b style="color:#ff6b60;">⚠ 30分以上前の情報です</b>' : '';
+  return '観測: <b>'+hh+':'+mm+'</b>（'+ago+'）'+warn;
+}
 function footHTML(data){
-  return '<div>観測: <b>'+data.observedAt+'</b>（MuseがTPシステムのライブカメラを目視した概数）</div><div>'+(data.memo||'')+'</div>';
+  return '<div>'+freshHTML(data)+'（MuseがTPシステムのライブカメラを目視した概数）</div><div>'+(data.memo||'')+'</div>';
 }
 function render1(){
   const counts = POOL_DATA.counts;
@@ -218,6 +229,7 @@ function render(){
 document.getElementById('tab1').onclick = ()=>{ tab = 1; render(); };
 document.getElementById('tab3').onclick = ()=>{ tab = 3; render(); };
 render();
+setInterval(()=>{ document.getElementById('foot').innerHTML = footHTML(tab===3?POOL_DATA_T3:POOL_DATA); }, 30000);
 </script>
 </body>
 </html>
