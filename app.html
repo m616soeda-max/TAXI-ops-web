@@ -2,7 +2,7 @@
 <html lang="ja">
 <head>
 <meta charset="UTF-8">
-<meta name="taxiops-build" content="20261208214">
+<meta name="taxiops-build" content="20261208215">
 <script src="capacitor.js"></script>
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>TAXI OPS</title>
@@ -1255,7 +1255,7 @@ body #evBar button.ev-on.ev-k-dr.ev-k-dr:not(#restBtn){ background-color:#1f78ff
   <div class="header">
     <div class="lamp"></div>
     <h1 style="font-family:'PT Mono',monospace;letter-spacing:.08em;">TAXI OPS</h1>
-    <span style="display:inline-flex;flex-direction:column;font-size:8.5px;line-height:1.15;color:var(--muted2);margin-left:1px;white-space:nowrap;"><span>v20261208-app214</span><span id="themeNameLbl" style="max-width:96px;overflow:hidden;text-overflow:ellipsis;opacity:.8;"></span></span>
+    <span style="display:inline-flex;flex-direction:column;font-size:8.5px;line-height:1.15;color:var(--muted2);margin-left:1px;white-space:nowrap;"><span>v20261208-app215</span><span id="themeNameLbl" style="max-width:96px;overflow:hidden;text-overflow:ellipsis;opacity:.8;"></span></span>
     <div style="position:relative;display:inline-flex;align-items:center;align-self:center;margin-left:2px;">
       <button id="themeToggleBtn" title="配色を選択" style="background:none;border:1px solid var(--border);border-radius:7px;padding:3px 7px;font-size:13px;line-height:1;vertical-align:middle;cursor:pointer;">🎨</button>
       <div id="themePickerPanel" style="display:none;position:absolute;top:calc(100% + 6px);left:0;z-index:30;background:var(--card);border:1px solid var(--border);border-radius:12px;padding:10px;box-shadow:0 10px 28px -8px rgba(0,0,0,.35);grid-template-columns:repeat(3,1fr);gap:10px;width:130px;"></div>
@@ -3475,7 +3475,7 @@ function buildFullBackupText(){
    INTELがOpsの月間目標・予定出番数・確定累計をそのまま読める。INTELから出す画像は、Opsの画像保存(ギャラリーのTAXI-OPS)を使う。 */
 const INTEL_URL = 'https://raw.githubusercontent.com/m616soeda-max/TAXI-ops-web/main/intel.html';
 const INTEL_CACHE = 'taxiops-intel';
-let intelEl=null, intelFrame=null, intelMounted=false, intelStale=false, intelChecked=false, intelHistPushed=false;
+let intelEl=null, intelFrame=null, intelMounted=false, intelStale=false, intelCheckedAt=0, intelHistPushed=false;
 function intelBuildOf(t){ const m=/name="taxiintel-build"\s+content="(\d+)"/.exec(t||''); return m?parseInt(m[1],10):0; }
 async function intelCacheGet(){ try{ if(!window.caches) return null; const c=await caches.open(INTEL_CACHE); const r=await c.match('intel.html'); return r?await r.text():null; }catch(e){ return null; } }
 async function intelCachePut(t){ try{ if(!window.caches) return; const c=await caches.open(INTEL_CACHE); await c.put('intel.html', new Response(t,{headers:{'Content-Type':'text/html; charset=utf-8'}})); }catch(e){} }
@@ -3500,7 +3500,10 @@ function intelMount(html){
   intelFrame.srcdoc=html; intelFrame.style.display='block';
   document.getElementById('intelMsg').style.display='none';
   intelMounted=true; intelStale=false;
+  intelShowUpdateBtn(false);
 }
+function intelShowUpdateBtn(show){ const b=document.getElementById('intelUpdateBtn'); if(b) b.style.display=show?'block':'none'; }
+async function applyIntelUpdate(){ const html=await intelCacheGet(); if(html){ intelMount(html); toast('INTELを新しい版に更新しました'); } }
 function ensureIntelOverlay(){
   if(intelEl) return;
   const st=document.createElement('style');
@@ -3511,20 +3514,26 @@ function ensureIntelOverlay(){
     '#intelBar .t{flex:1;font-size:12px;color:var(--muted);}'+
     '#intelFrame{flex:1;width:100%;border:0;background:#000;}'+
     '#intelMsg{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:14px;color:var(--text);font-size:13px;padding:24px;text-align:center;}'+
+    '#intelUpdateBtn{background:#f5a623;border-color:#f5a623;color:#14202b;}'+
     'body.intel-open .toast{z-index:6000;}';
   document.head.appendChild(st);
   intelEl=document.createElement('div'); intelEl.id='intelOverlay';
-  intelEl.innerHTML='<div id="intelBar"><button id="intelBackBtn">← Opsに戻る</button><div class="t">TAXI INTEL</div></div><div id="intelMsg"></div><iframe id="intelFrame" style="display:none"></iframe>';
+  intelEl.innerHTML='<div id="intelBar"><button id="intelBackBtn">← Opsに戻る</button><div class="t">TAXI INTEL</div><button id="intelUpdateBtn" style="display:none;">新しい版を適用</button></div><div id="intelMsg"></div><iframe id="intelFrame" style="display:none"></iframe>';
   document.body.appendChild(intelEl);
   intelFrame=document.getElementById('intelFrame');
   document.getElementById('intelBackBtn').onclick=closeIntel;
+  document.getElementById('intelUpdateBtn').onclick=applyIntelUpdate;
   window.addEventListener('popstate',()=>{ if(intelEl.classList.contains('show')) intelHide(); });   // 端末の戻るボタンでも閉じる
 }
-async function intelBgCheck(){      // 開くたびではなく、アプリを開いてから1回だけ、新しい版があるか確認する
-  if(intelChecked) return; intelChecked=true;
+async function intelBgCheck(){      // 10分あけて再確認する。開いている最中に新版が来たら「新しい版を適用」ボタンを出す
+  if(Date.now()-intelCheckedAt<10*60*1000) return; intelCheckedAt=Date.now();
   try{
     const cached=await intelCacheGet(); const t=await intelFetchRemote();
-    if(intelBuildOf(t)>intelBuildOf(cached)){ await intelCachePut(t); intelStale=true; toast('INTELの新しい版を取得しました。次に開いたときに反映されます'); }
+    if(intelBuildOf(t)>intelBuildOf(cached)){
+      await intelCachePut(t); intelStale=true;
+      if(intelEl && intelEl.classList.contains('show') && intelMounted){ intelShowUpdateBtn(true); toast('INTELの新しい版があります。「新しい版を適用」で今すぐ更新できます', 5000); }
+      else toast('INTELの新しい版を取得しました。次に開いたときに反映されます');
+    }
   }catch(e){}
 }
 async function openIntel(fromRetry){
@@ -3542,7 +3551,7 @@ async function openIntel(fromRetry){
 /* ---------- 羽田プール(公開リポの pool.html をOpsの中から開く。INTELと同じ方式) ---------- */
 const POOL_URL = 'https://raw.githubusercontent.com/m616soeda-max/TAXI-ops-web/main/pool.html';
 const POOL_CACHE = 'taxiops-pool';
-let poolEl=null, poolFrame=null, poolMounted=false, poolStale=false, poolChecked=false, poolHistPushed=false;
+let poolEl=null, poolFrame=null, poolMounted=false, poolStale=false, poolCheckedAt=0, poolHistPushed=false;
 function poolBuildOf(t){ const m=/name="taxipool-build"\s+content="(\d+)"/.exec(t||''); return m?parseInt(m[1],10):0; }
 async function poolCacheGet(){ try{ if(!window.caches) return null; const c=await caches.open(POOL_CACHE); const r=await c.match('pool.html'); return r?await r.text():null; }catch(e){ return null; } }
 async function poolCachePut(t){ try{ if(!window.caches) return; const c=await caches.open(POOL_CACHE); await c.put('pool.html', new Response(t,{headers:{'Content-Type':'text/html; charset=utf-8'}})); }catch(e){} }
@@ -3564,7 +3573,10 @@ function poolMount(html){
   poolFrame.srcdoc=html; poolFrame.style.display='block';
   document.getElementById('poolMsg').style.display='none';
   poolMounted=true; poolStale=false;
+  poolShowUpdateBtn(false);
 }
+function poolShowUpdateBtn(show){ const b=document.getElementById('poolUpdateBtn'); if(b) b.style.display=show?'block':'none'; }
+async function applyPoolUpdate(){ const html=await poolCacheGet(); if(html){ poolMount(html); toast('プールを新しい版に更新しました'); } }
 function ensurePoolOverlay(){
   if(poolEl) return;
   const st=document.createElement('style');
@@ -3575,20 +3587,26 @@ function ensurePoolOverlay(){
     '#poolBar .t{flex:1;font-size:12px;color:var(--muted);}'+
     '#poolFrame{flex:1;width:100%;border:0;background:#081c2c;}'+
     '#poolMsg{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:14px;color:var(--text);font-size:13px;padding:24px;text-align:center;}'+
+    '#poolUpdateBtn{background:#f5a623;border-color:#f5a623;color:#14202b;}'+
     'body.pool-open .toast{z-index:6000;}';
   document.head.appendChild(st);
   poolEl=document.createElement('div'); poolEl.id='poolOverlay';
-  poolEl.innerHTML='<div id="poolBar"><button id="poolBackBtn">← Opsに戻る</button><div class="t">羽田プール</div></div><div id="poolMsg"></div><iframe id="poolFrame" style="display:none"></iframe>';
+  poolEl.innerHTML='<div id="poolBar"><button id="poolBackBtn">← Opsに戻る</button><div class="t">羽田プール</div><button id="poolUpdateBtn" style="display:none;">新しい版を適用</button></div><div id="poolMsg"></div><iframe id="poolFrame" style="display:none"></iframe>';
   document.body.appendChild(poolEl);
   poolFrame=document.getElementById('poolFrame');
   document.getElementById('poolBackBtn').onclick=closePool;
+  document.getElementById('poolUpdateBtn').onclick=applyPoolUpdate;
   window.addEventListener('popstate',()=>{ if(poolEl.classList.contains('show')) poolHide(); });
 }
-async function poolBgCheck(){
-  if(poolChecked) return; poolChecked=true;
+async function poolBgCheck(){      // 10分あけて再確認する。開いている最中に新版が来たら「新しい版を適用」ボタンを出す
+  if(Date.now()-poolCheckedAt<10*60*1000) return; poolCheckedAt=Date.now();
   try{
     const cached=await poolCacheGet(); const t=await poolFetchRemote();
-    if(poolBuildOf(t)>poolBuildOf(cached)){ await poolCachePut(t); poolStale=true; toast('プールの新しい版を取得しました。次に開いたときに反映されます'); }
+    if(poolBuildOf(t)>poolBuildOf(cached)){
+      await poolCachePut(t); poolStale=true;
+      if(poolEl && poolEl.classList.contains('show') && poolMounted){ poolShowUpdateBtn(true); toast('プールの新しい版があります。「新しい版を適用」で今すぐ更新できます', 5000); }
+      else toast('プールの新しい版を取得しました。次に開いたときに反映されます');
+    }
   }catch(e){}
 }
 async function openPool(fromRetry){
@@ -3606,7 +3624,7 @@ async function openPool(fromRetry){
 /* ---------- 需要マップ(公開リポの demand.html をOpsの中から開く。プールと同じ方式) ---------- */
 const DEMAND_URL = 'https://raw.githubusercontent.com/m616soeda-max/TAXI-ops-web/main/demand.html';
 const DEMAND_CACHE = 'taxiops-demand';
-let demandEl=null, demandFrame=null, demandMounted=false, demandStale=false, demandChecked=false, demandHistPushed=false;
+let demandEl=null, demandFrame=null, demandMounted=false, demandStale=false, demandCheckedAt=0, demandHistPushed=false;
 function demandBuildOf(t){ const m=/name="taxidemand-build"\s+content="(\d+)"/.exec(t||''); return m?parseInt(m[1],10):0; }
 async function demandCacheGet(){ try{ if(!window.caches) return null; const c=await caches.open(DEMAND_CACHE); const r=await c.match('demand.html'); return r?await r.text():null; }catch(e){ return null; } }
 async function demandCachePut(t){ try{ if(!window.caches) return; const c=await caches.open(DEMAND_CACHE); await c.put('demand.html', new Response(t,{headers:{'Content-Type':'text/html; charset=utf-8'}})); }catch(e){} }
@@ -3628,7 +3646,10 @@ function demandMount(html){
   demandFrame.srcdoc=html; demandFrame.style.display='block';
   document.getElementById('demandMsg').style.display='none';
   demandMounted=true; demandStale=false;
+  demandShowUpdateBtn(false);
 }
+function demandShowUpdateBtn(show){ const b=document.getElementById('demandUpdateBtn'); if(b) b.style.display=show?'block':'none'; }
+async function applyDemandUpdate(){ const html=await demandCacheGet(); if(html){ demandMount(html); toast('需要マップを新しい版に更新しました'); } }
 function ensureDemandOverlay(){
   if(demandEl) return;
   const st=document.createElement('style');
@@ -3639,20 +3660,26 @@ function ensureDemandOverlay(){
     '#demandBar .t{flex:1;font-size:12px;color:var(--muted);}'+
     '#demandFrame{flex:1;width:100%;border:0;background:#0a2438;}'+
     '#demandMsg{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:14px;color:var(--text);font-size:13px;padding:24px;text-align:center;}'+
+    '#demandUpdateBtn{background:#f5a623;border-color:#f5a623;color:#14202b;}'+
     'body.demand-open .toast{z-index:6000;}';
   document.head.appendChild(st);
   demandEl=document.createElement('div'); demandEl.id='demandOverlay';
-  demandEl.innerHTML='<div id="demandBar"><button id="demandBackBtn">← Opsに戻る</button><div class="t">需要マップ</div></div><div id="demandMsg"></div><iframe id="demandFrame" allow="geolocation" style="display:none"></iframe>';
+  demandEl.innerHTML='<div id="demandBar"><button id="demandBackBtn">← Opsに戻る</button><div class="t">需要マップ</div><button id="demandUpdateBtn" style="display:none;">新しい版を適用</button></div><div id="demandMsg"></div><iframe id="demandFrame" allow="geolocation" style="display:none"></iframe>';
   document.body.appendChild(demandEl);
   demandFrame=document.getElementById('demandFrame');
   document.getElementById('demandBackBtn').onclick=closeDemand;
+  document.getElementById('demandUpdateBtn').onclick=applyDemandUpdate;
   window.addEventListener('popstate',()=>{ if(demandEl.classList.contains('show')) demandHide(); });
 }
-async function demandBgCheck(){
-  if(demandChecked) return; demandChecked=true;
+async function demandBgCheck(){      // 10分あけて再確認する。開いている最中に新版が来たら「新しい版を適用」ボタンを出す
+  if(Date.now()-demandCheckedAt<10*60*1000) return; demandCheckedAt=Date.now();
   try{
     const cached=await demandCacheGet(); const t=await demandFetchRemote();
-    if(demandBuildOf(t)>demandBuildOf(cached)){ await demandCachePut(t); demandStale=true; toast('需要マップの新しい版を取得しました。次に開いたときに反映されます'); }
+    if(demandBuildOf(t)>demandBuildOf(cached)){
+      await demandCachePut(t); demandStale=true;
+      if(demandEl && demandEl.classList.contains('show') && demandMounted){ demandShowUpdateBtn(true); toast('需要マップの新しい版があります。「新しい版を適用」で今すぐ更新できます', 5000); }
+      else toast('需要マップの新しい版を取得しました。次に開いたときに反映されます');
+    }
   }catch(e){}
 }
 async function openDemand(fromRetry){
