@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
-<meta name="taxidemand-build" content="2026120805">
+<meta name="taxidemand-build" content="2026120806">
 <title>需要マップ</title>
 <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css">
 <style>
@@ -67,7 +67,7 @@ const DEMAND_DATA = {
    "name": "新宿駅",
    "lat": 35.688726,
    "lon": 139.698762,
-   "info": "着0:03 埼京線（池袋 23:58発）"
+   "info": "着0:03 埼京線（池袋 23:58発）<br>着0:29 丸ノ内線（東京 0:11発）"
   },
   {
    "id": "arr-ikebukuro",
@@ -75,7 +75,7 @@ const DEMAND_DATA = {
    "name": "池袋駅",
    "lat": 35.731946,
    "lon": 139.706626,
-   "info": "着1:03 山手線 内回り（浜松町 0:32発ほか）"
+   "info": "着0:33 有楽町線（有楽町 0:14発）<br>着1:03 山手線 内回り（浜松町 0:32発ほか）"
   },
   {
    "id": "arr-shibuya",
@@ -380,6 +380,14 @@ const DEMAND_DATA = {
    "lat": 35.705497,
    "lon": 139.66576,
    "info": "着0:49 各停（三鷹 0:34発・吉祥寺 0:37発）<br>着1:00 各停（秋葉原 0:34発）"
+  },
+  {
+   "id": "arr-ogikubo",
+   "kind": "station",
+   "name": "荻窪駅",
+   "lat": 35.70418,
+   "lon": 139.620834,
+   "info": "着0:29 丸ノ内線（新宿 0:15発・荻窪まで行く最終）"
   }
  ]
 };
