@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
-<meta name="taxidemand-build" content="2026120801">
+<meta name="taxidemand-build" content="2026120802">
 <title>需要マップ</title>
 <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css">
 <style>
@@ -23,6 +23,7 @@
   .leaflet-popup-content{ font-size:12.5px; line-height:1.6; margin:10px 12px; }
   .leaflet-popup-content .pn{ font-size:14px; font-weight:700; margin-bottom:2px; }
   .leaflet-popup-content .pk{ font-size:10px; font-weight:700; letter-spacing:.06em; }
+  .navbtn{ display:block; margin-top:8px; text-align:center; padding:9px 10px; border-radius:9px; background:#1f78ff; color:#fff !important; font-weight:700; text-decoration:none; font-size:13px; }
 </style>
 </head>
 <body>
@@ -38,7 +39,7 @@
     <button data-f="station"><span class="dot" style="background:#5b84c4"></span>終電駅</button>
   </div>
   <div id="map"></div>
-  <div class="foot">ピンをタップすると詳細（料亭=閉店時刻／駅=終電／会場=メモ）が出ます。接待の客が出始めるのは概ね21:00〜22:30。立川は区域外のため含みません。</div>
+  <div class="foot">ピンをタップすると詳細（料亭=閉店時刻／駅=終電の終着到着時刻／会場=メモ）とナビボタンが出ます。接待の客が出始めるのは概ね21:00〜22:30。立川は区域外のため含みません。</div>
 </div>
 <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
 <script>
@@ -56,7 +57,7 @@ const DEMAND_DATA = {
    "name": "東京駅",
    "lat": 35.681802,
    "lon": 139.764981,
-   "info": "山手線 外回り 0:46・内回り 0:38<br>京浜東北 北行 0:43・南行 0:32<br>中央快速 0:06／総武快速 0:01"
+   "info": "山手線 外回り→品川 着0:59／内回り→池袋 着1:03<br>京浜東北 南行→蒲田 着0:56・北行→上野 着0:51<br>横須賀線→大船 着0:40(発23:50)"
   },
   {
    "id": "st-shinjuku",
@@ -64,7 +65,7 @@ const DEMAND_DATA = {
    "name": "新宿駅",
    "lat": 35.688726,
    "lon": 139.698762,
-   "info": "山手線 0:41〜0:44<br>中央快速 上り 0:15・下り 0:21<br>埼京線 下り 0:00／都営新宿線 0:10"
+   "info": "山手線 内回り→大崎 発0:41／外回り→池袋 発0:44<br>中央快速 上り→東京 発0:15・下り→武蔵小金井 発0:21<br>各停 西行→中野 発0:53／大江戸線→都庁前 発0:46<br>※到着時刻は多くが未確認"
   },
   {
    "id": "st-ikebukuro",
@@ -72,7 +73,7 @@ const DEMAND_DATA = {
    "name": "池袋駅",
    "lat": 35.731946,
    "lon": 139.706626,
-   "info": "埼京線 下り 0:22・上り 23:58<br>湘南新宿ライン 北行 23:40・南行 22:52"
+   "info": "山手線 外回り→品川 着0:59／内回り→大崎 着0:56<br>埼京線 下り→赤羽 着0:30・上り→新宿 着0:03<br>湘南新宿 北行→籠原 着0:52"
   },
   {
    "id": "st-shibuya",
@@ -80,7 +81,7 @@ const DEMAND_DATA = {
    "name": "渋谷駅",
    "lat": 35.658472,
    "lon": 139.700401,
-   "info": "山手線 内回り 0:48・外回り 0:33<br>埼京線 下り 23:41・上り 23:36"
+   "info": "山手線 外回り→池袋 発0:33／内回り→大崎 発0:48<br>東横線 菊名行 着0:44(発0:11)<br>埼京線 下り→川越 発23:41"
   },
   {
    "id": "st-shinagawa",
@@ -88,7 +89,7 @@ const DEMAND_DATA = {
    "name": "品川駅",
    "lat": 35.627484,
    "lon": 139.737765,
-   "info": "山手線 外回り 0:47・内回り 0:25<br>京浜東北 南行 0:46／東海道線 0:04"
+   "info": "山手線 外回り→大崎 着0:50／内回り→池袋 着1:03<br>京浜東北 南行→蒲田 着0:56・北行→上野 着0:51<br>東海道線→平塚 着0:58／横須賀線→大船 着0:40"
   },
   {
    "id": "st-ueno",
@@ -96,7 +97,7 @@ const DEMAND_DATA = {
    "name": "上野駅",
    "lat": 35.714041,
    "lon": 139.777116,
-   "info": "山手線 0:39〜0:46<br>常磐線快速 0:33／銀座線 浅草行 0:19"
+   "info": "山手線 外回り→品川 着0:59／内回り→池袋 着1:03<br>京浜東北 北行→南浦和 着1:00・南行→蒲田 着0:56<br>常磐線快速→松戸 着0:52／銀座線→渋谷 着0:28"
   },
   {
    "id": "st-akihabara",
@@ -104,7 +105,7 @@ const DEMAND_DATA = {
    "name": "秋葉原駅",
    "lat": 35.69716,
    "lon": 139.775159,
-   "info": "山手線 0:42〜0:43<br>京浜東北 北行 0:47／総武線各停 西行 0:34"
+   "info": "山手線 外回り→品川 着0:59／内回り→池袋 着1:03<br>京浜東北 南行→蒲田 着0:56・北行→上野 着0:51<br>各停 西行→中野 着1:00・東行→津田沼 着1:04"
   },
   {
    "id": "st-yurakucho",
@@ -112,7 +113,7 @@ const DEMAND_DATA = {
    "name": "有楽町駅",
    "lat": 35.674957,
    "lon": 139.763045,
-   "info": "山手線 外回り 0:48・内回り 0:36<br>京浜東北 南行 0:34・北行 0:41"
+   "info": "山手線 外回り→品川 着0:59／内回り→池袋 着1:03<br>京浜東北 南行→蒲田 着0:56・北行→上野 着0:51"
   },
   {
    "id": "st-hamamatsucho",
@@ -120,7 +121,7 @@ const DEMAND_DATA = {
    "name": "浜松町駅",
    "lat": 35.655111,
    "lon": 139.757058,
-   "info": "山手線 外回り 0:52(最遅級)<br>大江戸線 0:46／モノレール 23:59"
+   "info": "山手線 外回り→品川 着0:59／内回り→池袋 着1:03<br>京浜東北 南行→蒲田 着0:56・北行→上野 着0:51<br>モノレール→羽田空港第2ターミナル 発23:59"
   },
   {
    "id": "st-nippori",
@@ -128,7 +129,7 @@ const DEMAND_DATA = {
    "name": "日暮里駅",
    "lat": 35.728006,
    "lon": 139.771378,
-   "info": "山手線 内回り 0:50<br>常磐線快速 0:36／舎人ライナー 0:30"
+   "info": "常磐線快速→松戸 発0:36(着未確認)<br>※山手線・京浜東北は到着ベース再確認中"
   },
   {
    "id": "st-akabane",
@@ -136,7 +137,7 @@ const DEMAND_DATA = {
    "name": "赤羽駅",
    "lat": 35.778926,
    "lon": 139.720245,
-   "info": "京浜東北 北行 0:47・南行 0:05<br>埼京線 上り 0:45"
+   "info": "埼京線 南行→池袋 発0:45<br>京浜東北 南行→蒲田 発0:05<br>湘南新宿 北行→籠原 発23:51<br>※到着時刻は未確認"
   },
   {
    "id": "st-kichijoji",
@@ -144,7 +145,7 @@ const DEMAND_DATA = {
    "name": "吉祥寺駅",
    "lat": 35.702348,
    "lon": 139.578992,
-   "info": "総武線各停 西行 0:55(最遅級)・東行 0:37<br>中央快速 上り 23:58・下り 0:37"
+   "info": "中央快速 上り→東京 着0:29・下り→武蔵小金井 着0:47<br>各停 東行→中野 着0:49・西行→三鷹 着0:57<br>井の頭線 渋谷行最終 発23:56"
   },
   {
    "id": "st-mitaka",
@@ -152,7 +153,7 @@ const DEMAND_DATA = {
    "name": "三鷹駅",
    "lat": 35.702314,
    "lon": 139.560947,
-   "info": "中央快速 下り最終 0:40・上り 23:55<br>総武線各停 東行 0:34"
+   "info": "中央快速 上り→東京 着0:29・下り→武蔵小金井 着0:47<br>各停 東行→中野 着0:49"
   },
   {
    "id": "vn-dome",
@@ -393,6 +394,14 @@ const DEMAND_DATA = {
    "lat": 35.664291,
    "lon": 139.73642,
    "info": "閉店 23:00(土日祝 22:30)<br>休: 年末年始"
+  },
+  {
+   "id": "st-osaki",
+   "kind": "station",
+   "name": "大崎駅",
+   "lat": 35.619464,
+   "lon": 139.729254,
+   "info": "山手線 外回り→池袋 発0:24<br>湘南新宿 北行→籠原 発23:20・南行→国府津 発23:10<br>埼京線 発23:35／りんかい線→東京テレポート 発0:18<br>※到着時刻は未確認"
   }
  ]
 };
@@ -412,7 +421,8 @@ const bounds = [];
 DEMAND_DATA.points.forEach(p => {
   const k = KIND[p.kind]; if(!k) return;
   const m = L.circleMarker([p.lat, p.lon], {radius:8, color:'#ffffff', weight:1.6, fillColor:k.color, fillOpacity:0.92});
-  m.bindPopup('<div class="pk" style="color:'+k.color+'">'+k.label+'</div><div class="pn">'+p.name+'</div><div>'+p.info+'</div>');
+  m.bindPopup('<div class="pk" style="color:'+k.color+'">'+k.label+'</div><div class="pn">'+p.name+'</div><div>'+p.info+'</div>'
+    + '<a class="navbtn" href="google.navigation:q='+p.lat.toFixed(5)+','+p.lon.toFixed(5)+'&mode=d">▶ ここへナビ（Googleマップ）</a>');
   m.addTo(layers[p.kind]);
   bounds.push([p.lat, p.lon]);
 });
