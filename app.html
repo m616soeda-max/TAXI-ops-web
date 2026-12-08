@@ -2,7 +2,7 @@
 <html lang="ja">
 <head>
 <meta charset="UTF-8">
-<meta name="taxiops-build" content="20261208225">
+<meta name="taxiops-build" content="20261208226">
 <script src="capacitor.js"></script>
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>TAXI OPS</title>
@@ -1255,7 +1255,7 @@ body #evBar button.ev-on.ev-k-dr.ev-k-dr:not(#restBtn){ background-color:#1f78ff
   <div class="header">
     <div class="lamp"></div>
     <h1 style="font-family:'PT Mono',monospace;letter-spacing:.03em;">TAXI OPS</h1>
-    <span style="display:inline-flex;flex-direction:column;font-size:8.5px;line-height:1.15;color:var(--muted2);margin-left:1px;white-space:nowrap;flex-shrink:1;min-width:0;overflow:hidden;"><span style="overflow:hidden;text-overflow:ellipsis;">app225</span><span id="themeNameLbl" style="max-width:96px;overflow:hidden;text-overflow:ellipsis;opacity:.8;"></span></span>
+    <span style="display:inline-flex;flex-direction:column;font-size:8.5px;line-height:1.15;color:var(--muted2);margin-left:1px;white-space:nowrap;flex-shrink:1;min-width:0;overflow:hidden;"><span style="overflow:hidden;text-overflow:ellipsis;">app226</span><span id="themeNameLbl" style="max-width:96px;overflow:hidden;text-overflow:ellipsis;opacity:.8;"></span></span>
     <div style="position:relative;display:inline-flex;align-items:center;align-self:center;margin-left:2px;">
       <button id="themeToggleBtn" title="配色を選択" style="background:none;border:1px solid var(--border);border-radius:7px;padding:3px 5px;font-size:13px;line-height:1;vertical-align:middle;cursor:pointer;">🎨</button>
       <div id="themePickerPanel" style="display:none;position:absolute;top:calc(100% + 6px);left:0;z-index:30;background:var(--card);border:1px solid var(--border);border-radius:12px;padding:10px;box-shadow:0 10px 28px -8px rgba(0,0,0,.35);grid-template-columns:repeat(3,1fr);gap:10px;width:130px;"></div>
@@ -6377,40 +6377,19 @@ async function onAdd(){
   focusFirstInput();
 }
 
-const TIME_PHRASE = ['朝の時間帯','昼前後の時間帯','夕方にかけて','夜の時間帯','深夜帯'];
-function pick(id, arr){
-  let h = 0;
-  for(let i=0;i<id.length;i++){ h = (h*31 + id.charCodeAt(i)) % 997; }
-  return arr[h % arr.length];
-}
-const RATE_TOP_PHRASES = ['かなりの当たりでした。','効率よく稼げた1本です。','いい流れに乗れています。','この調子を維持したいところです。'];
-const RATE_GOOD_PHRASES = ['いいペースでした。','悪くない数字です。','堅実に稼げています。','安定した1本でした。'];
-const RATE_OK_PHRASES = ['標準的なペースでした。','まずまずの乗務です。','可もなく不可もなくといったところです。'];
-const RATE_LOW_PHRASES = ['時間の割に伸びませんでした。','やや厳しい1本でした。','単価は伸び悩みました。','次に期待したいところです。'];
 function localComment(entry, before, after){
   const afterH = Math.round(after.hourly);
-  const tp = TIME_PHRASE[sectionIndexOf(entry.time)] || '';
   if(entry.pay==='障割'){
-    return `時間単価${afterH}円/h ・ ${pick(entry.id, ['運賃には加算されますが、組数・組単価の計算には含まれません。','運賃合計には加算(組数にはカウントされません)。'])}`;
+    return `累計時間単価${fmtYen(afterH)}円/h ・ 障割は運賃合計に加算（組数・組単価には含めません）`;
   }
   if(!isBillable(entry)){
-    return `時間単価${afterH}円/h ・ ${pick(entry.id, ['集計対象外の記録です。','件数・単価の計算には含まれません。'])}`;
+    return `累計時間単価${fmtYen(afterH)}円/h ・ 集計対象外の記録です`;
   }
   const elapsed = Math.max((after.elapsed||0) - (before.elapsed||0), 0.0167);
   const mr = Math.round(netFare(entry)/elapsed);
-  let qual;
-  if(mr>=8000) qual = pick(entry.id, RATE_TOP_PHRASES);
-  else if(mr>=CFG.rateGood) qual = pick(entry.id, RATE_GOOD_PHRASES);
-  else if(mr>=CFG.rateLow) qual = pick(entry.id, RATE_OK_PHRASES);
-  else qual = pick(entry.id, RATE_LOW_PHRASES);
-  const trendDiff = before.count>0 ? (after.hourly - before.hourly) : 0;
-  let trend = '';
-  if(before.count>0 && Math.abs(trendDiff)>=80){
-    trend = trendDiff>0
-      ? pick(entry.id+'t', ['出番全体の時間単価も押し上げました。','累計の時間単価が上向きました。'])
-      : pick(entry.id+'t', ['出番全体の時間単価はやや下がりました。','累計の時間単価を少し押し下げました。']);
-  }
-  return `時間単価${afterH}円/h(この乗務¥${mr}/h・${tp}) ${qual}${trend?' '+trend:''}`;
+  const mins = Math.round(elapsed*60);
+  const from = before.count>0 ? '前の降車' : '出庫';
+  return `累計時間単価${fmtYen(afterH)}円/h ・ この1本 ¥${fmtYen(mr)}/h（${from}から${mins}分・運賃¥${fmtYen(netFare(entry))}）`;
 }
 
 /* ---------- Xの投稿文を自動生成(app131) ---------- */
