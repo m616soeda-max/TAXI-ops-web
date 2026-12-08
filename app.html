@@ -2,7 +2,7 @@
 <html lang="ja">
 <head>
 <meta charset="UTF-8">
-<meta name="taxiops-build" content="20261208216">
+<meta name="taxiops-build" content="20261208217">
 <script src="capacitor.js"></script>
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>TAXI OPS</title>
@@ -759,7 +759,7 @@
   .meter,.add-card,.section-card,.list-card{scroll-snap-align:start;scroll-margin-top:6px;}
 
   /* header */
-  .header{display:flex;flex-wrap:nowrap;align-items:center;gap:5px;padding:1px 2px 2px;white-space:nowrap;}
+  .header{display:flex;flex-wrap:nowrap;align-items:center;gap:4px;padding:1px 2px 2px;white-space:nowrap;}
   .header>*{flex-shrink:0;}
   .lamp{
     width:12px;height:12px;border-radius:3px;background:var(--amber);
@@ -768,7 +768,7 @@
   }
   @keyframes pulse{0%,100%{opacity:1;}50%{opacity:.45;}}
   .header h1{font-size:13.5px;font-weight:700;letter-spacing:.08em;margin:0;color:var(--text);white-space:nowrap;}
-  .header .sub{font-size:10.5px;color:var(--muted);margin-left:auto;font-family:'PT Mono',monospace;white-space:normal;text-align:right;line-height:1.2;flex-shrink:1;min-width:0;}
+  .header .sub{font-size:10.5px;color:var(--muted);margin-left:auto;font-family:'PT Mono',monospace;white-space:nowrap;text-align:right;line-height:1.2;flex-shrink:0;}
 
   /* setup card */
   .setup-card{
@@ -1254,15 +1254,15 @@ body #evBar button.ev-on.ev-k-dr.ev-k-dr:not(#restBtn){ background-color:#1f78ff
 <div class="wrap">
   <div class="header">
     <div class="lamp"></div>
-    <h1 style="font-family:'PT Mono',monospace;letter-spacing:.08em;">TAXI OPS</h1>
-    <span style="display:inline-flex;flex-direction:column;font-size:8.5px;line-height:1.15;color:var(--muted2);margin-left:1px;white-space:nowrap;"><span>v20261208-app216</span><span id="themeNameLbl" style="max-width:96px;overflow:hidden;text-overflow:ellipsis;opacity:.8;"></span></span>
+    <h1 style="font-family:'PT Mono',monospace;letter-spacing:.03em;">TAXI OPS</h1>
+    <span style="display:inline-flex;flex-direction:column;font-size:8.5px;line-height:1.15;color:var(--muted2);margin-left:1px;white-space:nowrap;flex-shrink:1;min-width:0;overflow:hidden;"><span style="overflow:hidden;text-overflow:ellipsis;">v20261208-app217</span><span id="themeNameLbl" style="max-width:96px;overflow:hidden;text-overflow:ellipsis;opacity:.8;"></span></span>
     <div style="position:relative;display:inline-flex;align-items:center;align-self:center;margin-left:2px;">
-      <button id="themeToggleBtn" title="配色を選択" style="background:none;border:1px solid var(--border);border-radius:7px;padding:3px 7px;font-size:13px;line-height:1;vertical-align:middle;cursor:pointer;">🎨</button>
+      <button id="themeToggleBtn" title="配色を選択" style="background:none;border:1px solid var(--border);border-radius:7px;padding:3px 5px;font-size:13px;line-height:1;vertical-align:middle;cursor:pointer;">🎨</button>
       <div id="themePickerPanel" style="display:none;position:absolute;top:calc(100% + 6px);left:0;z-index:30;background:var(--card);border:1px solid var(--border);border-radius:12px;padding:10px;box-shadow:0 10px 28px -8px rgba(0,0,0,.35);grid-template-columns:repeat(3,1fr);gap:10px;width:130px;"></div>
     </div>
-    <button id="trackBtn" title="走行軌跡" style="background:none;border:1px solid var(--border);border-radius:7px;padding:3px 5px;font-size:13px;line-height:1;cursor:pointer;align-self:center;">📍</button>
-    <button id="poolBtn" title="羽田プール" style="background:none;border:1px solid var(--border);border-radius:7px;padding:3px 5px;font-size:13px;line-height:1;cursor:pointer;align-self:center;">🅿️</button>
-    <button id="demandBtn" title="需要マップ" style="background:none;border:1px solid var(--border);border-radius:7px;padding:3px 5px;font-size:13px;line-height:1;cursor:pointer;align-self:center;">🗺️</button>
+    <button id="trackBtn" title="走行軌跡" style="background:none;border:1px solid var(--border);border-radius:7px;padding:3px 4px;font-size:13px;line-height:1;cursor:pointer;align-self:center;">📍</button>
+    <button id="poolBtn" title="羽田プール" style="background:none;border:1px solid var(--border);border-radius:7px;padding:3px 4px;font-size:13px;line-height:1;cursor:pointer;align-self:center;">🅿️</button>
+    <button id="demandBtn" title="需要マップ" style="background:none;border:1px solid var(--border);border-radius:7px;padding:3px 4px;font-size:13px;line-height:1;cursor:pointer;align-self:center;">🗺️</button>
     <div class="sub" id="dateLabel"></div>
   </div>
 
