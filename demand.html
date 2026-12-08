@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
-<meta name="taxidemand-build" content="2026120809">
+<meta name="taxidemand-build" content="2026120810">
 <title>需要マップ</title>
 <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css">
 <style>
@@ -36,12 +36,13 @@
   </div>
   <div class="chips">
     <button data-f="all" class="on">全部</button>
+    <button data-f="now">⏰ 今だけ</button>
     <button data-f="ryotei"><span class="dot" style="background:#e07840"></span>料亭</button>
     <button data-f="venue"><span class="dot" style="background:#b07fe8"></span>会場</button>
     <button data-f="station"><span class="dot" style="background:#5b84c4"></span>到着駅</button>
   </div>
   <div class="mapwrap"><div id="map"></div><button id="locBtn">◎ 現在地</button></div>
-  <div class="foot">開くとGPSで現在地を中心に表示します（取れない場合は全体表示）。ピンをタップすると詳細（料亭=閉店時刻／到着駅=終電の到着時刻／会場=メモ）とナビボタンが出ます。青ピンは「終電が到着する駅」です（区域外の終着駅は含みません）。</div>
+  <div class="foot">「⏰ 今だけ」は、閉店・終電到着・本日の終演が1時間以内に迫ったピンだけを表示します。会場の「本日 終演」は出番日の夕方にMuseが書き込みます。開くとGPSで現在地を中心に表示します（取れない場合は全体表示）。ピンをタップすると詳細とナビボタンが出ます。</div>
 </div>
 <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
 <script>
@@ -49,6 +50,8 @@
    データ部分（Museが更新するのは、原則ここだけ）
    データを更新したら、必ず head の taxidemand-build を上げること。
    座標: 駅・会場は名称検索、料亭の一部は丁目レベルの位置。
+   times: 「今だけ」フィルタ用の時刻（料亭=閉店、駅=終電の到着）。0:xx 表記でよい（日跨ぎは自動判定）。
+   tonight: 会場のみ。当日に公演がある日は {date:'YYYY-MM-DD', end:'HH:MM', label:'公演名'} を入れる（終演の直接表示用）。
    ================================================================ */
 const DEMAND_DATA = {
  "updatedAt": "2026-12-08",
@@ -59,7 +62,11 @@ const DEMAND_DATA = {
    "name": "東京駅",
    "lat": 35.681802,
    "lon": 139.764981,
-   "info": "着23:46 東海道線（品川 23:39発）<br>着0:29 中央快速（三鷹 23:55発・吉祥寺 23:58発）"
+   "info": "着23:46 東海道線（品川 23:39発）<br>着0:29 中央快速（三鷹 23:55発・吉祥寺 23:58発）",
+   "times": [
+    "23:46",
+    "0:29"
+   ]
   },
   {
    "id": "arr-shinjuku",
@@ -67,7 +74,12 @@ const DEMAND_DATA = {
    "name": "新宿駅",
    "lat": 35.688726,
    "lon": 139.698762,
-   "info": "着0:03 埼京線（池袋 23:58発）<br>着0:27 副都心線→新宿三丁目（渋谷 0:20発）<br>着0:29 丸ノ内線（東京 0:11発）"
+   "info": "着0:03 埼京線（池袋 23:58発）<br>着0:27 副都心線→新宿三丁目（渋谷 0:20発）<br>着0:29 丸ノ内線（東京 0:11発）",
+   "times": [
+    "0:03",
+    "0:27",
+    "0:29"
+   ]
   },
   {
    "id": "arr-ikebukuro",
@@ -75,7 +87,13 @@ const DEMAND_DATA = {
    "name": "池袋駅",
    "lat": 35.731946,
    "lon": 139.706626,
-   "info": "着0:24 副都心線（渋谷 0:08発）<br>着0:30 丸ノ内線（新宿 23:54発）<br>着0:33 有楽町線（有楽町 0:14発）<br>着1:03 山手線 内回り（浜松町 0:32発ほか）"
+   "info": "着0:24 副都心線（渋谷 0:08発）<br>着0:30 丸ノ内線（新宿 23:54発）<br>着0:33 有楽町線（有楽町 0:14発）<br>着1:03 山手線 内回り（浜松町 0:32発ほか）",
+   "times": [
+    "0:24",
+    "0:30",
+    "0:33",
+    "1:03"
+   ]
   },
   {
    "id": "arr-shibuya",
@@ -83,7 +101,12 @@ const DEMAND_DATA = {
    "name": "渋谷駅",
    "lat": 35.658472,
    "lon": 139.700401,
-   "info": "着0:28 銀座線（上野 0:00発）<br>着0:31 副都心線（池袋 0:14発）<br>着0:39 半蔵門線（青山一丁目 0:34発）"
+   "info": "着0:28 銀座線（上野 0:00発）<br>着0:31 副都心線（池袋 0:14発）<br>着0:39 半蔵門線（青山一丁目 0:34発）",
+   "times": [
+    "0:28",
+    "0:31",
+    "0:39"
+   ]
   },
   {
    "id": "arr-shinagawa",
@@ -91,7 +114,10 @@ const DEMAND_DATA = {
    "name": "品川駅",
    "lat": 35.627484,
    "lon": 139.737765,
-   "info": "着0:59 山手線 外回り（浜松町 0:52発ほか）"
+   "info": "着0:59 山手線 外回り（浜松町 0:52発ほか）",
+   "times": [
+    "0:59"
+   ]
   },
   {
    "id": "arr-ueno",
@@ -99,7 +125,11 @@ const DEMAND_DATA = {
    "name": "上野駅",
    "lat": 35.714041,
    "lon": 139.777116,
-   "info": "着0:30 銀座線（渋谷 0:02発）<br>着0:51 京浜東北 北行（浜松町 0:37発ほか）"
+   "info": "着0:30 銀座線（渋谷 0:02発）<br>着0:51 京浜東北 北行（浜松町 0:37発ほか）",
+   "times": [
+    "0:30",
+    "0:51"
+   ]
   },
   {
    "id": "arr-akabane",
@@ -107,7 +137,10 @@ const DEMAND_DATA = {
    "name": "赤羽駅",
    "lat": 35.778926,
    "lon": 139.720245,
-   "info": "着0:30 埼京線（池袋 0:22発）"
+   "info": "着0:30 埼京線（池袋 0:22発）",
+   "times": [
+    "0:30"
+   ]
   },
   {
    "id": "arr-mitaka",
@@ -115,7 +148,10 @@ const DEMAND_DATA = {
    "name": "三鷹駅",
    "lat": 35.702314,
    "lon": 139.560947,
-   "info": "着0:57 各停（吉祥寺 0:55発）"
+   "info": "着0:57 各停（吉祥寺 0:55発）",
+   "times": [
+    "0:57"
+   ]
   },
   {
    "id": "vn-dome",
@@ -123,7 +159,8 @@ const DEMAND_DATA = {
    "name": "東京ドーム",
    "lat": 35.705571,
    "lon": 139.75197,
-   "info": "水道橋・後楽園方面<br>終演見込みは出番日の夕方ブリーフィングで通知"
+   "info": "水道橋・後楽園方面<br>終演見込みは出番日の夕方ブリーフィングで通知",
+   "tonight": null
   },
   {
    "id": "vn-budokan",
@@ -131,7 +168,8 @@ const DEMAND_DATA = {
    "name": "日本武道館",
    "lat": 35.693355,
    "lon": 139.74987,
-   "info": "九段下・飯田橋方面<br>終演見込みは出番日の夕方ブリーフィングで通知"
+   "info": "九段下・飯田橋方面<br>終演見込みは出番日の夕方ブリーフィングで通知",
+   "tonight": null
   },
   {
    "id": "vn-ariake",
@@ -139,7 +177,8 @@ const DEMAND_DATA = {
    "name": "有明アリーナ",
    "lat": 35.643341,
    "lon": 139.794463,
-   "info": "有明・国際展示場方面<br>終演見込みは出番日の夕方ブリーフィングで通知"
+   "info": "有明・国際展示場方面<br>終演見込みは出番日の夕方ブリーフィングで通知",
+   "tonight": null
   },
   {
    "id": "vn-garden",
@@ -147,7 +186,8 @@ const DEMAND_DATA = {
    "name": "東京ガーデンシアター",
    "lat": 35.63775,
    "lon": 139.792043,
-   "info": "有明ガーデン内<br>終演見込みは出番日の夕方ブリーフィングで通知"
+   "info": "有明ガーデン内<br>終演見込みは出番日の夕方ブリーフィングで通知",
+   "tonight": null
   },
   {
    "id": "vn-kokuritsu",
@@ -155,7 +195,8 @@ const DEMAND_DATA = {
    "name": "国立競技場",
    "lat": 35.6801,
    "lon": 139.713944,
-   "info": "千駄ヶ谷・外苑前方面<br>終演見込みは出番日の夕方ブリーフィングで通知"
+   "info": "千駄ヶ谷・外苑前方面<br>終演見込みは出番日の夕方ブリーフィングで通知",
+   "tonight": null
   },
   {
    "id": "vn-kokugikan",
@@ -163,7 +204,8 @@ const DEMAND_DATA = {
    "name": "両国国技館",
    "lat": 35.696876,
    "lon": 139.793457,
-   "info": "両国駅前<br>大相撲の日は夕方に需要が出る"
+   "info": "両国駅前<br>大相撲の日は夕方に需要が出る",
+   "tonight": null
   },
   {
    "id": "vn-forum",
@@ -171,7 +213,8 @@ const DEMAND_DATA = {
    "name": "東京国際フォーラム",
    "lat": 35.67679,
    "lon": 139.763541,
-   "info": "有楽町・丸の内方面<br>終演見込みは出番日の夕方ブリーフィングで通知"
+   "info": "有楽町・丸の内方面<br>終演見込みは出番日の夕方ブリーフィングで通知",
+   "tonight": null
   },
   {
    "id": "vn-nhk",
@@ -179,7 +222,8 @@ const DEMAND_DATA = {
    "name": "NHKホール",
    "lat": 35.666516,
    "lon": 139.697003,
-   "info": "渋谷・原宿方面<br>終演見込みは出番日の夕方ブリーフィングで通知"
+   "info": "渋谷・原宿方面<br>終演見込みは出番日の夕方ブリーフィングで通知",
+   "tonight": null
   },
   {
    "id": "vn-yoyogi",
@@ -187,7 +231,8 @@ const DEMAND_DATA = {
    "name": "代々木第一体育館",
    "lat": 35.667656,
    "lon": 139.70016,
-   "info": "原宿・渋谷方面<br>終演見込みは出番日の夕方ブリーフィングで通知"
+   "info": "原宿・渋谷方面<br>終演見込みは出番日の夕方ブリーフィングで通知",
+   "tonight": null
   },
   {
    "id": "vn-tokyotaiiku",
@@ -195,7 +240,8 @@ const DEMAND_DATA = {
    "name": "東京体育館",
    "lat": 35.679797,
    "lon": 139.71252,
-   "info": "千駄ヶ谷駅前<br>終演見込みは出番日の夕方ブリーフィングで通知"
+   "info": "千駄ヶ谷駅前<br>終演見込みは出番日の夕方ブリーフィングで通知",
+   "tonight": null
   },
   {
    "id": "ry-asada-akasaka",
@@ -203,7 +249,10 @@ const DEMAND_DATA = {
    "name": "赤坂浅田",
    "lat": 35.67564,
    "lon": 139.737137,
-   "info": "閉店 22:30<br>休: 年末年始・お盆"
+   "info": "閉店 22:30<br>休: 年末年始・お盆",
+   "times": [
+    "22:30"
+   ]
   },
   {
    "id": "ry-kikunoi",
@@ -211,7 +260,10 @@ const DEMAND_DATA = {
    "name": "赤坂菊乃井",
    "lat": 35.669376,
    "lon": 139.735458,
-   "info": "閉店 22:00<br>休: 日曜・月曜"
+   "info": "閉店 22:00<br>休: 日曜・月曜",
+   "times": [
+    "22:00"
+   ]
   },
   {
    "id": "ry-kumagawa",
@@ -219,7 +271,10 @@ const DEMAND_DATA = {
    "name": "球磨川",
    "lat": 35.672215,
    "lon": 139.734268,
-   "info": "閉店 22:00<br>休: 土曜・日曜・祝日"
+   "info": "閉店 22:00<br>休: 土曜・日曜・祝日",
+   "times": [
+    "22:00"
+   ]
   },
   {
    "id": "ry-koju",
@@ -235,7 +290,10 @@ const DEMAND_DATA = {
    "name": "銀座うち山",
    "lat": 35.672913,
    "lon": 139.768127,
-   "info": "閉店 21:00<br>休: 祝日ほか不定休"
+   "info": "閉店 21:00<br>休: 祝日ほか不定休",
+   "times": [
+    "21:00"
+   ]
   },
   {
    "id": "ry-mutsukari",
@@ -243,7 +301,10 @@ const DEMAND_DATA = {
    "name": "六雁",
    "lat": 35.670113,
    "lon": 139.765488,
-   "info": "閉店 23:00<br>休: 日曜・祝日"
+   "info": "閉店 23:00<br>休: 日曜・祝日",
+   "times": [
+    "23:00"
+   ]
   },
   {
    "id": "ry-shimizu",
@@ -259,7 +320,10 @@ const DEMAND_DATA = {
    "name": "割烹 山路",
    "lat": 35.666859,
    "lon": 139.757095,
-   "info": "閉店 23:00<br>休: 不定休"
+   "info": "閉店 23:00<br>休: 不定休",
+   "times": [
+    "23:00"
+   ]
   },
   {
    "id": "ry-asada-nihonbashi",
@@ -267,7 +331,10 @@ const DEMAND_DATA = {
    "name": "日本橋浅田",
    "lat": 35.687973,
    "lon": 139.772827,
-   "info": "閉店 22:00(土日 21:30)<br>休: なし(日祝の夕食は休業あり)"
+   "info": "閉店 22:00(土日 21:30)<br>休: なし(日祝の夕食は休業あり)",
+   "times": [
+    "22:00"
+   ]
   },
   {
    "id": "ry-imahan",
@@ -275,7 +342,10 @@ const DEMAND_DATA = {
    "name": "人形町今半 本店",
    "lat": 35.686138,
    "lon": 139.784744,
-   "info": "閉店 22:00<br>休: 不定休"
+   "info": "閉店 22:00<br>休: 不定休",
+   "times": [
+    "22:00"
+   ]
   },
   {
    "id": "ry-iseju",
@@ -283,7 +353,10 @@ const DEMAND_DATA = {
    "name": "日本橋 伊勢重",
    "lat": 35.691463,
    "lon": 139.778702,
-   "info": "閉店 22:00<br>休: 日曜・祝日"
+   "info": "閉店 22:00<br>休: 日曜・祝日",
+   "times": [
+    "22:00"
+   ]
   },
   {
    "id": "ry-ishikawa",
@@ -291,7 +364,10 @@ const DEMAND_DATA = {
    "name": "神楽坂 石かわ",
    "lat": 35.701262,
    "lon": 139.739429,
-   "info": "閉店 22:00<br>休: 日曜・月曜・祝日"
+   "info": "閉店 22:00<br>休: 日曜・月曜・祝日",
+   "times": [
+    "22:00"
+   ]
   },
   {
    "id": "ry-shimakin",
@@ -299,7 +375,10 @@ const DEMAND_DATA = {
    "name": "かぐら坂 志満金",
    "lat": 35.700589,
    "lon": 139.742075,
-   "info": "閉店 22:00<br>休: 水曜"
+   "info": "閉店 22:00<br>休: 水曜",
+   "times": [
+    "22:00"
+   ]
   },
   {
    "id": "ry-kadowaki",
@@ -307,7 +386,10 @@ const DEMAND_DATA = {
    "name": "麻布 かどわき",
    "lat": 35.655128,
    "lon": 139.735596,
-   "info": "閉店 22:00<br>休: 日曜・祝日"
+   "info": "閉店 22:00<br>休: 日曜・祝日",
+   "times": [
+    "22:00"
+   ]
   },
   {
    "id": "ry-takiya",
@@ -323,7 +405,10 @@ const DEMAND_DATA = {
    "name": "白金台こばやし",
    "lat": 35.639008,
    "lon": 139.719772,
-   "info": "閉店 23:00<br>休: 水曜、年末年始"
+   "info": "閉店 23:00<br>休: 水曜、年末年始",
+   "times": [
+    "23:00"
+   ]
   },
   {
    "id": "ry-kochuan",
@@ -331,7 +416,10 @@ const DEMAND_DATA = {
    "name": "壺中庵（八芳園）",
    "lat": 35.638545,
    "lon": 139.729469,
-   "info": "閉店 21:00<br>休: 火曜・水曜"
+   "info": "閉店 21:00<br>休: 火曜・水曜",
+   "times": [
+    "21:00"
+   ]
   },
   {
    "id": "ry-asada-aoyama",
@@ -339,7 +427,10 @@ const DEMAND_DATA = {
    "name": "青山浅田",
    "lat": 35.671932,
    "lon": 139.717758,
-   "info": "閉店 22:30<br>休: なし(年末年始・お盆除く)"
+   "info": "閉店 22:30<br>休: なし(年末年始・お盆除く)",
+   "times": [
+    "22:30"
+   ]
   },
   {
    "id": "ry-tagetsu",
@@ -347,7 +438,10 @@ const DEMAND_DATA = {
    "name": "太月",
    "lat": 35.66618,
    "lon": 139.712097,
-   "info": "閉店 23:00<br>休: 日曜・祝日"
+   "info": "閉店 23:00<br>休: 日曜・祝日",
+   "times": [
+    "23:00"
+   ]
   },
   {
    "id": "ry-seryna",
@@ -355,7 +449,10 @@ const DEMAND_DATA = {
    "name": "六本木 瀬里奈 本店",
    "lat": 35.664291,
    "lon": 139.73642,
-   "info": "閉店 23:00(土日祝 22:30)<br>休: 年末年始"
+   "info": "閉店 23:00(土日祝 22:30)<br>休: 年末年始",
+   "times": [
+    "23:00"
+   ]
   },
   {
    "id": "arr-osaki",
@@ -363,7 +460,11 @@ const DEMAND_DATA = {
    "name": "大崎駅",
    "lat": 35.619464,
    "lon": 139.729254,
-   "info": "着0:50 山手線 外回り（品川 0:47発）<br>着0:56 山手線 内回り（池袋 0:31発）"
+   "info": "着0:50 山手線 外回り（品川 0:47発）<br>着0:56 山手線 内回り（池袋 0:31発）",
+   "times": [
+    "0:50",
+    "0:56"
+   ]
   },
   {
    "id": "arr-kamata",
@@ -371,7 +472,10 @@ const DEMAND_DATA = {
    "name": "蒲田駅",
    "lat": 35.562426,
    "lon": 139.716662,
-   "info": "着0:56 京浜東北 南行（浜松町 0:39発ほか）"
+   "info": "着0:56 京浜東北 南行（浜松町 0:39発ほか）",
+   "times": [
+    "0:56"
+   ]
   },
   {
    "id": "arr-nakano",
@@ -379,7 +483,11 @@ const DEMAND_DATA = {
    "name": "中野駅",
    "lat": 35.705497,
    "lon": 139.66576,
-   "info": "着0:49 各停（三鷹 0:34発・吉祥寺 0:37発）<br>着1:00 各停（秋葉原 0:34発）"
+   "info": "着0:49 各停（三鷹 0:34発・吉祥寺 0:37発）<br>着1:00 各停（秋葉原 0:34発）",
+   "times": [
+    "0:49",
+    "1:00"
+   ]
   },
   {
    "id": "arr-ogikubo",
@@ -387,7 +495,10 @@ const DEMAND_DATA = {
    "name": "荻窪駅",
    "lat": 35.70418,
    "lon": 139.620834,
-   "info": "着0:29 丸ノ内線（新宿 0:15発・荻窪まで行く最終）"
+   "info": "着0:29 丸ノ内線（新宿 0:15発・荻窪まで行く最終）",
+   "times": [
+    "0:29"
+   ]
   },
   {
    "id": "arr-nakameguro",
@@ -395,7 +506,10 @@ const DEMAND_DATA = {
    "name": "中目黒駅",
    "lat": 35.644338,
    "lon": 139.699054,
-   "info": "着0:37 日比谷線（上野 0:01発・秋葉原 0:04発）"
+   "info": "着0:37 日比谷線（上野 0:01発・秋葉原 0:04発）",
+   "times": [
+    "0:37"
+   ]
   },
   {
    "id": "arr-takenotsuka",
@@ -403,7 +517,10 @@ const DEMAND_DATA = {
    "name": "竹ノ塚駅",
    "lat": 35.794481,
    "lon": 139.790843,
-   "info": "着0:45 日比谷線（秋葉原 0:19発・上野 0:22発）"
+   "info": "着0:45 日比谷線（秋葉原 0:19発・上野 0:22発）",
+   "times": [
+    "0:45"
+   ]
   },
   {
    "id": "arr-asakusa",
@@ -411,7 +528,10 @@ const DEMAND_DATA = {
    "name": "浅草駅",
    "lat": 35.709333,
    "lon": 139.796883,
-   "info": "着0:24 銀座線（渋谷 23:51発・上野 0:19発）"
+   "info": "着0:24 銀座線（渋谷 23:51発・上野 0:19発）",
+   "times": [
+    "0:24"
+   ]
   },
   {
    "id": "arr-kiyosumishirakawa",
@@ -419,7 +539,10 @@ const DEMAND_DATA = {
    "name": "清澄白河駅",
    "lat": 35.68205,
    "lon": 139.798764,
-   "info": "着0:36 半蔵門線（渋谷 0:12発）"
+   "info": "着0:36 半蔵門線（渋谷 0:12発）",
+   "times": [
+    "0:36"
+   ]
   },
   {
    "id": "arr-oshiage",
@@ -427,7 +550,10 @@ const DEMAND_DATA = {
    "name": "押上駅",
    "lat": 35.709519,
    "lon": 139.81359,
-   "info": "着0:39 半蔵門線（渋谷 0:07発）"
+   "info": "着0:39 半蔵門線（渋谷 0:07発）",
+   "times": [
+    "0:39"
+   ]
   },
   {
    "id": "arr-myogadani",
@@ -435,7 +561,10 @@ const DEMAND_DATA = {
    "name": "茗荷谷駅",
    "lat": 35.71719,
    "lon": 139.73694,
-   "info": "着0:25 丸ノ内線（池袋 0:20発）"
+   "info": "着0:25 丸ノ内線（池袋 0:20発）",
+   "times": [
+    "0:25"
+   ]
   },
   {
    "id": "arr-nakanosakaue",
@@ -443,7 +572,10 @@ const DEMAND_DATA = {
    "name": "中野坂上駅",
    "lat": 35.697713,
    "lon": 139.682777,
-   "info": "着0:25 丸ノ内線（新宿 0:22発）"
+   "info": "着0:25 丸ノ内線（新宿 0:22発）",
+   "times": [
+    "0:25"
+   ]
   },
   {
    "id": "arr-shinkiba",
@@ -451,7 +583,10 @@ const DEMAND_DATA = {
    "name": "新木場駅",
    "lat": 35.645085,
    "lon": 139.826463,
-   "info": "着0:31 有楽町線（池袋 23:59発・有楽町 0:18発）"
+   "info": "着0:31 有楽町線（池袋 23:59発・有楽町 0:18発）",
+   "times": [
+    "0:31"
+   ]
   },
   {
    "id": "ry-izumoya",
@@ -459,7 +594,10 @@ const DEMAND_DATA = {
    "name": "日本橋いづもや 本店",
    "lat": 35.687832,
    "lon": 139.77095,
-   "info": "閉店 21:30<br>休: 日曜・祝日"
+   "info": "閉店 21:30<br>休: 日曜・祝日",
+   "times": [
+    "21:30"
+   ]
   },
   {
    "id": "ry-jisaku",
@@ -467,7 +605,10 @@ const DEMAND_DATA = {
    "name": "つきぢ治作",
    "lat": 35.665432,
    "lon": 139.777344,
-   "info": "閉店 22:00<br>休: なし"
+   "info": "閉店 22:00<br>休: なし",
+   "times": [
+    "22:00"
+   ]
   },
   {
    "id": "ry-yoshiume",
@@ -475,7 +616,10 @@ const DEMAND_DATA = {
    "name": "日本橋 よし梅 本店",
    "lat": 35.6856553,
    "lon": 139.7824861,
-   "info": "閉店 22:00<br>休: 土曜・日曜・祝日(12月は土曜夜営業)"
+   "info": "閉店 22:00<br>休: 土曜・日曜・祝日(12月は土曜夜営業)",
+   "times": [
+    "22:00"
+   ]
   },
   {
    "id": "ry-tamahide",
@@ -483,7 +627,10 @@ const DEMAND_DATA = {
    "name": "人形町 玉ひで",
    "lat": 35.6849705,
    "lon": 139.7828983,
-   "info": "閉店 21:30<br>休: 未確認(日曜夜は原則休業)"
+   "info": "閉店 21:30<br>休: 未確認(日曜夜は原則休業)",
+   "times": [
+    "21:30"
+   ]
   },
   {
    "id": "ry-dozeu",
@@ -491,7 +638,10 @@ const DEMAND_DATA = {
    "name": "駒形どぜう 本店",
    "lat": 35.7075173,
    "lon": 139.7950124,
-   "info": "閉店 20:30<br>休: 不定休"
+   "info": "閉店 20:30<br>休: 不定休",
+   "times": [
+    "20:30"
+   ]
   },
   {
    "id": "ry-nodaiwa",
@@ -499,7 +649,10 @@ const DEMAND_DATA = {
    "name": "野田岩 本店",
    "lat": 35.658134,
    "lon": 139.743256,
-   "info": "閉店 21:00<br>休: 日曜"
+   "info": "閉店 21:00<br>休: 日曜",
+   "times": [
+    "21:00"
+   ]
   },
   {
    "id": "ry-hashimoto",
@@ -507,7 +660,10 @@ const DEMAND_DATA = {
    "name": "うなぎ はし本（八重洲）",
    "lat": 35.68161,
    "lon": 139.771454,
-   "info": "閉店 21:00<br>休: 未確認(営業日カレンダー告知)"
+   "info": "閉店 21:00<br>休: 未確認(営業日カレンダー告知)",
+   "times": [
+    "21:00"
+   ]
   },
   {
    "id": "ry-ryugin",
@@ -515,7 +671,10 @@ const DEMAND_DATA = {
    "name": "龍吟（日比谷）",
    "lat": 35.674088,
    "lon": 139.759552,
-   "info": "閉店 23:00<br>休: 不定休"
+   "info": "閉店 23:00<br>休: 不定休",
+   "times": [
+    "23:00"
+   ]
   },
   {
    "id": "ry-kyubey",
@@ -523,7 +682,10 @@ const DEMAND_DATA = {
    "name": "銀座 久兵衛 本店",
    "lat": 35.6684966,
    "lon": 139.7612739,
-   "info": "閉店 22:00<br>休: 日曜・月曜"
+   "info": "閉店 22:00<br>休: 日曜・月曜",
+   "times": [
+    "22:00"
+   ]
   },
   {
    "id": "ry-fugutake",
@@ -531,7 +693,10 @@ const DEMAND_DATA = {
    "name": "麻布 ふぐ武",
    "lat": 35.653419,
    "lon": 139.735565,
-   "info": "閉店 22:00<br>休: 不定休"
+   "info": "閉店 22:00<br>休: 不定休",
+   "times": [
+    "22:00"
+   ]
   }
  ]
 };
@@ -545,17 +710,41 @@ document.getElementById('upd').textContent = 'データ: ' + DEMAND_DATA.updated
 const map = L.map('map', {zoomControl:false, attributionControl:true});
 L.control.zoom({position:'bottomright'}).addTo(map);
 L.tileLayer('https://tile.openstreetmap.org/{z}/{x}/{y}.png', {maxZoom:19, attribution:'© OpenStreetMap contributors'}).addTo(map);
-const layers = {};
-Object.keys(KIND).forEach(k => { layers[k] = L.layerGroup().addTo(map); });
+const markers = [];
 const bounds = [];
+function todayStr(){ const d=new Date(); return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0'); }
+function tonightOf(p){ return (p.kind==='venue' && p.tonight && p.tonight.date===todayStr()) ? p.tonight : null; }
+function eventTimes(p){ const t=tonightOf(p); if(p.kind==='venue') return t ? [t.end] : []; return p.times || []; }
+function minsUntil(p){
+  const now=new Date(), nm=now.getHours()*60+now.getMinutes(); let best=Infinity;
+  eventTimes(p).forEach(s => { const a=s.split(':'); const d=(((+a[0])*60+(+a[1]))-nm)%1440; const dd=d<0?d+1440:d; if(dd<best) best=dd; });
+  return best;
+}
 DEMAND_DATA.points.forEach(p => {
   const k = KIND[p.kind]; if(!k) return;
   const m = L.circleMarker([p.lat, p.lon], {radius:8, color:'#ffffff', weight:1.6, fillColor:k.color, fillOpacity:0.92});
-  m.bindPopup('<div class="pk" style="color:'+k.color+'">'+k.label+'</div><div class="pn">'+p.name+'</div><div>'+p.info+'</div>'
+  const tn = tonightOf(p);
+  const tnHtml = tn ? '<div style="background:#f5a623;color:#14202b;border-radius:6px;padding:4px 7px;font-weight:700;margin-bottom:5px;">本日 終演 '+tn.end+(tn.label?'（'+tn.label+'）':'')+'</div>' : '';
+  m.bindPopup('<div class="pk" style="color:'+k.color+'">'+k.label+'</div><div class="pn">'+p.name+'</div>'+tnHtml+'<div>'+p.info+'</div>'
     + '<a class="navbtn" href="google.navigation:q='+p.lat.toFixed(5)+','+p.lon.toFixed(5)+'&mode=d">▶ ここへナビ（Googleマップ）</a>');
-  m.addTo(layers[p.kind]);
+  markers.push({m, p});
   bounds.push([p.lat, p.lon]);
 });
+let curFilter = 'all';
+function applyFilter(f){
+  curFilter = f;
+  let nNow = 0;
+  markers.forEach(o => {
+    const soon = minsUntil(o.p) <= 60;
+    if(soon) nNow++;
+    const show = f==='all' ? true : (f==='now' ? soon : o.p.kind===f);
+    if(show) o.m.addTo(map); else map.removeLayer(o.m);
+  });
+  const nb = document.querySelector('.chips button[data-f="now"]');
+  if(nb) nb.textContent = '⏰ 今だけ' + (nNow ? ' ('+nNow+')' : '');
+}
+applyFilter('all');
+setInterval(() => { applyFilter(curFilter); }, 60000);
 if(bounds.length) map.fitBounds(bounds, {padding:[14,14]});
 /* GPS: 開いたら現在地を中心にする（取れなければ全体表示のまま） */
 let myLoc = null, myMarker = null;
@@ -574,10 +763,7 @@ document.querySelectorAll('.chips button').forEach(b => {
   b.onclick = () => {
     document.querySelectorAll('.chips button').forEach(x => x.classList.remove('on'));
     b.classList.add('on');
-    const f = b.dataset.f;
-    Object.keys(layers).forEach(k => {
-      if(f === 'all' || f === k) map.addLayer(layers[k]); else map.removeLayer(layers[k]);
-    });
+    applyFilter(b.dataset.f);
   };
 });
 </script>
