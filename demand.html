@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
-<meta name="taxidemand-build" content="2026120810">
+<meta name="taxidemand-build" content="2026120811">
 <title>需要マップ</title>
 <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css">
 <style>
@@ -21,6 +21,12 @@
   .mapwrap{ position:relative; flex:1; min-height:0; display:flex; }
   #map{ flex:1; min-height:0; background:#0a2438; }
   #locBtn{ position:absolute; left:10px; bottom:12px; z-index:1001; padding:8px 13px; border-radius:20px; border:1px solid #2b4a61; background:rgba(10,36,56,.92); color:#fff; font-size:12px; font-weight:700; cursor:pointer; box-shadow:0 2px 8px rgba(0,0,0,.35); }
+  #nearBtn{ position:absolute; left:10px; bottom:54px; z-index:1001; padding:8px 13px; border-radius:20px; border:1px solid #2b4a61; background:rgba(10,36,56,.92); color:#fff; font-size:12px; font-weight:700; cursor:pointer; box-shadow:0 2px 8px rgba(0,0,0,.35); }
+  #nearPanel{ position:absolute; left:0; right:0; bottom:0; max-height:60%; overflow:auto; background:#081c2b; border-top:1px solid #2b4a61; z-index:1200; padding:8px 10px 10px; display:none; }
+  .near-row{ display:flex; align-items:center; gap:8px; padding:7px 2px; border-bottom:1px solid #1d3a4f; cursor:pointer; }
+  .near-row .nm{ font-size:13.5px; font-weight:700; color:#e8f0f4; }
+  .near-row .sb{ font-size:11px; color:#a9c2d2; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
+  .near-row .km{ font-size:13px; font-weight:700; color:#fff; white-space:nowrap; }
   .foot{ flex:none; font-size:10.5px; color:#a9c2d2; line-height:1.5; padding:5px 10px 7px; }
   .leaflet-popup-content{ font-size:12.5px; line-height:1.6; margin:10px 12px; }
   .leaflet-popup-content .pn{ font-size:14px; font-weight:700; margin-bottom:2px; }
@@ -41,8 +47,8 @@
     <button data-f="venue"><span class="dot" style="background:#b07fe8"></span>会場</button>
     <button data-f="station"><span class="dot" style="background:#5b84c4"></span>到着駅</button>
   </div>
-  <div class="mapwrap"><div id="map"></div><button id="locBtn">◎ 現在地</button></div>
-  <div class="foot">「⏰ 今だけ」は、閉店・終電到着・本日の終演が1時間以内に迫ったピンだけを表示します。会場の「本日 終演」は出番日の夕方にMuseが書き込みます。開くとGPSで現在地を中心に表示します（取れない場合は全体表示）。ピンをタップすると詳細とナビボタンが出ます。</div>
+  <div class="mapwrap"><div id="map"></div><button id="locBtn">◎ 現在地</button><button id="nearBtn">📋 近い順</button><div id="nearPanel"><div style="display:flex;justify-content:space-between;align-items:center;padding:2px 0 4px;"><div style="font-weight:700;font-size:13.5px;">近い順 <span id="nearCount" style="font-size:11px;color:#a9c2d2;font-weight:400;"></span></div><button id="nearClose" style="padding:5px 12px;border-radius:8px;border:1px solid #2b4a61;background:#122f45;color:#cfe2ee;font-size:12px;font-weight:700;cursor:pointer;">✕</button></div><div id="nearList"></div></div></div>
+  <div class="foot">「⏰ 今だけ」は、閉店・終電到着・本日の終演が1時間以内に迫ったピンだけを表示します。会場の「本日 終演」は出番日の夕方にMuseが書き込みます。開くとGPSで現在地を中心に表示します（取れない場合は全体表示）。ピンをタップすると詳細とナビボタンが出ます。「📋 近い順」で、表示中のピンを現在地から近い順の一覧にできます。</div>
 </div>
 <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
 <script>
@@ -738,6 +744,7 @@ function applyFilter(f){
     const soon = minsUntil(o.p) <= 60;
     if(soon) nNow++;
     const show = f==='all' ? true : (f==='now' ? soon : o.p.kind===f);
+    o.shown = show;
     if(show) o.m.addTo(map); else map.removeLayer(o.m);
   });
   const nb = document.querySelector('.chips button[data-f="now"]');
@@ -748,17 +755,60 @@ setInterval(() => { applyFilter(curFilter); }, 60000);
 if(bounds.length) map.fitBounds(bounds, {padding:[14,14]});
 /* GPS: 開いたら現在地を中心にする（取れなければ全体表示のまま） */
 let myLoc = null, myMarker = null;
-function locateMe(){
-  if(!navigator.geolocation) return;
+function locateMe(done){
+  if(!navigator.geolocation){ if(done) done(false); return; }
   navigator.geolocation.getCurrentPosition(pos => {
     myLoc = [pos.coords.latitude, pos.coords.longitude];
     if(myMarker) myMarker.setLatLng(myLoc);
     else myMarker = L.circleMarker(myLoc, {radius:9, color:'#ffffff', weight:2.5, fillColor:'#1f78ff', fillOpacity:1}).addTo(map).bindPopup('現在地');
     map.setView(myLoc, 14);
-  }, () => {}, {timeout:6000, maximumAge:60000, enableHighAccuracy:true});
+    if(done) done(true);
+  }, () => { if(done) done(false); }, {timeout:6000, maximumAge:60000, enableHighAccuracy:true});
 }
 document.getElementById('locBtn').onclick = () => { if(myLoc) map.setView(myLoc, 14); else locateMe(); };
 locateMe();
+/* 近い順リスト: 表示中のピンを現在地から近い順に並べる（迎車地・乗車地と同じ方式） */
+function havKm(a, b){
+  const R = 6371, dLa = (b[0]-a[0])*Math.PI/180, dLo = (b[1]-a[1])*Math.PI/180;
+  const h = Math.sin(dLa/2)*Math.sin(dLa/2) + Math.cos(a[0]*Math.PI/180)*Math.cos(b[0]*Math.PI/180)*Math.sin(dLo/2)*Math.sin(dLo/2);
+  return 2*R*Math.asin(Math.sqrt(h));
+}
+function shortInfo(p){
+  const tn = tonightOf(p);
+  if(tn) return '本日 終演 '+tn.end+(tn.label?'（'+tn.label+'）':'');
+  return (p.info||'').replace(/<br\s*\/?>/gi, '|').replace(/<[^>]+>/g, '').split('|')[0];
+}
+const nearPanel = document.getElementById('nearPanel');
+const nearList = document.getElementById('nearList');
+function renderNear(){
+  if(!myLoc){
+    nearList.innerHTML = '<div style="font-size:12px;color:#a9c2d2;padding:8px 2px;">現在地を取得中…</div>';
+    document.getElementById('nearCount').textContent = '';
+    locateMe(ok => { if(getComputedStyle(nearPanel).display !== 'none') renderNear(); });
+    return;
+  }
+  const rows = markers.filter(o => o.shown).map(o => ({o, km: havKm(myLoc, [o.p.lat, o.p.lon])})).sort((a, b) => a.km - b.km);
+  document.getElementById('nearCount').textContent = '現在地から近い順 ・ ' + rows.length + '件';
+  nearList.innerHTML = rows.length ? rows.map(r => {
+    const k = KIND[r.o.p.kind];
+    return '<div class="near-row" data-pid="'+r.o.p.id+'"><span class="dot" style="background:'+k.color+';flex:none;"></span><div style="flex:1;min-width:0;"><div class="nm">'+r.o.p.name+'</div><div class="sb">'+k.label+' ・ '+shortInfo(r.o.p)+'</div></div><div class="km">'+r.km.toFixed(1)+'km</div></div>';
+  }).join('') : '<div style="font-size:12px;color:#a9c2d2;padding:8px 2px;">この条件のピンはありません。</div>';
+  nearList.querySelectorAll('.near-row').forEach(el => {
+    el.onclick = () => {
+      const t = markers.find(o => o.p.id === el.dataset.pid);
+      if(!t) return;
+      nearPanel.style.display = 'none';
+      map.setView([t.p.lat, t.p.lon], 15);
+      t.m.openPopup();
+    };
+  });
+}
+document.getElementById('nearBtn').onclick = () => {
+  if(getComputedStyle(nearPanel).display !== 'none'){ nearPanel.style.display = 'none'; return; }
+  nearPanel.style.display = 'block';
+  renderNear();
+};
+document.getElementById('nearClose').onclick = () => { nearPanel.style.display = 'none'; };
 document.querySelectorAll('.chips button').forEach(b => {
   b.onclick = () => {
     document.querySelectorAll('.chips button').forEach(x => x.classList.remove('on'));
