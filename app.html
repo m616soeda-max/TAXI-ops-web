@@ -2,7 +2,7 @@
 <html lang="ja">
 <head>
 <meta charset="UTF-8">
-<meta name="taxiops-build" content="20261208221">
+<meta name="taxiops-build" content="20261208222">
 <script src="capacitor.js"></script>
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>TAXI OPS</title>
@@ -1255,7 +1255,7 @@ body #evBar button.ev-on.ev-k-dr.ev-k-dr:not(#restBtn){ background-color:#1f78ff
   <div class="header">
     <div class="lamp"></div>
     <h1 style="font-family:'PT Mono',monospace;letter-spacing:.03em;">TAXI OPS</h1>
-    <span style="display:inline-flex;flex-direction:column;font-size:8.5px;line-height:1.15;color:var(--muted2);margin-left:1px;white-space:nowrap;flex-shrink:1;min-width:0;overflow:hidden;"><span style="overflow:hidden;text-overflow:ellipsis;">app221</span><span id="themeNameLbl" style="max-width:96px;overflow:hidden;text-overflow:ellipsis;opacity:.8;"></span></span>
+    <span style="display:inline-flex;flex-direction:column;font-size:8.5px;line-height:1.15;color:var(--muted2);margin-left:1px;white-space:nowrap;flex-shrink:1;min-width:0;overflow:hidden;"><span style="overflow:hidden;text-overflow:ellipsis;">app222</span><span id="themeNameLbl" style="max-width:96px;overflow:hidden;text-overflow:ellipsis;opacity:.8;"></span></span>
     <div style="position:relative;display:inline-flex;align-items:center;align-self:center;margin-left:2px;">
       <button id="themeToggleBtn" title="配色を選択" style="background:none;border:1px solid var(--border);border-radius:7px;padding:3px 5px;font-size:13px;line-height:1;vertical-align:middle;cursor:pointer;">🎨</button>
       <div id="themePickerPanel" style="display:none;position:absolute;top:calc(100% + 6px);left:0;z-index:30;background:var(--card);border:1px solid var(--border);border-radius:12px;padding:10px;box-shadow:0 10px 28px -8px rgba(0,0,0,.35);grid-template-columns:repeat(3,1fr);gap:10px;width:130px;"></div>
@@ -4930,10 +4930,10 @@ function renderMain(){
         <div>手数料<b>¥${fmtYen(feeTotal)}</b></div>
         <div>現金収入<b>¥${fmtYen(cashTotal)}</b></div>
         <div style="display:grid;grid-template-columns:1fr 1fr;gap:3px;align-self:end;">
-          <button id="mainGraphsToggleBtn" class="btn-ghost" style="padding:5px 2px;font-size:9.5px;white-space:nowrap;">📊 グラフ</button>
-          <button id="mainSummaryBtn" class="btn-ghost" style="padding:5px 2px;font-size:9.5px;white-space:nowrap;">📑 サマリー</button>
-          <button id="mainRecordsToggleBtn" class="btn-ghost" style="padding:5px 2px;font-size:9.5px;white-space:nowrap;">📋 ${mainViewMode==='records'?'閉じる':'記録'}</button>
-          <button id="moreMenuBtn" class="btn-ghost" style="padding:5px 2px;font-size:9.5px;white-space:nowrap;">管理${backupStale()?'<span style="color:#ff8a3d;">●</span>':''}</button>
+          <button id="mainGraphsToggleBtn" class="btn-ghost" style="padding:5px 1px;font-size:9px;white-space:nowrap;min-width:0;overflow:hidden;">📊グラフ</button>
+          <button id="mainSummaryBtn" class="btn-ghost" style="padding:5px 1px;font-size:9px;white-space:nowrap;min-width:0;overflow:hidden;">📑サマリー</button>
+          <button id="mainRecordsToggleBtn" class="btn-ghost" style="padding:5px 1px;font-size:9px;white-space:nowrap;min-width:0;overflow:hidden;">📋${mainViewMode==='records'?'閉じる':'記録'}</button>
+          <button id="moreMenuBtn" class="btn-ghost" style="padding:5px 1px;font-size:9px;white-space:nowrap;min-width:0;overflow:hidden;">管理${backupStale()?'<span style="color:#ff8a3d;">●</span>':''}</button>
         </div>
 
       </div>
