@@ -2,7 +2,7 @@
 <html lang="ja">
 <head>
 <meta charset="UTF-8">
-<meta name="taxiops-build" content="20261208237">
+<meta name="taxiops-build" content="20261208238">
 <script src="capacitor.js"></script>
 <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
 <title>TAXI OPS</title>
@@ -1293,7 +1293,7 @@ body #evBar button.ev-on.ev-k-dr.ev-k-dr:not(#restBtn){ background-color:#1f78ff
   <div class="header">
     <div class="lamp"></div>
     <h1 style="font-family:'PT Mono',monospace;letter-spacing:.03em;">TAXI OPS</h1>
-    <span style="display:inline-flex;flex-direction:column;font-size:8.5px;line-height:1.15;color:var(--muted2);margin-left:1px;white-space:nowrap;flex-shrink:1;min-width:0;overflow:hidden;"><span style="overflow:hidden;text-overflow:ellipsis;">app237</span><span id="themeNameLbl" style="max-width:96px;overflow:hidden;text-overflow:ellipsis;opacity:.8;"></span></span>
+    <span style="display:inline-flex;flex-direction:column;font-size:8.5px;line-height:1.15;color:var(--muted2);margin-left:1px;white-space:nowrap;flex-shrink:1;min-width:0;overflow:hidden;"><span style="overflow:hidden;text-overflow:ellipsis;">app238</span><span id="themeNameLbl" style="max-width:96px;overflow:hidden;text-overflow:ellipsis;opacity:.8;"></span></span>
     <div style="position:relative;display:inline-flex;align-items:center;align-self:center;margin-left:2px;">
       <button id="themeToggleBtn" title="配色を選択" style="background:none;border:1px solid var(--border);border-radius:7px;padding:3px 5px;font-size:13px;line-height:1;vertical-align:middle;cursor:pointer;">🎨</button>
       <div id="themePickerPanel" style="display:none;position:absolute;top:calc(100% + 6px);left:0;z-index:30;background:var(--card);border:1px solid var(--border);border-radius:12px;padding:10px;box-shadow:0 10px 28px -8px rgba(0,0,0,.35);grid-template-columns:repeat(3,1fr);gap:10px;width:130px;"></div>
@@ -1322,6 +1322,7 @@ const CFG_DEFAULT = {
   midMin:5000, longMin:10000,                   // 運賃帯: ミドル・ロングの下限
   restMin:10,                                   // 休憩に数える最短(分)
   voice:1,                                      // 迎車・乗車・降車ボタンの音声読み上げ(1=する)
+  voiceMode:'auto',                             // 音声の方式: auto=端末の声があればそれ、無ければネット音声 / web / net
   kaisoH:19.5, returnH:20.5, coreH:1.5,         // 出庫から回送まで・帰庫まで・連配のコアタイム(時間)
   tags:[{name:'羽番',digits:'0,2,4,6,8'},{name:'NHK番',digits:'6'}]   // 出番の目印: 名前と、日の下1桁
 };
@@ -7354,6 +7355,8 @@ function openSettingsModal(){
     +row('休憩に数える最短(完全停止)',inp('cfRest',CFG.restMin,52)+'分')
     +h('音声')
     +row('迎車・乗車・降車ボタンの読み上げ','<select id="cfVoice" style="padding:6px;border-radius:8px;border:1px solid var(--border);background:var(--card2,#1b1f27);color:var(--text);font-size:14px;"><option value="1"'+(CFG.voice!==0?' selected':'')+'>読み上げる</option><option value="0"'+(CFG.voice===0?' selected':'')+'>読み上げない</option></select> <button type="button" id="cfVoiceTest" class="btn-ghost" style="padding:6px 10px;font-size:12px;">🔊 テスト</button>')
+    +row('音声の方式','<select id="cfVoiceMode" style="padding:6px;border-radius:8px;border:1px solid var(--border);background:var(--card2,#1b1f27);color:var(--text);font-size:14px;"><option value="auto"'+(CFG.voiceMode!=='web'&&CFG.voiceMode!=='net'?' selected':'')+'>自動</option><option value="web"'+(CFG.voiceMode==='web'?' selected':'')+'>端末の音声</option><option value="net"'+(CFG.voiceMode==='net'?' selected':'')+'>ネット音声</option></select>')
+    +'<div id="cfVoiceInfo" style="font-size:11px;color:var(--muted);margin:2px 0 4px;"></div>'
     +h('勤務時間(出庫からの時間)')
     +row('回送まで',inp('cfKaiso',CFG.kaisoH,60)+'時間')
     +row('帰庫まで',inp('cfReturn',CFG.returnH,60)+'時間')
@@ -7369,6 +7372,8 @@ function openSettingsModal(){
   document.getElementById('bkClose').onclick=closeBackupModal;
   ov.addEventListener('click',(ev)=>{ if(ev.target===ov) closeBackupModal(); });
   const vt=document.getElementById('cfVoiceTest'); if(vt) vt.onclick=()=>{ speakJa('テストです。迎車、10時30分', true); };
+  const vi=document.getElementById('cfVoiceInfo');
+  if(vi){ const upd=()=>{ const vs=('speechSynthesis' in window && speechSynthesis.getVoices)?speechSynthesis.getVoices():[]; vi.textContent='端末の音声: '+(('speechSynthesis' in window)?(vs.length+'件'):'未対応')+' / アプリ内蔵ブラウザ: '+(window.Capacitor?'あり':'なし'); }; upd(); setTimeout(upd,1000); }
   kpBind(ov,[['cfCut0','int','目標1の時刻'],['cfCut1','int','目標2の時刻'],['cfCut2','int','目標3の時刻'],['cfCut3','int','目標4の時刻'],['cfTgt0','int','目標1の金額'],['cfTgt1','int','目標2の金額'],['cfTgt2','int','目標3の金額'],['cfTgt3','int','目標4の金額'],['cfFinal','int','帰庫までの目標'],['cfKmStep','dec','◯kmごと'],['cfKmPay','int','◯円'],['cfRateLow','int','赤にする(未満)'],['cfRateGood','int','緑にする(以上)'],['cfMid','int','ミドルの下限'],['cfLong','int','ロングの下限'],['cfRest','int','休憩の最短(分)'],['cfKaiso','dec','回送まで(時間)'],['cfReturn','dec','帰庫まで(時間)'],['cfCore','dec','コアタイム(時間)']]);
   const g=(id)=>document.getElementById(id).value.trim();
   const num=(id)=>{ const v=g(id).replace(/[,，]/g,'').replace(/[０-９．]/g,(c)=>c==='．'?'.':String.fromCharCode(c.charCodeAt(0)-65248)); return v===''?NaN:Number(v); };
@@ -7379,6 +7384,7 @@ function openSettingsModal(){
     o.finalTarget=num('cfFinal'); o.kmStep=num('cfKmStep'); o.kmPay=num('cfKmPay'); o.rateLow=num('cfRateLow'); o.rateGood=num('cfRateGood');
     o.midMin=num('cfMid'); o.longMin=num('cfLong'); o.restMin=num('cfRest'); o.kaisoH=num('cfKaiso'); o.returnH=num('cfReturn'); o.coreH=num('cfCore');
     o.voice=(document.getElementById('cfVoice')||{value:'1'}).value==='0'?0:1;
+    o.voiceMode=(document.getElementById('cfVoiceMode')||{value:'auto'}).value;
     const all=[].concat(o.cutoffs,o.targets,[o.finalTarget,o.kmStep,o.kmPay,o.rateLow,o.rateGood,o.midMin,o.longMin,o.restMin,o.kaisoH,o.returnH,o.coreH]);
     if(all.some(v=>!isFinite(v)||v<0)) return err('数字を入れてください(空欄や文字は使えません)');
     for(let i=0;i<4;i++) if(o.cutoffs[i]<1||o.cutoffs[i]>30||Math.floor(o.cutoffs[i])!==o.cutoffs[i]) return err('時刻は1〜30の整数にしてください');
@@ -8322,22 +8328,37 @@ function restGridCells(st){     // まとめ・履歴詳細の1行(sum-gridの�
   return '<div class="gt">休憩</div><div class="gc">合計<b>'+restDurText(restTotalMs(st))+'</b></div><div class="gc">回数<b>'+restList(st).length+'回</b></div>';
 }
 
+function speakWeb(text){
+  const ss=speechSynthesis;
+  if(ss.speaking || ss.pending) ss.cancel();
+  const u=new SpeechSynthesisUtterance(text);
+  u.lang='ja-JP'; u.rate=1.1;
+  const vs=ss.getVoices?ss.getVoices():[];
+  const jv=vs.find(v=>/^ja/i.test(v.lang||''));
+  if(jv) u.voice=jv;
+  ss.speak(u);
+  if(ss.paused) ss.resume();
+}
+let netAudio=null;
+function speakNet(text){
+  try{
+    const url='https://translate.google.com/translate_tts?ie=UTF-8&client=tw-ob&tl=ja&q='+encodeURIComponent(text);
+    if(netAudio){ try{ netAudio.pause(); }catch(e){} }
+    netAudio=new Audio(url);
+    const p=netAudio.play();
+    if(p && p.catch) p.catch(()=>{});
+  }catch(e){}
+}
 function speakJa(text, force){
   try{
     if(!force && typeof CFG!=='undefined' && CFG.voice===0) return;
-    if(!('speechSynthesis' in window)) return;
-    const ss=speechSynthesis;
-    if(ss.speaking || ss.pending) ss.cancel();
-    const u=new SpeechSynthesisUtterance(text);
-    u.lang='ja-JP'; u.rate=1.1;
-    const vs=ss.getVoices?ss.getVoices():[];
-    const jv=vs.find(v=>/^ja/i.test(v.lang||''));
-    if(jv) u.voice=jv;
-    ss.speak(u);
-    if(ss.paused) ss.resume();
+    const mode=(typeof CFG!=='undefined' && CFG.voiceMode) || 'auto';
+    if(mode==='net'){ speakNet(text); return; }
+    if(mode==='web'){ if('speechSynthesis' in window) speakWeb(text); return; }
+    const vs=('speechSynthesis' in window && speechSynthesis.getVoices) ? speechSynthesis.getVoices() : [];
+    if(vs.length) speakWeb(text); else speakNet(text);
   }catch(e){}
 }
-try{ if('speechSynthesis' in window){ speechSynthesis.getVoices(); speechSynthesis.onvoiceschanged=()=>{ try{ speechSynthesis.getVoices(); }catch(e){} }; } }catch(e){}
 function speakTimeText(h){ const tm=Math.round(h*60); return Math.floor(tm/60)+'時'+(tm%60)+'分'; }
 function evBarInner(){
   const mk=(k,kind,label,col,o)=>'<button class="btn-ghost ev-k-'+k+(o?' ev-on':'')+'" onclick="evBtn(\''+k+'\','+(kind?'\''+kind+'\'':'null')+')" style="flex:1;min-width:0;min-height:0;height:38px;font-size:13px;font-weight:700;line-height:1.05;padding:0 2px;white-space:nowrap;color:'+col+';border-color:'+col+';">'+label+(o?'<div style="font-size:9px;font-weight:500;opacity:.85;">'+fmtTime(o.t)+'</div>':'')+'</button>';
