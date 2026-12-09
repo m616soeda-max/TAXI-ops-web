@@ -2,7 +2,7 @@
 <html lang="ja">
 <head>
 <meta charset="UTF-8">
-<meta name="taxiops-build" content="20261208245">
+<meta name="taxiops-build" content="20261208246">
 <script src="capacitor.js"></script>
 <meta name="referrer" content="no-referrer">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
@@ -1294,7 +1294,7 @@ body #evBar button.ev-on.ev-k-dr.ev-k-dr:not(#restBtn){ background-color:#1f78ff
   <div class="header">
     <div class="lamp"></div>
     <h1 style="font-family:'PT Mono',monospace;letter-spacing:.03em;">TAXI OPS</h1>
-    <span style="display:inline-flex;flex-direction:column;font-size:8.5px;line-height:1.15;color:var(--muted2);margin-left:1px;white-space:nowrap;flex-shrink:1;min-width:0;overflow:hidden;"><span style="overflow:hidden;text-overflow:ellipsis;">app245</span><span id="themeNameLbl" style="max-width:96px;overflow:hidden;text-overflow:ellipsis;opacity:.8;"></span></span>
+    <span style="display:inline-flex;flex-direction:column;font-size:8.5px;line-height:1.15;color:var(--muted2);margin-left:1px;white-space:nowrap;flex-shrink:1;min-width:0;overflow:hidden;"><span style="overflow:hidden;text-overflow:ellipsis;">app246</span><span id="themeNameLbl" style="max-width:96px;overflow:hidden;text-overflow:ellipsis;opacity:.8;"></span></span>
     <div style="position:relative;display:inline-flex;align-items:center;align-self:center;margin-left:2px;">
       <button id="themeToggleBtn" title="配色を選択" style="background:none;border:1px solid var(--border);border-radius:7px;padding:3px 5px;font-size:13px;line-height:1;vertical-align:middle;cursor:pointer;">🎨</button>
       <div id="themePickerPanel" style="display:none;position:absolute;top:calc(100% + 6px);left:0;z-index:30;background:var(--card);border:1px solid var(--border);border-radius:12px;padding:10px;box-shadow:0 10px 28px -8px rgba(0,0,0,.35);grid-template-columns:repeat(3,1fr);gap:10px;width:130px;"></div>
@@ -2935,6 +2935,11 @@ function openHistoryEntryModal(st, date, entryId){
         <label style="font-size:10.5px;color:var(--muted);display:block;margin-bottom:4px;">支払い種別</label>
         <div id="hemPayRow">${payChips}</div>
       </div>
+      <div id="hemBkRow" style="display:${entry.pay==='B空転'?'flex':'none'};gap:6px;align-items:center;margin:0 0 10px;">
+        <span style="font-size:10.5px;color:var(--muted);white-space:nowrap;">B空転の金額</span>
+        <div class="chip hem-bk ${Number(entry.fare)===500?'':'active'}" data-bk="1000" style="flex:1;">¥1,000</div>
+        <div class="chip hem-bk ${Number(entry.fare)===500?'active':''}" data-bk="500" style="flex:1;">¥500</div>
+      </div>
       <div class="chip ${entry.thanks?'active':''}" id="hemThanks" style="flex:none;width:100%;margin:0 0 10px;">🎫 サンキュー消費</div>
       <div style="display:flex;gap:8px;margin-bottom:8px;">
         <div class="field" style="flex:1;text-align:left;">
@@ -3045,13 +3050,23 @@ function openHistoryEntryModal(st, date, entryId){
         if(fareEl) fareEl.value = 500;
         if(distEl) distEl.value = 0;
       }
+      const hemBkRow = overlay.querySelector('#hemBkRow');
+      if(hemBkRow) hemBkRow.style.display = selPay==='B空転' ? 'flex' : 'none';
       if(selPay==='B空転'){
         const fareEl = overlay.querySelector('#hemFare');
         const distEl = overlay.querySelector('#hemDist');
-        if(fareEl) fareEl.value = 1000;
+        const act = overlay.querySelector('.hem-bk.active');
+        if(fareEl) fareEl.value = act ? act.dataset.bk : '1000';
         if(distEl) distEl.value = 0;
       }
       updateHemFeeAvailability(true);
+    };
+  });
+  overlay.querySelectorAll('.hem-bk').forEach(ch=>{
+    ch.onclick = ()=>{
+      overlay.querySelectorAll('.hem-bk').forEach(x=>x.classList.toggle('active', x===ch));
+      const fareEl = overlay.querySelector('#hemFare');
+      if(fareEl) fareEl.value = ch.dataset.bk;
     };
   });
   updateHemFeeAvailability(false); // 初期表示は既存の値を保持したまま、無効化状態だけ反映
@@ -4706,6 +4721,7 @@ function feeApplicableFor(type, pay){
   if(EXCLUDE_FROM_COUNT.includes(pay)) return false;
   return (type==='連配GO' || type==='GO') && pay!=='GOPay';
 }
+let bkAmt = 1000;   // B空転の金額(チップで選ぶ: 1000 / 500)
 function renderChips(){
   const tWrap = document.getElementById('typeChips');
   if(tWrap){
@@ -4747,8 +4763,7 @@ function renderChips(){
           if(fareEl) fareEl.value = 500;
           if(distEl) distEl.value = 0;
         } else if(state.selPay==='B空転'){
-          const bkSel0 = document.getElementById('bkSelect');
-          if(fareEl) fareEl.value = bkSel0 ? bkSel0.value : '1000';
+          if(fareEl) fareEl.value = bkAmt;
           if(distEl) distEl.value = 0;
         } else if(prevPay==='キャンセル' || prevPay==='B空転'){
           // 特殊モード(キャンセル/B空転)から通常の支払い種別に戻った時だけ、自動入力された金額をクリアする。
@@ -4784,12 +4799,12 @@ function renderChips(){
     const isBk = state.selPay==='B空転';
     bkRow.style.display = isBk ? 'flex' : 'none';
     if(isBk){
-      const bkSel = document.getElementById('bkSelect');
-      if(bkSel){
-        const fareEl2 = document.getElementById('fareInput');
-        if(fareEl2 && (fareEl2.value==='500' || fareEl2.value==='1000')) bkSel.value = fareEl2.value;
-        bkSel.onchange = ()=>{ const f = document.getElementById('fareInput'); if(f) f.value = bkSel.value; };
-      }
+      const fareEl2 = document.getElementById('fareInput');
+      if(fareEl2 && (fareEl2.value==='500' || fareEl2.value==='1000')) bkAmt = Number(fareEl2.value);
+      bkRow.querySelectorAll('[data-bk]').forEach(ch=>{
+        ch.classList.toggle('active', Number(ch.dataset.bk)===bkAmt);
+        ch.onclick = ()=>{ bkAmt = Number(ch.dataset.bk); const f = document.getElementById('fareInput'); if(f) f.value = bkAmt; bkRow.querySelectorAll('[data-bk]').forEach(x=>x.classList.toggle('active', x===ch)); };
+      });
     }
   }
   const thanksEl = document.getElementById('thanksToggle');
@@ -5031,9 +5046,10 @@ function renderMain(){
       </div>
       <div id="typeChips"></div>
       <div id="payChips" style="margin-top:6px;"></div>
-      <div id="bkRow" style="display:none;margin-top:4px;align-items:center;gap:8px;">
+      <div id="bkRow" style="display:none;margin-top:4px;align-items:center;gap:6px;">
         <span style="font-size:10.5px;color:var(--muted);white-space:nowrap;">B空転の金額</span>
-        <select id="bkSelect" style="flex:1;min-width:0;"><option value="1000">¥1,000</option><option value="500">¥500</option></select>
+        <div class="chip" data-bk="1000" style="flex:1;">¥1,000</div>
+        <div class="chip" data-bk="500" style="flex:1;">¥500</div>
       </div>
       <div class="add-row add-row2" style="margin-top:6px;">
         <button class="btn" id="addBtn" style="flex:1 1 0;min-width:0;width:auto;height:36px;font-size:13px;padding:0 4px;">${editingId?'更新する':'記録する'}</button>
