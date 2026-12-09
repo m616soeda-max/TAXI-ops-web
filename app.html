@@ -2,7 +2,7 @@
 <html lang="ja">
 <head>
 <meta charset="UTF-8">
-<meta name="taxiops-build" content="20261208251">
+<meta name="taxiops-build" content="20261208252">
 <script src="capacitor.js"></script>
 <meta name="referrer" content="no-referrer">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
@@ -1294,7 +1294,7 @@ body #evBar button.ev-on.ev-k-dr.ev-k-dr:not(#restBtn){ background-color:#1f78ff
   <div class="header">
     <div class="lamp"></div>
     <h1 style="font-family:'PT Mono',monospace;letter-spacing:.03em;">TAXI OPS</h1>
-    <span style="display:inline-flex;flex-direction:column;font-size:8.5px;line-height:1.15;color:var(--muted2);margin-left:1px;white-space:nowrap;flex-shrink:1;min-width:0;overflow:hidden;"><span style="overflow:hidden;text-overflow:ellipsis;">app251</span><span id="themeNameLbl" style="max-width:96px;overflow:hidden;text-overflow:ellipsis;opacity:.8;"></span></span>
+    <span style="display:inline-flex;flex-direction:column;font-size:8.5px;line-height:1.15;color:var(--muted2);margin-left:1px;white-space:nowrap;flex-shrink:1;min-width:0;overflow:hidden;"><span style="overflow:hidden;text-overflow:ellipsis;">app252</span><span id="themeNameLbl" style="max-width:96px;overflow:hidden;text-overflow:ellipsis;opacity:.8;"></span></span>
     <div style="position:relative;display:inline-flex;align-items:center;align-self:center;margin-left:2px;">
       <button id="themeToggleBtn" title="配色を選択" style="background:none;border:1px solid var(--border);border-radius:7px;padding:3px 5px;font-size:13px;line-height:1;vertical-align:middle;cursor:pointer;">🎨</button>
       <div id="themePickerPanel" style="display:none;position:absolute;top:calc(100% + 6px);left:0;z-index:30;background:var(--card);border:1px solid var(--border);border-radius:12px;padding:10px;box-shadow:0 10px 28px -8px rgba(0,0,0,.35);grid-template-columns:repeat(3,1fr);gap:10px;width:130px;"></div>
@@ -4085,6 +4085,168 @@ function pickSpotExcel(){
   };
   inp.click();
 }
+/* ---------- 乗務明細Excelから実車距離(actualDist)を取り込む ----------
+   突き合わせは行番号ではなく、降車時刻(±2分)を主キーに、運賃と乗車地・降車地で裏付ける。
+   書き換えるのは一致した記録の actualDist だけ。既存値がある場合は確認ダイアログで許可されたときだけ上書きする。 */
+function parseDetailRows(sheets, ss){
+  let best = null;
+  for(const name of Object.keys(sheets)){
+    if(name.indexOf('worksheets') < 0) continue;
+    const rows = xlParseSheet(sheets[name], ss);
+    let hi = -1;
+    for(let i = 0; i < Math.min(15, rows.length); i++){
+      const r = (rows[i] || []).map(x => String(x || '').trim());
+      if(r.indexOf('乗車地') >= 0 && r.indexOf('降車地') >= 0 && r.indexOf('距離') >= 0 && r.some(x => x.indexOf('時刻') >= 0)){ hi = i; break; }
+    }
+    if(hi < 0) continue;
+    const H = (rows[hi] || []).map(x => String(x || '').trim());
+    const iT = H.findIndex(h => h.indexOf('時刻') >= 0), iF = H.indexOf('乗車地'), iTo = H.indexOf('降車地'),
+          iD = H.indexOf('距離'), iFare = H.indexOf('運賃');
+    if(iT < 0 || iF < 0 || iTo < 0 || iD < 0 || iFare < 0) continue;
+    const out = [];
+    for(let i = hi + 1; i < rows.length; i++){
+      const r = rows[i] || [];
+      if(String(r[0] || '').trim() === '合計') break;
+      const ms = String(r[iT] || '').match(/\d{1,2}:\d{2}/g) || [];
+      if(ms.length < 2) continue;
+      const hm = (s) => { const p = s.split(':'); return (+p[0]) * 60 + (+p[1]); };
+      const dist = parseFloat(String(r[iD] == null ? '' : r[iD]).replace(/[^0-9.]/g, ''));
+      if(!(dist > 0)) continue;
+      const fare = parseFloat(String(r[iFare] == null ? '' : r[iFare]).replace(/[^0-9.]/g, '')) || 0;
+      out.push({ startMin: hm(ms[0]), dropMin: hm(ms[1]), from: String(r[iF] || '').trim(), to: String(r[iTo] || '').trim(), dist, fare });
+    }
+    if(!best || out.length > best.length) best = out;
+  }
+  return best;
+}
+function matchActualDist(st, xrows){
+  const groups = new Map();
+  for(const e of st.entries){
+    if(e.pay === 'キャンセル' || e.pay === 'B空転') continue;
+    let g = groups.get(e.time);
+    if(!g){ g = { time: e.time, entries: [], fareSum: 0, bdAd: '', drAd: '', holder: null, base: null }; groups.set(e.time, g); }
+    g.entries.push(e);
+    g.fareSum += e.fare || 0;
+    if(!g.bdAd){ const o = e.bd || e.pu; if(o && o.ad) g.bdAd = o.ad; }
+    if(!g.drAd && e.dr && e.dr.ad) g.drAd = e.dr.ad;
+    if(!g.base && e.pay !== '障割') g.base = e;
+    if(g.holder == null && e.actualDist != null) g.holder = e;
+  }
+  const glist = [...groups.values()];
+  glist.forEach(g => { if(!g.base) g.base = g.entries[0]; });
+  const norm = (s) => String(s || '').replace(/\s+/g, '');
+  const placeHit = (a, b) => { const x = norm(a), y = norm(b); return !!x && !!y && (x === y || y.indexOf(x) === 0 || x.indexOf(y) === 0); };
+  const used = new Set();
+  const res = { set: [], same: [], over: [], xMiss: [] };
+  for(const x of xrows){
+    let bestG = null, bestKey = null, tie = false;
+    for(const g of glist){
+      if(used.has(g)) continue;
+      const om = Math.round(g.time * 60);
+      const td = Math.min(Math.abs(x.dropMin - om), Math.abs(x.dropMin + 1440 - om));
+      if(td > 2) continue;
+      const place = (placeHit(x.from, g.bdAd) ? 1 : 0) + (placeHit(x.to, g.drAd) ? 1 : 0);
+      const key = [td, -place, Math.abs(x.fare - g.fareSum)];
+      if(!bestKey || key[0] < bestKey[0] || (key[0] === bestKey[0] && (key[1] < bestKey[1] || (key[1] === bestKey[1] && key[2] < bestKey[2])))){ bestKey = key; bestG = g; tie = false; }
+      else if(key[0] === bestKey[0] && key[1] === bestKey[1] && key[2] === bestKey[2]) tie = true;
+    }
+    if(!bestG || tie){ res.xMiss.push(x); continue; }
+    used.add(bestG);
+    if(bestG.holder && Math.abs(bestG.holder.actualDist - x.dist) < 0.051) res.same.push({ x, g: bestG });
+    else if(bestG.holder) res.over.push({ x, g: bestG, cur: bestG.holder.actualDist });
+    else res.set.push({ x, g: bestG });
+  }
+  res.gMiss = glist.filter(g => !used.has(g));
+  return res;
+}
+function closeActualDistModal(){ const m = document.getElementById('adModal'); if(m) m.remove(); }
+function openActualDistConfirm(date, xrows, fname){
+  const st = loadShiftByDate(date);
+  if(!st){ toast('その日の出番が見つかりません'); return; }
+  const r = matchActualDist(st, xrows);
+  const esc = (t) => String(t).replace(/[&<>]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;' }[c]));
+  const hmTxt = (min) => String(Math.floor(min / 60) % 24).padStart(2, '0') + ':' + String(min % 60).padStart(2, '0');
+  const xLine = (x) => `${hmTxt(x.dropMin)} ¥${fmtYen(x.fare)} ${esc(x.from || '—')} → ${esc(x.to || '—')}`;
+  let listHtml = '';
+  if(r.over.length){
+    listHtml += `<label style="display:flex;gap:8px;align-items:flex-start;font-size:12px;color:var(--text);background:var(--card2);border:1px solid var(--border);border-radius:8px;padding:8px;">
+      <input type="checkbox" id="adOverChk" style="margin-top:2px;">
+      <span>既存の実車距離がある ${r.over.length}件も、Excelの値で上書きする<br>${r.over.map(o => `${fmtTime(o.g.time)}: ${o.cur}km → ${o.x.dist}km`).join('<br>')}</span></label>`;
+  }
+  if(r.xMiss.length){
+    const shown = r.xMiss.slice(0, 15).map(xLine).join('<br>');
+    listHtml += `<div style="font-size:11.5px;color:var(--muted);line-height:1.6;">OPSと一致しなかったExcel行 ${r.xMiss.length}件:<br>${shown}${r.xMiss.length > 15 ? '<br>…他' + (r.xMiss.length - 15) + '件' : ''}</div>`;
+  }
+  if(r.gMiss.length){
+    listHtml += `<div style="font-size:11.5px;color:var(--muted);line-height:1.6;">Excelと一致しなかったOPSの記録 ${r.gMiss.length}件(そのまま残ります)</div>`;
+  }
+  const ov = document.createElement('div'); ov.id = 'adModal';
+  ov.style.cssText = 'position:fixed;left:0;right:0;top:0;bottom:0;background:rgba(0,0,0,.72);z-index:600;display:flex;align-items:center;justify-content:center;padding:14px;';
+  ov.innerHTML = `<div style="width:100%;max-width:440px;max-height:92vh;overflow:auto;background:var(--card);border:1px solid var(--border);border-radius:14px;padding:14px;display:flex;flex-direction:column;gap:10px;box-shadow:0 10px 40px rgba(0,0,0,.5);">
+    <div style="font-weight:700;font-size:15px;color:var(--text);">📥 実車距離の取り込み</div>
+    <div style="font-size:12px;color:var(--muted);line-height:1.55;">対象: ${fmtDateLabel(date)}の出番<br>ファイル: ${esc(fname || '')}<br>Excel ${xrows.length}行 → 一致 ${r.set.length + r.same.length + r.over.length}件(新規 ${r.set.length}件 ・ 既存と同じ ${r.same.length}件 ・ 既存あり ${r.over.length}件)<br>書き換えるのは実車距離だけです。</div>
+    ${listHtml}
+    <div style="display:flex;gap:8px;">
+      <button class="btn-ghost" id="adCancel" style="flex:1;">キャンセル</button>
+      <button class="btn-ghost" id="adApply" style="flex:1;">取り込む</button>
+    </div>
+  </div>`;
+  document.body.appendChild(ov);
+  document.getElementById('adCancel').onclick = closeActualDistModal;
+  ov.addEventListener('click', (ev) => { if(ev.target === ov) closeActualDistModal(); });
+  document.getElementById('adApply').onclick = async () => {
+    const chk = document.getElementById('adOverChk');
+    const doOver = !!(chk && chk.checked);
+    let n = 0;
+    for(const it of r.set){ it.g.base.actualDist = it.x.dist; n++; }
+    if(doOver) for(const it of r.over){ it.g.holder.actualDist = it.x.dist; n++; }
+    if(!n){ toast('取り込む内容がありません'); closeActualDistModal(); return; }
+    try{ localStorage.setItem(LS_PREFIX + 'shift:' + date, JSON.stringify(st)); }catch(e){}
+    if(state.shiftDate === date && state.depTime !== null){
+      const byId = new Map(st.entries.map(e => [e.id, e]));
+      state.entries.forEach(e => { const s2 = byId.get(e.id); if(s2) e.actualDist = s2.actualDist; });
+      await saveState();
+    }
+    closeActualDistModal();
+    render();
+    toast('実車距離を' + n + '件取り込みました', 4000);
+  };
+}
+function pickActualDistDate(xrows, fname){
+  const dates = listShiftDates().slice(0, 20);
+  if(!dates.length){ toast('出番の記録がありません'); return; }
+  const ov = document.createElement('div'); ov.id = 'adModal';
+  ov.style.cssText = 'position:fixed;left:0;right:0;top:0;bottom:0;background:rgba(0,0,0,.72);z-index:600;display:flex;align-items:center;justify-content:center;padding:14px;';
+  ov.innerHTML = `<div style="width:100%;max-width:440px;max-height:92vh;overflow:auto;background:var(--card);border:1px solid var(--border);border-radius:14px;padding:14px;display:flex;flex-direction:column;gap:8px;box-shadow:0 10px 40px rgba(0,0,0,.5);">
+    <div style="font-weight:700;font-size:15px;color:var(--text);">どの出番に取り込みますか?</div>
+    <div style="font-size:12px;color:var(--muted);line-height:1.55;">ファイル名から日付を特定できませんでした。対象の出番を選んでください。</div>
+    ${dates.map(d => `<button class="btn-ghost adDateBtn" data-date="${d}" style="text-align:left;">${fmtDateLabel(d)}(${d})</button>`).join('')}
+    <button class="btn-ghost" id="adDateCancel">キャンセル</button>
+  </div>`;
+  document.body.appendChild(ov);
+  document.getElementById('adDateCancel').onclick = closeActualDistModal;
+  ov.addEventListener('click', (ev) => { if(ev.target === ov) closeActualDistModal(); });
+  ov.querySelectorAll('.adDateBtn').forEach(b => { b.onclick = () => { const d = b.dataset.date; closeActualDistModal(); openActualDistConfirm(d, xrows, fname); }; });
+}
+function pickActualDistExcel(){
+  const inp = document.createElement('input'); inp.type = 'file'; inp.accept = '.xlsx,application/vnd.openxmlformats-officedocument.spreadsheetml.sheet'; inp.style.display = 'none';
+  document.body.appendChild(inp);
+  inp.onchange = async () => {
+    const f = inp.files && inp.files[0]; inp.remove(); if(!f) return;
+    try{
+      toast('Excelを読んでいます…', 3000);
+      const z = await xlUnzip(await f.arrayBuffer());
+      const xrows = parseDetailRows(z, xlParseSS(z['xl/sharedStrings.xml']));
+      if(!xrows || !xrows.length){ openBackupModal('「時刻・乗車地・降車地・距離・運賃」の見出しがある乗務明細シートが見つかりませんでした。', '乗務明細Excelを読めませんでした', '', false); return; }
+      let date = null;
+      const m = /(\d{4})(\d{2})(\d{2})/.exec(f.name || '');
+      if(m) date = m[1] + '-' + m[2] + '-' + m[3];
+      if(date && loadShiftByDate(date)) openActualDistConfirm(date, xrows, f.name);
+      else pickActualDistDate(xrows, f.name);
+    }catch(e){ openBackupModal('読み取り中にエラー: ' + String((e && e.message) || e), 'Excelを読めませんでした', '', false); }
+  };
+  inp.click();
+}
 
 function pickReportFile(){
   const inp=document.createElement('input'); inp.type='file'; inp.accept='.txt,text/plain'; inp.style.display='none';
@@ -4189,6 +4351,9 @@ function renderSetup(){
           <div class="footer-row">
             <button class="btn-ghost" id="bulkImportBtnS">📥 日報ファイルを取り込む</button>
           </div>
+          <div class="footer-row">
+            <button class="btn-ghost" id="distImportBtnS">📥 乗務明細Excelから実車距離を取り込む</button>
+          </div>
         </div>
         <div style="font-size:10px;color:var(--muted);text-align:center;padding:2px 0;">実行中の版: build ${window.__TAXIOPS?window.__TAXIOPS.build:'?'}(${window.__TAXIOPS&&window.__TAXIOPS.source==='remote'?'更新版':'同梱版'}) ・ 最後のバックアップ: ${(()=>{const a=backupAgeDays(); return a===null?'まだありません':(a<1?'今日':Math.floor(a)+'日前');})()}</div>
       </div>
@@ -4213,6 +4378,7 @@ function renderSetup(){
   document.getElementById('healthBtnS').onclick = taxiopsTrackHealth;
   document.getElementById('saveDiagBtnS').onclick = taxiopsSaveDiag;
   document.getElementById('bulkImportBtnS').onclick = pickReportFile;
+  document.getElementById('distImportBtnS').onclick = pickActualDistExcel;
   document.getElementById('updateCheckBtnS').onclick = ()=>taxiopsRunCheck(true);
   document.getElementById('updateDiscardBtnS').onclick = taxiopsDiscardAndReload;
   wireMoreSheet('S');
@@ -5269,6 +5435,9 @@ function renderMain(){
         <button class="btn-ghost" id="saveDiagBtn">🩺 保存機能の診断</button>
         <button class="btn-ghost" id="bulkImportBtn">📥 日報ファイルを取り込む</button>
       </div>
+      <div class="footer-row">
+        <button class="btn-ghost" id="distImportBtn">📥 乗務明細Excelから実車距離を取り込む</button>
+      </div>
     </div>
         <div style="font-size:10px;color:var(--muted);text-align:center;padding:2px 0;">実行中の版: build ${window.__TAXIOPS?window.__TAXIOPS.build:'?'}(${window.__TAXIOPS&&window.__TAXIOPS.source==='remote'?'更新版':'同梱版'}) ・ 最後のバックアップ: ${(()=>{const a=backupAgeDays(); return a===null?'まだありません':(a<1?'今日':Math.floor(a)+'日前');})()}</div>
       </div>
@@ -5352,6 +5521,7 @@ function renderMain(){
   document.getElementById('updateDiscardBtn').onclick = taxiopsDiscardAndReload;
   document.getElementById('saveDiagBtn').onclick = taxiopsSaveDiag;
   document.getElementById('bulkImportBtn').onclick = pickReportFile;
+  document.getElementById('distImportBtn').onclick = pickActualDistExcel;
   document.getElementById('helpBtn').onclick = openHelpModal;
   document.getElementById('healthBtn').onclick = taxiopsTrackHealth;
   document.getElementById('restListBtn').onclick = openRestModal;
