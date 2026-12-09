@@ -2,7 +2,7 @@
 <html lang="ja">
 <head>
 <meta charset="UTF-8">
-<meta name="taxiops-build" content="20261208233">
+<meta name="taxiops-build" content="20261208234">
 <script src="capacitor.js"></script>
 <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
 <title>TAXI OPS</title>
@@ -973,18 +973,32 @@
     #mainView .meter-target-caption{margin-top:0;}
     #mainView .meter-sub{margin-top:0;}
     #mainView .meter-sub b{font-size:16.5px;}
-    #mainView>.meter .meter-sub2{gap:4px 8px;margin-top:3px;padding-top:4px;}
+    #mainView>.meter .meter-sub2{gap:3px 8px;margin-top:3px;padding-top:4px;}
     #mainView #evBar{margin:0 0 3px !important;}
     #mainView>.add-card{padding:5px 10px;}
-    #mainView>.add-card .chip-row .chip{height:26px;}
+    #mainView>.add-card .chip-row .chip{height:34px;}
     #mainView>.meter>div:first-child{line-height:1.25;}
     #mainView>.meter .meter-row3{margin-top:0;}
     #mainView .meter-label{line-height:1.15;}
     #mainView>.add-card .btn-ghost{padding-top:6px;padding-bottom:6px;}
-    #mainView>.add-card .chip-row{margin-bottom:3px;}
-    #mainView>.add-card #typeChips .chip-row, #mainView>.add-card #payChips .chip-row{margin-bottom:3px !important;}
-    #mainView>.add-card input[type=text], #mainView>.add-card select{height:33px;}
-    #mainView #evBar .btn-ghost{height:35px !important;}
+    #mainView>.add-card #payChips{margin-top:3px !important;}
+    #mainView>.add-card .add-row2{margin-top:3px !important;}
+    #mainView>.meter>div:last-child button{height:34px;padding-top:0 !important;padding-bottom:0 !important;}
+    #mainView>.add-card #addBtn, #mainView>.add-card #thanksToggle, #mainView>.add-card #checkHubBtn2, #mainView>.add-card #spotBtn2, #mainView>.add-card #boardBtn2{height:34px !important;}
+    #mainView>.meter{padding:5px 12px 4px;}
+    #mainView .meter-digit{font-size:16px;}
+    #mainView .meter-sub b{font-size:15.5px;}
+    #mainView .meter-sub span{font-size:10.5px !important;}
+    #mainView>.meter>div:first-child{line-height:1.2;}
+    #mainView>.meter .meter-sub2{gap:2px 8px;}
+    #mainView>.add-card{padding:4px 10px;}
+    #mainView>.add-card .field label{line-height:1.2;}
+    #mainView #evBar{margin:0 0 2px !important;}
+    .header{padding:2px 2px 1px;}
+    #mainView>.add-card .chip-row{margin-bottom:2px;}
+    #mainView>.add-card #typeChips .chip-row, #mainView>.add-card #payChips .chip-row{margin-bottom:2px !important;}
+    #mainView>.add-card input[type=text], #mainView>.add-card select{height:34px;}
+    #mainView #evBar .btn-ghost{height:34px !important;}
     #mainView .meter-sub2 b{font-size:11px;}
     #mainView>.add-card .add-row2{margin-top:2px;}
     #mainView>.add-card .footer-row{margin-top:0;}
@@ -1279,7 +1293,7 @@ body #evBar button.ev-on.ev-k-dr.ev-k-dr:not(#restBtn){ background-color:#1f78ff
   <div class="header">
     <div class="lamp"></div>
     <h1 style="font-family:'PT Mono',monospace;letter-spacing:.03em;">TAXI OPS</h1>
-    <span style="display:inline-flex;flex-direction:column;font-size:8.5px;line-height:1.15;color:var(--muted2);margin-left:1px;white-space:nowrap;flex-shrink:1;min-width:0;overflow:hidden;"><span style="overflow:hidden;text-overflow:ellipsis;">app233</span><span id="themeNameLbl" style="max-width:96px;overflow:hidden;text-overflow:ellipsis;opacity:.8;"></span></span>
+    <span style="display:inline-flex;flex-direction:column;font-size:8.5px;line-height:1.15;color:var(--muted2);margin-left:1px;white-space:nowrap;flex-shrink:1;min-width:0;overflow:hidden;"><span style="overflow:hidden;text-overflow:ellipsis;">app234</span><span id="themeNameLbl" style="max-width:96px;overflow:hidden;text-overflow:ellipsis;opacity:.8;"></span></span>
     <div style="position:relative;display:inline-flex;align-items:center;align-self:center;margin-left:2px;">
       <button id="themeToggleBtn" title="配色を選択" style="background:none;border:1px solid var(--border);border-radius:7px;padding:3px 5px;font-size:13px;line-height:1;vertical-align:middle;cursor:pointer;">🎨</button>
       <div id="themePickerPanel" style="display:none;position:absolute;top:calc(100% + 6px);left:0;z-index:30;background:var(--card);border:1px solid var(--border);border-radius:12px;padding:10px;box-shadow:0 10px 28px -8px rgba(0,0,0,.35);grid-template-columns:repeat(3,1fr);gap:10px;width:130px;"></div>
