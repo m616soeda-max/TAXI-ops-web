@@ -2,7 +2,7 @@
 <html lang="ja">
 <head>
 <meta charset="UTF-8">
-<meta name="taxiops-build" content="20261208234">
+<meta name="taxiops-build" content="20261208235">
 <script src="capacitor.js"></script>
 <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
 <title>TAXI OPS</title>
@@ -1293,7 +1293,7 @@ body #evBar button.ev-on.ev-k-dr.ev-k-dr:not(#restBtn){ background-color:#1f78ff
   <div class="header">
     <div class="lamp"></div>
     <h1 style="font-family:'PT Mono',monospace;letter-spacing:.03em;">TAXI OPS</h1>
-    <span style="display:inline-flex;flex-direction:column;font-size:8.5px;line-height:1.15;color:var(--muted2);margin-left:1px;white-space:nowrap;flex-shrink:1;min-width:0;overflow:hidden;"><span style="overflow:hidden;text-overflow:ellipsis;">app234</span><span id="themeNameLbl" style="max-width:96px;overflow:hidden;text-overflow:ellipsis;opacity:.8;"></span></span>
+    <span style="display:inline-flex;flex-direction:column;font-size:8.5px;line-height:1.15;color:var(--muted2);margin-left:1px;white-space:nowrap;flex-shrink:1;min-width:0;overflow:hidden;"><span style="overflow:hidden;text-overflow:ellipsis;">app235</span><span id="themeNameLbl" style="max-width:96px;overflow:hidden;text-overflow:ellipsis;opacity:.8;"></span></span>
     <div style="position:relative;display:inline-flex;align-items:center;align-self:center;margin-left:2px;">
       <button id="themeToggleBtn" title="配色を選択" style="background:none;border:1px solid var(--border);border-radius:7px;padding:3px 5px;font-size:13px;line-height:1;vertical-align:middle;cursor:pointer;">🎨</button>
       <div id="themePickerPanel" style="display:none;position:absolute;top:calc(100% + 6px);left:0;z-index:30;background:var(--card);border:1px solid var(--border);border-radius:12px;padding:10px;box-shadow:0 10px 28px -8px rgba(0,0,0,.35);grid-template-columns:repeat(3,1fr);gap:10px;width:130px;"></div>
@@ -4742,7 +4742,8 @@ function renderChips(){
           if(fareEl) fareEl.value = 500;
           if(distEl) distEl.value = 0;
         } else if(state.selPay==='B空転'){
-          if(fareEl) fareEl.value = 1000;
+          const bkSel0 = document.getElementById('bkSelect');
+          if(fareEl) fareEl.value = bkSel0 ? bkSel0.value : '1000';
           if(distEl) distEl.value = 0;
         } else if(prevPay==='キャンセル' || prevPay==='B空転'){
           // 特殊モード(キャンセル/B空転)から通常の支払い種別に戻った時だけ、自動入力された金額をクリアする。
@@ -4772,6 +4773,19 @@ function renderChips(){
         renderChips();
       };
     });
+  }
+  const bkRow = document.getElementById('bkRow');
+  if(bkRow){
+    const isBk = state.selPay==='B空転';
+    bkRow.style.display = isBk ? 'flex' : 'none';
+    if(isBk){
+      const bkSel = document.getElementById('bkSelect');
+      if(bkSel){
+        const fareEl2 = document.getElementById('fareInput');
+        if(fareEl2 && (fareEl2.value==='500' || fareEl2.value==='1000')) bkSel.value = fareEl2.value;
+        bkSel.onchange = ()=>{ const f = document.getElementById('fareInput'); if(f) f.value = bkSel.value; };
+      }
+    }
   }
   const thanksEl = document.getElementById('thanksToggle');
   if(thanksEl){
@@ -5012,6 +5026,10 @@ function renderMain(){
       </div>
       <div id="typeChips"></div>
       <div id="payChips" style="margin-top:6px;"></div>
+      <div id="bkRow" style="display:none;margin-top:4px;align-items:center;gap:8px;">
+        <span style="font-size:10.5px;color:var(--muted);white-space:nowrap;">B空転の金額</span>
+        <select id="bkSelect" style="flex:1;min-width:0;"><option value="1000">¥1,000</option><option value="500">¥500</option></select>
+      </div>
       <div class="add-row add-row2" style="margin-top:6px;">
         <button class="btn" id="addBtn" style="flex:1 1 0;min-width:0;width:auto;height:36px;font-size:13px;padding:0 4px;">${editingId?'更新する':'記録する'}</button>
         <div class="chip" id="thanksToggle" style="flex:1 1 0;height:36px;font-size:12px;margin:0;">🎫 サンキュー消費</div>
