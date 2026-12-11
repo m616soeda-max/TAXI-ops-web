@@ -2,7 +2,7 @@
 <html lang="ja">
 <head>
 <meta charset="UTF-8">
-<meta name="taxiops-build" content="20261208258">
+<meta name="taxiops-build" content="20261208259">
 <script src="capacitor.js"></script>
 <meta name="referrer" content="no-referrer">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
@@ -1299,7 +1299,7 @@ body #evBar button.ev-on:not(#restBtn){
   <div class="header">
     <div class="lamp"></div>
     <h1 style="font-family:'PT Mono',monospace;letter-spacing:.03em;">TAXI OPS</h1>
-    <span style="display:inline-flex;flex-direction:column;font-size:8.5px;line-height:1.15;color:var(--muted2);margin-left:1px;white-space:nowrap;flex-shrink:1;min-width:0;overflow:hidden;"><span style="overflow:hidden;text-overflow:ellipsis;">app258</span><span id="themeNameLbl" style="max-width:96px;overflow:hidden;text-overflow:ellipsis;opacity:.8;"></span></span>
+    <span style="display:inline-flex;flex-direction:column;font-size:8.5px;line-height:1.15;color:var(--muted2);margin-left:1px;white-space:nowrap;flex-shrink:1;min-width:0;overflow:hidden;"><span style="overflow:hidden;text-overflow:ellipsis;">app259</span><span id="themeNameLbl" style="max-width:96px;overflow:hidden;text-overflow:ellipsis;opacity:.8;"></span></span>
     <div style="position:relative;display:inline-flex;align-items:center;align-self:center;margin-left:2px;">
       <button id="themeToggleBtn" title="配色を選択" style="background:none;border:1px solid var(--border);border-radius:7px;padding:3px 5px;font-size:13px;line-height:1;vertical-align:middle;cursor:pointer;">🎨</button>
       <div id="themePickerPanel" style="display:none;position:absolute;top:calc(100% + 6px);left:0;z-index:30;background:var(--card);border:1px solid var(--border);border-radius:12px;padding:10px;box-shadow:0 10px 28px -8px rgba(0,0,0,.35);grid-template-columns:repeat(3,1fr);gap:10px;width:130px;"></div>
@@ -8884,10 +8884,10 @@ async function tmRecordVideoRun(){
   const mime=tmRecPickMime();
   if(!mime){ toast('この端末では動画を作れません。画面録画をお使いください'); return; }
   if(tm.pts.length<2){ toast('再生できる軌跡がありません'); return; }
-  const date=tm.date, src=tm.cv, W=540, H=Math.max(2,Math.round(W*src.height/src.width/2)*2);
+  const date=tm.date, src=tm.cv, W=480, H=Math.max(2,Math.round(W*src.height/src.width/2)*2);
   const rc=document.createElement('canvas'); rc.width=W; rc.height=H; const rx=rc.getContext('2d');
   let rec;
-  try{ rec=new MediaRecorder(rc.captureStream(24),{mimeType:mime, videoBitsPerSecond:900000}); }
+  try{ rec=new MediaRecorder(rc.captureStream(24),{mimeType:mime, videoBitsPerSecond:500000}); }
   catch(e){ toast('動画を作れませんでした: '+((e&&e.message)||e)); return; }
   const chunks=[]; rec.ondataavailable=(e)=>{ if(e.data&&e.data.size) chunks.push(e.data); };
   const stopped=new Promise((res)=>{ rec.onstop=res; });
@@ -8988,7 +8988,7 @@ function tmPlayLoop(){
   if(!pl.done) pl.raf=requestAnimationFrame(tmPlayLoop);
 }
 function tmPlayStop(){ if(tm && tm.play){ cancelAnimationFrame(tm.play.raf); tm.play=null; tm.playPts=null; tmPlayBtnUpdate(); const at=document.querySelector('.tm-attr'); if(at) at.style.display=''; } }
-const TM_INTRO_MS=1800, TM_EASE_MS=1400;   // 最初は全体表示→現在地へ寄って追従
+const TM_INTRO_MS=1800, TM_EASE_MS=1800;   // 最初は全体表示→現在地へ寄って追従
 function tmUnproj(x,y,z){
   const w=256*Math.pow(2,z), n=Math.PI-2*Math.PI*y/w;
   return {la:180/Math.PI*Math.atan(0.5*(Math.exp(n)-Math.exp(-n))), lo:x/w*360-180};
@@ -9050,7 +9050,7 @@ function tmPlayCam(pl){         // 全体表示→寄る→現在地をなめら
   const dt=pl.camT?Math.min(100,now-pl.camT):16; pl.camT=now;
   if(pl.elapsed<TM_INTRO_MS){ tm.z=pl.fitZ; tm.cx=pl.fitCx; tm.cy=pl.fitCy; pl.cam=null; return; }
   const spd=tmPlaySpeed(pl);
-  const tz=spd>70?12.0:spd>40?12.6:spd>18?13.2:13.8;
+  const tz=spd>70?12.2:spd>40?12.6:spd>18?13.0:13.4;
   if(!pl.cam){
     const u=Math.min(1,(pl.elapsed-TM_INTRO_MS)/TM_EASE_MS), e=u*u*(3-2*u);
     const la=pl.fitLa+(pl.pos.la-pl.fitLa)*e, lo=pl.fitLo+(pl.pos.lo-pl.fitLo)*e;
@@ -9060,8 +9060,13 @@ function tmPlayCam(pl){         // 全体表示→寄る→現在地をなめら
     return;
   }
   if(pl.playing){
-    pl.cam.la=pl.pos.la; pl.cam.lo=pl.pos.lo;
-    pl.cam.z+=(tz-pl.cam.z)*(1-Math.exp(-dt/700));
+    const pv=pl.camPrev||pl.pos;
+    const vla=(pl.pos.la-pv.la)/Math.max(1,dt)*1000, vlo=(pl.pos.lo-pv.lo)/Math.max(1,dt)*1000;
+    pl.camPrev={la:pl.pos.la,lo:pl.pos.lo};
+    const k=1-Math.exp(-dt/300);
+    pl.cam.la+=(pl.pos.la+vla*0.3-pl.cam.la)*k;
+    pl.cam.lo+=(pl.pos.lo+vlo*0.3-pl.cam.lo)*k;
+    pl.cam.z+=(tz-pl.cam.z)*(1-Math.exp(-dt/2000));
   }
   tm.z=pl.cam.z;
   const w=tmProj(pl.cam.la,pl.cam.lo,tm.z); tm.cx=w[0]; tm.cy=w[1]+50;
@@ -9261,7 +9266,7 @@ function tmDraw(){
   if(pl){      // 再生中の現在位置(タクシーの絵)
     const s=xy(pl.pos);
     if(pl.n<=2) tm.taxiHd=undefined;      // 再生のはじめは向きをリセット
-    tmDrawTaxi(ctx,s[0],s[1],tmTaxiDir(pl.pos,pts));      // 再生中の現在位置もタクシー
+    tmDrawTaxi(ctx,s[0],s[1],tmTaxiDir(pl.pos,pts),0.8);      // 再生中の現在位置もタクシー
   }
   if(tm.live && trackDiag.lastFix && !pl){
     // 現在地(青点+精度円)。軌跡の点が0でも、測位できていればここに出る
@@ -9273,9 +9278,9 @@ function tmDraw(){
   if(pl) tmDrawPanel(ctx,W,H,pl);
   if(tm.taxiRot && !(pl && pl.playing)) tmRequest();      // 車が回っている間は、止まった画面でも描き直して最後まで回す
 }
-function tmDrawTaxi(ctx,x,y,ang){      // チョロQ風の濃紺タクシー: 丸っこくずんぐり、大きな丸い目、太いタイヤ。層を積んで立体風に(高さの向きは常に画面の上)。ang=向き(ラジアン、北=0で時計回り)
+function tmDrawTaxi(ctx,x,y,ang,sc){      // チョロQ風の濃紺タクシー: 丸っこくずんぐり、大きな丸い目、太いタイヤ。層を積んで立体風に(高さの向きは常に画面の上)。ang=向き(ラジアン、北=0で時計回り)
   const a=ang||0;
-  ctx.save(); ctx.translate(x,y);
+  ctx.save(); ctx.translate(x,y); if(sc) ctx.scale(sc,sc);
   ctx.save(); ctx.translate(4,5); ctx.rotate(a); ctx.beginPath(); ctx.ellipse(0,0,13,17,0,0,Math.PI*2); ctx.fillStyle='rgba(0,0,0,.28)'; ctx.fill(); ctx.restore();      // 地面の影(右下)
   const rr=(x0,y0,x1,y1,r)=>{ ctx.beginPath(); ctx.moveTo(x0+r,y0); ctx.lineTo(x1-r,y0); ctx.quadraticCurveTo(x1,y0,x1,y0+r); ctx.lineTo(x1,y1-r); ctx.quadraticCurveTo(x1,y1,x1-r,y1); ctx.lineTo(x0+r,y1); ctx.quadraticCurveTo(x0,y1,x0,y1-r); ctx.lineTo(x0,y0+r); ctx.quadraticCurveTo(x0,y0,x0+r,y0); ctx.closePath(); };
   const L=(h,fn)=>{ ctx.save(); ctx.translate(0,-h); ctx.rotate(a); fn(); ctx.restore(); };
