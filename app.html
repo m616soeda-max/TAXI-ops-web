@@ -2,7 +2,7 @@
 <html lang="ja">
 <head>
 <meta charset="UTF-8">
-<meta name="taxiops-build" content="20261208260">
+<meta name="taxiops-build" content="20261208261">
 <script src="capacitor.js"></script>
 <meta name="referrer" content="no-referrer">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
@@ -1299,7 +1299,7 @@ body #evBar button.ev-on:not(#restBtn){
   <div class="header">
     <div class="lamp"></div>
     <h1 style="font-family:'PT Mono',monospace;letter-spacing:.03em;">TAXI OPS</h1>
-    <span style="display:inline-flex;flex-direction:column;font-size:8.5px;line-height:1.15;color:var(--muted2);margin-left:1px;white-space:nowrap;flex-shrink:1;min-width:0;overflow:hidden;"><span style="overflow:hidden;text-overflow:ellipsis;">app260</span><span id="themeNameLbl" style="max-width:96px;overflow:hidden;text-overflow:ellipsis;opacity:.8;"></span></span>
+    <span style="display:inline-flex;flex-direction:column;font-size:8.5px;line-height:1.15;color:var(--muted2);margin-left:1px;white-space:nowrap;flex-shrink:1;min-width:0;overflow:hidden;"><span style="overflow:hidden;text-overflow:ellipsis;">app261</span><span id="themeNameLbl" style="max-width:96px;overflow:hidden;text-overflow:ellipsis;opacity:.8;"></span></span>
     <div style="position:relative;display:inline-flex;align-items:center;align-self:center;margin-left:2px;">
       <button id="themeToggleBtn" title="配色を選択" style="background:none;border:1px solid var(--border);border-radius:7px;padding:3px 5px;font-size:13px;line-height:1;vertical-align:middle;cursor:pointer;">🎨</button>
       <div id="themePickerPanel" style="display:none;position:absolute;top:calc(100% + 6px);left:0;z-index:30;background:var(--card);border:1px solid var(--border);border-radius:12px;padding:10px;box-shadow:0 10px 28px -8px rgba(0,0,0,.35);grid-template-columns:repeat(3,1fr);gap:10px;width:130px;"></div>
@@ -2071,7 +2071,7 @@ function openHelpModal(){
     det('1日の流れ', p('1. 出庫: 出番日と出庫時刻を入れて、ボタン列の左端の「出庫」を押します。走行軌跡の記録が自動で始まります(通知に「記録中」)。最初の画面の「⋯ その他」からも、設定・使い方・診断が開けます。\n2. 営業中: お客さんごとに、迎車 → 乗車 → 降車のボタンを押します(時刻と位置が残ります)。降車したら「記録する」で、代金・距離・種別・支払いを入れます。\n3. 休憩: 自動で数えます(下の「休憩」を参照)。\n4. 帰庫: 「⋯」→「乗務終了・まとめを見る」→ 帰庫時刻を入れます。\n5. まとめ画面: 日報コピー、画像の保存(①②)、「🗺 走行軌跡を見る」。最後に「✕」で次の出番へ。')),
     det('営業中の画面の見方', p('・時間帯別の目標: 「◯時迄に¥◯」が、いまの時間帯の目標です。\n・距離の目標: ◯kmごとに¥◯のペースに対する差です。\n・「走行距離 ▸降車時点」または「📏 距離確認」ボタンを押すと、直近の降車時点の距離(メーター系と、GPSの実車・迎車・空車別)が出ます。\n・乗車ボタンを押し忘れても、あとから記録の編集で「迎車・乗車の時刻」を入れられます。\n・記録一覧に「⚠乗車時刻なし」が出た記録は、地図の線が灰色になります。時刻を入れると色が付きます。')),
     det('休憩', p('・休憩は自動で数えます。完全停止して10分たつと休憩が始まり、走り出すと止まって記録されます(軌跡の記録が動いているときだけ。乗車中・帰庫後は始まりません。走り出した地点が300m以上離れていたら、測位が途切れたとみなして記録しません)。\n・出庫してから走り出すまでの待ちも、10分以上なら休憩です。\n・画面の「休憩」の表示は、押すと記録の確認・修正が開きます。違っていたら、そこで削除できます。\n・休憩として数えるのは、設定した最短時間(初期値10分)以上のときだけです。\n・休憩中に迎車・乗車のボタンを押すと、休憩は自動で止まります(降車では止まりません)。\n・記録の確認・修正は「⋯」→「☕ 休憩の記録・修正」。日報コピーの末尾に、休憩の行が付きます。')),
-    det('地図・軌跡・動画', p('・「管理」(出庫前は「⋯その他」)→「🗺 ホットスポット地図」で、過去の乗車地点・迎車地点・降車地点を地図に出します。近いピンは緑の丸にまとめて件数を表示し、拡大すると1本ずつに分かれます。高単価(ミドルの下限以上)を含む所は赤く光ります。月・曜日・時間帯・15分刻み・種別で絞り込め、集まりをタップすると拡大、ピンをタップすると日時・運賃・住所と🚗ナビが出ます。「迎車地」「乗車地」の画面からも「🗺 地図で見る」で開けます。Excelの旧データは住所だけなので、地図の左上のボタンで、住所を地理院の住所検索で座標にします(初回だけ通信。町丁目の中心にピンが立ち、結果は端末に保存されます)。\n・「📍」で、1日の走行軌跡の地図が開きます。線の色は、赤=実車、黄=迎車、青=空車、灰=乗車時刻が未入力です。\n・矢印は、迎車ボタン(黄)・乗車(赤)・降車(青)を押した地点で、向きは進行方向です。タップすると住所が出ます。タクシーの絵は、現在地と終点です(上から見た形で、進行方向に向きます。曲がり角ではなめらかに回ります)。\n・「▶」で、1日の走行を30〜60秒に縮めて再生します。最初に全体の軌跡が出て、その後は現在地を追いかけるカメラで進みます(薄青=全体、青=走行済み、赤=直近25分)。下のパネルに時刻・停止時間・休憩・停止の一覧が出ます。\n・「🎬」を押すと、動画にする範囲(開始・終了の時刻)を聞かれます。初期値は出庫〜帰庫の時刻で、手入力で変えられます(24時を過ぎる時刻は2510のように入れます)。その範囲の再生を30〜60秒の動画にして、ギャラリーの「TAXI-OPS」アルバムに保存します(名前は TAXI_OPS_日付)。録っている間は、画面を閉じないでください。\n・「📸 保存」で、地図を画像にします。\n・住所が空の地点、灰色の区間(乗車時刻のない記録)、距離が未入力の記録は、「⋯」→「🔍 記録の点検」で、1つの画面にまとめて出ます。そこで、住所の取得や、GPSでの距離の補完もできます(過去の出番は、詳細の「🔍 記録の点検」)。')),
+    det('地図・軌跡・動画', p('・「管理」(出庫前は「⋯その他」)→「🗺 ホットスポット地図」で、過去の乗車地点・迎車地点・降車地点を地図に出します。近いピンは緑の丸にまとめて件数を表示し、拡大すると1本ずつに分かれます。高単価(ミドルの下限以上)を含む所は赤く光ります。月・曜日・時間帯・15分刻み・種別で絞り込め、集まりをタップすると拡大、ピンをタップすると日時・運賃・住所と🚗ナビが出ます。「迎車地」「乗車地」の画面からも「🗺 地図で見る」で開けます。Excelの旧データは住所だけなので、地図の左上のボタンで、住所を地理院の住所検索で座標にします(初回だけ通信。町丁目の中心にピンが立ち、結果は端末に保存されます)。\n・「📍」で、1日の走行軌跡の地図が開きます。線の色は、赤=実車、黄=迎車、青=空車、灰=乗車時刻が未入力です。\n・矢印は、迎車ボタン(黄)・乗車(赤)・降車(青)を押した地点で、向きは進行方向です。タップすると住所が出ます。タクシーの絵は、現在地と終点です(上から見た形で、進行方向に向きます。曲がり角ではなめらかに回ります)。\n・「▶」で、1日の走行を約30秒に縮めて再生します。\n・「🎬」を押すと、動画にする範囲(開始・終了の時刻)を聞かれます。初期値は出庫〜帰庫の時刻で、手入力で変えられます(24時を過ぎる時刻は2510のように入れます)。その範囲の再生を約30秒の小さい動画にして、ギャラリーの「TAXI-OPS」アルバムに保存します(名前は TAXI_OPS_日付)。録っている間は、画面を閉じないでください。\n・「📸 保存」で、地図を画像にします。\n・住所が空の地点、灰色の区間(乗車時刻のない記録)、距離が未入力の記録は、「⋯」→「🔍 記録の点検」で、1つの画面にまとめて出ます。そこで、住所の取得や、GPSでの距離の補完もできます(過去の出番は、詳細の「🔍 記録の点検」)。')),
     det('まとめ画面と画像', p('・出番のまとめ(売上・組数・時間単価・月間累計・目標との差・無線関連・運賃帯)が出ます。\n・「📸 ①ミドル・ロングまで」と「②」で、スマホの画面にそのまま収まる縦横比の画像を作れます(上のステータスバーと下のボタン欄の分は、余白として空けてあります)。\n・画像は、ギャラリーの「TAXI-OPS」アルバムに、①②③④の順に並ぶように保存されます。Xに投稿するときは、画像ボタン→「コレクション」→「TAXI-OPS」を開いて、①→④の順にタップして選びます(選んだ順が投稿の順になります)。\n・過去の出番は「履歴」から開けます。記録や時刻は、あとから直せます。')),
     det('⚙ 設定', p('「⋯」→「⚙ 設定」で、自分の営業所や運用に合わせて、次の値を変えられます。\n・時間帯別の目標(締めの時刻と目標額)と、帰庫までの目標\n・距離の目標(◯kmごとに◯円)\n・時間単価の色分け(赤にする未満、緑にする以上)\n・運賃帯(ミドル・ロングの下限)\n・休憩に数える最短(分)\n・回送まで・帰庫まで・連配のコアタイム(出庫からの時間)\n・出番の目印(名前と、表示する日の下1桁)\n保存すると画面を読み込み直します。「初期値に戻す」で、元の値に戻せます。月間目標は、ホーム画面の「月間目標 ✎」から月ごとに設定します。')),
     det('TAXI INTELとの連携', p('最初の画面(出庫の前)の「📊 INTEL(Excel)」から開きます。出番日でなくても、出庫を押さずに開けます。\n\nOPSの上に重ねて開くので、閉じるときは左上の「← Opsに戻る」を押します(端末の戻るボタンでも閉じます)。\n\nINTELはOPSと同じ保存場所で動くので、「Opsの月間目標との突き合わせ」で、OPSの目標額・予定出番数・確定累計をそのまま読みます。初回だけ通信でINTEL本体を取得し、以降は通信なしで開きます。')),
@@ -8802,8 +8802,8 @@ function tmProj(la,lo,z){
   const w=256*Math.pow(2,z), s=Math.sin(la*Math.PI/180);
   return [(lo+180)/360*w, (0.5-Math.log((1+s)/(1-s))/(4*Math.PI))*w];
 }
-function tmTile(tz,tx,ty,layer){
-  const key=(layer||'pale')+'/'+tz+'/'+tx+'/'+ty;
+function tmTile(tz,tx,ty){
+  const key=tz+'/'+tx+'/'+ty;
   let im=tm.tileCache.get(key);
   if(im) return im;
   if(!tm.tiles) return null;
@@ -8813,9 +8813,9 @@ function tmTile(tz,tx,ty,layer){
   im.onerror=()=>{
     if(im.crossOrigin){ im.crossOrigin=null; im._tainted=true; im.src=im.src; } else { im._bad=true; }
   };
-  im.src='https://cyberjapandata.gsi.go.jp/xyz/'+(layer||'pale')+'/'+tz+'/'+tx+'/'+ty+'.png';
+  im.src='https://cyberjapandata.gsi.go.jp/xyz/pale/'+key+'.png';
   tm.tileCache.set(key, im);
-  if(tm.tileCache.size>700){ tm.tileCache.delete(tm.tileCache.keys().next().value); }
+  if(tm.tileCache.size>300){ tm.tileCache.delete(tm.tileCache.keys().next().value); }
   return im;
 }
 function tmReady(im){ return im && im.complete && im.naturalWidth>0 && !im._bad; }
@@ -8887,29 +8887,20 @@ async function tmRecordVideoRun(){
   const date=tm.date, src=tm.cv, W=420, H=Math.max(2,Math.round(W*src.height/src.width/2)*2);
   const rc=document.createElement('canvas'); rc.width=W; rc.height=H; const rx=rc.getContext('2d');
   let rec;
-  try{ rec=new MediaRecorder(rc.captureStream(15),{mimeType:mime, videoBitsPerSecond:500000}); }
+  try{ rec=new MediaRecorder(rc.captureStream(24),{mimeType:mime, videoBitsPerSecond:150000}); }
   catch(e){ toast('動画を作れませんでした: '+((e&&e.message)||e)); return; }
   const chunks=[]; rec.ondataavailable=(e)=>{ if(e.data&&e.data.size) chunks.push(e.data); };
   const stopped=new Promise((res)=>{ rec.onstop=res; });
   tm.recording=true; tmVidBtnUpdate();
+  toast('動画を作っています(約30秒)。画面はそのままにしてください');
   tmPlayStop(); tmPlayToggle(true);          // 最初から再生して、その間だけ録る
-  const pl=tm.play;
-  if(pl && pl.prefetch && pl.prefetch.length){   // 地図タイルが揃うまで再生を止めて待つ(最大4秒)
-    pl.playing=false; cancelAnimationFrame(pl.raf); tmPlayBtnUpdate();
-    toast('地図を読み込んでいます…');
-    await Promise.race([
-      Promise.all(pl.prefetch.map(im=>im.complete?Promise.resolve():new Promise(r=>{ im.addEventListener('load',r,{once:true}); im.addEventListener('error',r,{once:true}); }))),
-      new Promise(r=>setTimeout(r,4000))]);
-    if(!tm || tm.play!==pl){ if(tm){ tm.recording=false; tmVidBtnUpdate(); } return; }
-    pl.playing=true; pl.last=performance.now(); tmPlayBtnUpdate(); tmPlayLoop();
-  }
-  toast('動画を作っています(約'+Math.round((tm.play?tm.play.dur:30000)/1000)+'秒)。画面はそのままにしてください');
   rec.start(500);
   let alive=true;
   const pump=()=>{
     if(!alive) return;
     if(tm && tm.cv){
       rx.drawImage(tm.cv,0,0,W,H);
+      rx.font='10px sans-serif'; rx.fillStyle='rgba(60,60,60,.85)'; rx.fillText('地理院タイル(淡色地図)',6,H-6);
     }
     requestAnimationFrame(pump);
   };
@@ -8957,19 +8948,12 @@ function tmPlayToggle(fromRec){
   const rng=tmPlayRange(), pts=rng.pts; tm.playPts=pts;
   const cum=[0];
   for(let i=1;i<pts.length;i++) cum.push(cum[i-1]+((pts[i].t-pts[i-1].t<=TRACK_GAP_SEC)?trackDistM(pts[i-1],pts[i]):0));
-  tm.userMoved=false; tmFit(pts,140); tm.cy+=140;  // 最初は全体表示(下のパネルぶんを空ける)。その後カメラが現在地を追う
+  tm.userMoved=false; tmFit(pts,100);              // 再生する範囲が入るように固定して、動画の画角を安定させる(左上の時刻の表示ぶんは空ける)
   tm.play={t0:rng.t0, t1:rng.t1, cum, elapsed:0, last:performance.now(), playing:true, done:false, i:0, n:1, cur:rng.t0, pos:{la:pts[0].la,lo:pts[0].lo}, km:0, raf:0};
-  const np=tm.play;
-  np.dur=Math.round(Math.min(60,Math.max(30,(rng.t1-rng.t0)/1500))*1000);
-  np.stops=tmStops(pts); np.rests=tmRests(tm.date); np.drawPts=tmSimplify(pts);
-  np.fitZ=tm.z; np.fitCx=tm.cx; np.fitCy=tm.cy;
-  const fc=tmUnproj(tm.cx,tm.cy,tm.z); np.fitLa=fc.la; np.fitLo=fc.lo; np.cam=null; np.camT=0;
-  np.prefetch=tmPrefetchStd(pts);
-  const at=document.querySelector('.tm-attr'); if(at) at.style.display='none';
   tmPlayBtnUpdate(); tmPlayLoop();
 }
 function tmPlayStep(pl){
-  const pts=tm.playPts||tm.pts, f=Math.min(1, pl.elapsed/(pl.dur||TM_PLAY_MS));
+  const pts=tm.playPts||tm.pts, f=Math.min(1, pl.elapsed/TM_PLAY_MS);
   pl.cur=pl.t0+(pl.t1-pl.t0)*f;
   while(pl.i<pts.length-2 && pts[pl.i+1].t<=pl.cur) pl.i++;
   const a=pts[pl.i], b=pts[Math.min(pl.i+1,pts.length-1)];
@@ -8987,167 +8971,21 @@ function tmPlayLoop(){
   tmPlayStep(pl); tmDraw(); tmPlayBtnUpdate();
   if(!pl.done) pl.raf=requestAnimationFrame(tmPlayLoop);
 }
-function tmPlayStop(){ if(tm && tm.play){ cancelAnimationFrame(tm.play.raf); tm.play=null; tm.playPts=null; tmPlayBtnUpdate(); const at=document.querySelector('.tm-attr'); if(at) at.style.display=''; } }
-const TM_INTRO_MS=1800, TM_EASE_MS=1800;   // 最初は全体表示→現在地へ寄って追従
-function tmUnproj(x,y,z){
-  const w=256*Math.pow(2,z), n=Math.PI-2*Math.PI*y/w;
-  return {la:180/Math.PI*Math.atan(0.5*(Math.exp(n)-Math.exp(-n))), lo:x/w*360-180};
-}
-function tmStops(pts){          // 30m以内にとどまった区間を停止とみなす(90秒以上を一覧に)
-  const stops=[]; if(!pts.length) return stops;
-  let a=0;
-  const close=(endI)=>{ if(pts[endI].t-pts[a].t>=90) stops.push({s:pts[a].t,e:pts[endI].t}); };
-  for(let i=1;i<pts.length;i++){
-    if(pts[i].t-pts[i-1].t>TRACK_GAP_SEC){ close(i-1); a=i; continue; }
-    if(trackDistM(pts[a],pts[i])>30){ close(i-1); a=i; }
-  }
-  close(pts.length-1);
-  return stops;
-}
-function tmRests(date){         // 休憩記録(秒)
-  try{
-    const st=(date===state.shiftDate)?state:loadShiftByDate(date);
-    return restList(st).map(r=>({s:r.s/1000,e:r.e/1000})).sort((x,y)=>x.s-y.s);
-  }catch(e){ return []; }
-}
-function tmSimplify(pts){       // 描画用に間引く(12m未満の移動は省略)
-  if(pts.length<3) return pts.slice();
-  const out=[pts[0]]; let last=pts[0];
-  for(let i=1;i<pts.length-1;i++){
-    const p=pts[i];
-    if(p.t-last.t>=120 || trackDistM(last,p)>=12){ out.push(p); last=p; }
-  }
-  out.push(pts[pts.length-1]);
-  return out;
-}
-function tmPrefetchStd(pts){    // 再生中に使う標準地図タイルを先読み(沿線のz13・z14と全体表示ぶん)
-  if(!tm.tiles) return;
-  const seen=new Set(), imgs=[]; let n=0;
-  const grab=(z,tx,ty)=>{ const k=z+'/'+tx+'/'+ty; if(seen.has(k)||n>=320) return; seen.add(k); const im=tmTile(z,tx,ty,'std'); if(im) imgs.push(im); n++; };
-  const step=Math.max(1,Math.floor(pts.length/300));
-  for(let i=0;i<pts.length;i+=step){
-    for(const z of [13,14]){
-      const w=tmProj(pts[i].la,pts[i].lo,z);
-      grab(z,Math.floor(w[0]/256),Math.floor(w[1]/256));
-    }
-  }
-  for(const fz of [Math.max(3,Math.min(18,Math.round(tm.z))), Math.max(3,Math.min(18,Math.round(tm.z))-1)]){
-    const ts=256*Math.pow(2,tm.z-fz);
-    for(let ty=Math.floor((tm.cy-tm.H/2)/ts); ty<=Math.floor((tm.cy+tm.H/2)/ts); ty++)
-      for(let tx=Math.floor((tm.cx-tm.W/2)/ts); tx<=Math.floor((tm.cx+tm.W/2)/ts); tx++)
-        grab(fz,tx,ty);
-  }
-  return imgs;
-}
-function tmPlaySpeed(pl){       // 直近3分の平均速度(km/h)。カメラの寄り具合に使う
-  const pts=tm.playPts||tm.pts; let j=pl.i;
-  while(j>0 && pts[j].t>pl.cur-180) j--;
-  const dt=pl.cur-pts[j].t; if(dt<20) return 0;
-  return Math.max(0,(pl.cum[pl.i]-pl.cum[j])/dt*3.6);
-}
-function tmPlayCam(pl){         // 全体表示→寄る→現在地をなめらかに追従(速度でズーム調整)
-  const now=performance.now();
-  const dt=pl.camT?Math.min(100,now-pl.camT):16; pl.camT=now;
-  if(pl.elapsed<TM_INTRO_MS){ tm.z=pl.fitZ; tm.cx=pl.fitCx; tm.cy=pl.fitCy; pl.cam=null; return; }
-  const spd=tmPlaySpeed(pl);
-  const tz=spd>70?12.2:spd>40?12.6:spd>18?13.0:13.4;
-  if(!pl.cam){
-    const u=Math.min(1,(pl.elapsed-TM_INTRO_MS)/TM_EASE_MS), e=u*u*(3-2*u);
-    const la=pl.fitLa+(pl.pos.la-pl.fitLa)*e, lo=pl.fitLo+(pl.pos.lo-pl.fitLo)*e;
-    tm.z=pl.fitZ+(tz-pl.fitZ)*e;
-    const w=tmProj(la,lo,tm.z); tm.cx=w[0]; tm.cy=w[1]+50*e;
-    if(u>=1) pl.cam={la:pl.pos.la,lo:pl.pos.lo,z:tz};
-    return;
-  }
-  if(pl.playing){
-    const pv=pl.camPrev||pl.pos;
-    const vla=(pl.pos.la-pv.la)/Math.max(1,dt)*1000, vlo=(pl.pos.lo-pv.lo)/Math.max(1,dt)*1000;
-    pl.camPrev={la:pl.pos.la,lo:pl.pos.lo};
-    const k=1-Math.exp(-dt/300);
-    pl.cam.la+=(pl.pos.la+vla*0.3-pl.cam.la)*k;
-    pl.cam.lo+=(pl.pos.lo+vlo*0.3-pl.cam.lo)*k;
-    pl.cam.z+=(tz-pl.cam.z)*(1-Math.exp(-dt/2000));
-  }
-  tm.z=pl.cam.z;
-  const w=tmProj(pl.cam.la,pl.cam.lo,tm.z); tm.cx=w[0]; tm.cy=w[1]+50;
-}
-function tmDrawPlayLines(ctx,W,H,pl,xy){   // 全体は薄青、走行済みは青、直近25分は赤
-  const dp=pl.drawPts; if(!dp || dp.length<2) return;
-  const idxAt=(t)=>{ let lo=0,hi=dp.length-1; while(lo<hi){ const mid=(lo+hi+1)>>1; if(dp[mid].t<=t) lo=mid; else hi=mid-1; } return lo; };
-  const path=(i0,i1,toPos)=>{
-    ctx.beginPath(); let pen=false, prev=null;
-    for(let i=i0;i<=i1;i++){
-      const p=dp[i], sp=xy(p);
-      if(prev && p.t-prev.t>TRACK_GAP_SEC) pen=false;
-      if(sp[0]<-80||sp[0]>W+80||sp[1]<-80||sp[1]>H+80){
-        if(pen) ctx.lineTo(sp[0],sp[1]);
-        pen=false; prev=p; continue;
-      }
-      if(!pen){ ctx.moveTo(sp[0],sp[1]); pen=true; } else ctx.lineTo(sp[0],sp[1]);
-      prev=p;
-    }
-    if(toPos){ const sp=xy(pl.pos); if(pen) ctx.lineTo(sp[0],sp[1]); }
-    ctx.stroke();
-  };
-  if(pl.elapsed<TM_INTRO_MS){
-    ctx.lineWidth=3.5; ctx.strokeStyle='rgba(43,64,175,.85)'; path(0,dp.length-1,false);
-    return;
-  }
-  const iCur=idxAt(pl.cur), iRecent=idxAt(pl.cur-1500);
-  ctx.lineWidth=3; ctx.strokeStyle='rgba(74,96,205,.30)'; path(0,dp.length-1,false);
-  ctx.lineWidth=3.5; ctx.strokeStyle='rgba(43,64,175,.78)'; path(0,iCur,true);
-  ctx.lineWidth=7; ctx.strokeStyle='rgba(255,255,255,.55)'; path(iRecent,iCur,true);
-  ctx.lineWidth=4.5; ctx.strokeStyle='#e5262b'; path(iRecent,iCur,true);
-}
-function tmDrawPanel(ctx,W,H,pl){          // 下部の白パネル(時刻・停止・休憩・停止一覧・進み具合)
-  const m=8, ph=124, px=m, py=H-ph-m, pw=W-m*2;
-  const hm=(sec)=>{ const d=new Date(sec*1000); return String(d.getHours()).padStart(2,'0')+':'+String(d.getMinutes()).padStart(2,'0'); };
-  const md=(sec)=>{ const d=new Date(sec*1000); return (d.getMonth()+1)+'/'+d.getDate()+'('+WEEKDAY_JP[d.getDay()]+')'; };
-  const durTxt=(sec)=>{ sec=Math.max(0,Math.round(sec)); const h=Math.floor(sec/3600),mi=Math.floor(sec%3600/60),se=sec%60;
-    return (h?h+'時間':'')+mi+'分'+String(se).padStart(2,'0')+'秒'; };
+function tmPlayStop(){ if(tm && tm.play){ cancelAnimationFrame(tm.play.raf); tm.play=null; tm.playPts=null; tmPlayBtnUpdate(); } }
+function tmDrawHud(ctx,W,H,pl){
+  const dayStart=new Date(tm.date+'T00:00:00').getTime()/1000;
+  const hm=(sec)=>{ const m=Math.max(0,Math.floor((sec-dayStart)/60)); return Math.floor(m/60)+':'+String(m%60).padStart(2,'0'); };
+  const el=Math.max(0,Math.floor((pl.cur-pl.t0)/60));
   ctx.save();
-  ctx.shadowColor='rgba(0,0,0,.25)'; ctx.shadowBlur=10; ctx.shadowOffsetY=2;
-  ctx.fillStyle='rgba(255,255,255,.97)';
-  ctx.beginPath(); ctx.roundRect?ctx.roundRect(px,py,pw,ph,14):ctx.rect(px,py,pw,ph); ctx.fill();
-  ctx.shadowColor='transparent'; ctx.shadowBlur=0; ctx.shadowOffsetY=0;
-  const bx=px+14, bw=pw-28, by=py+ph-16;
-  const f=Math.min(1,Math.max(0,(pl.cur-pl.t0)/Math.max(1,pl.t1-pl.t0)));
-  ctx.fillStyle='#e3e3e3'; ctx.beginPath(); ctx.roundRect?ctx.roundRect(bx,by,bw,4,2):ctx.rect(bx,by,bw,4); ctx.fill();
-  ctx.fillStyle='#e5262b'; ctx.beginPath(); ctx.roundRect?ctx.roundRect(bx,by,Math.max(4,bw*f),4,2):ctx.rect(bx,by,bw*f,4); ctx.fill();
-  ctx.beginPath(); ctx.arc(bx+bw*f,by+2,6,0,Math.PI*2); ctx.fillStyle='#fff'; ctx.fill();
-  ctx.lineWidth=2.5; ctx.strokeStyle='#e5262b'; ctx.stroke();
-  ctx.textBaseline='alphabetic'; ctx.textAlign='left';
-  if(pl.elapsed<TM_INTRO_MS){
-    const d0=new Date(pl.t0*1000), spanMin=Math.round((pl.t1-pl.t0)/60);
-    const nextDay=new Date(pl.t1*1000).getDate()!==d0.getDate();
-    ctx.fillStyle='#111'; ctx.font='700 25px sans-serif';
-    ctx.fillText(d0.getFullYear()+'/'+(d0.getMonth()+1)+'/'+d0.getDate()+'('+WEEKDAY_JP[d0.getDay()]+')',px+16,py+44);
-    ctx.font='500 13px sans-serif'; ctx.fillStyle='#555';
-    ctx.fillText('稼働 '+hm(pl.t0)+' 〜 '+(nextDay?'翌':'')+hm(pl.t1)+'（'+Math.floor(spanMin/60)+'時間'+String(spanMin%60).padStart(2,'0')+'分）',px+16,py+70);
-  } else {
-    ctx.fillStyle='#111'; ctx.font='700 30px sans-serif';
-    const timeTxt=hm(pl.cur); ctx.fillText(timeTxt,px+14,py+38);
-    const tw=ctx.measureText(timeTxt).width;
-    ctx.font='500 11px sans-serif'; ctx.fillStyle='#666'; ctx.fillText(md(pl.cur),px+18+tw,py+38);
-    let stopSec=0; for(const s of pl.stops){ if(s.s>=pl.cur) break; stopSec+=Math.min(s.e,pl.cur)-s.s; }
-    ctx.font='500 12px sans-serif'; ctx.fillStyle='#333';
-    ctx.fillText('停止時間 '+durTxt(stopSec)+' ・走行'+pl.km.toFixed(1)+'km',px+14,py+60);
-    let restN=0,restSec=0; for(const r of pl.rests){ if(r.s>=pl.cur) break; restN++; restSec+=Math.min(r.e,pl.cur)-r.s; }
-    ctx.font='700 12px sans-serif'; ctx.fillStyle='#d92b1c';
-    ctx.fillText(restN?('休憩 '+restN+'回目 計'+Math.round(restSec/60)+'分'):'休憩なし 計0分',px+14,py+80);
-    const list=pl.stops.filter(s=>s.s<=pl.cur && Math.min(s.e,pl.cur)-s.s>=90).slice(-6);
-    list.forEach((s,i)=>{
-      const y=py+24+i*14, ongoing=pl.cur<s.e, d=Math.min(s.e,pl.cur)-s.s;
-      ctx.textAlign='right';
-      ctx.fillStyle=ongoing?'#111':(d>=600?'#e07b00':'#888');
-      ctx.font=(d>=600||ongoing)?'700 11px sans-serif':'500 11px sans-serif';
-      ctx.fillText(hm(s.s)+'  '+durTxt(d),px+pw-14,y);
-    });
-  }
-  ctx.textAlign='right'; ctx.font='500 9px sans-serif';
-  ctx.fillStyle='rgba(255,255,255,.75)'; ctx.fillRect(W-86,py-16,78,12);
-  ctx.fillStyle='rgba(0,0,0,.6)';
-  ctx.fillText('出典：国土地理院',W-12,py-6);
+  ctx.fillStyle='rgba(12,14,20,.72)'; ctx.beginPath(); ctx.roundRect?ctx.roundRect(10,10,168,74,12):ctx.rect(10,10,168,74); ctx.fill();
+  ctx.fillStyle='#c9d1e0'; ctx.textAlign='left'; ctx.textBaseline='alphabetic';
+  ctx.font='600 11px sans-serif'; ctx.fillText(fmtDateLabel(tm.date)+'  経過 '+Math.floor(el/60)+':'+String(el%60).padStart(2,'0'),20,28);
+  ctx.fillStyle='#ffd479'; ctx.font='700 28px monospace'; ctx.fillText(hm(pl.cur),20,58);
+  ctx.fillStyle='#fff'; ctx.font='600 13px sans-serif'; ctx.fillText('走行 '+pl.km.toFixed(1)+' km',20,77);
+  // 進み具合のバー
+  const f=Math.min(1,(pl.cur-pl.t0)/Math.max(1,pl.t1-pl.t0));
+  ctx.fillStyle='rgba(255,255,255,.18)'; ctx.fillRect(0,H-5,W,5);
+  ctx.fillStyle='#e8a33d'; ctx.fillRect(0,H-5,W*f,5);
   ctx.restore();
 }
 function tmRequest(){
@@ -9179,13 +9017,10 @@ function tmZoomAt(mx,my,dz){
   tmRequest();
 }
 function tmDraw(){
-  const cv=tm.cv, ctx=cv.getContext('2d'), W=tm.W, H=tm.H;
-  const pl=tm.play;
-  if(pl && !tm.userMoved) tmPlayCam(pl);
-  const z=tm.z;
+  const cv=tm.cv, ctx=cv.getContext('2d'), W=tm.W, H=tm.H, z=tm.z;
   ctx.setTransform(tm.dpr,0,0,tm.dpr,0,0);
   const cs=getComputedStyle(document.documentElement);
-  ctx.fillStyle=pl?'#e9e5da':((cs.getPropertyValue('--card2')||'#20262f').trim()||'#20262f');
+  ctx.fillStyle=(cs.getPropertyValue('--card2')||'#20262f').trim()||'#20262f';
   ctx.fillRect(0,0,W,H);
   const ox=tm.cx-W/2, oy=tm.cy-H/2;
   if(tm.tiles){
@@ -9194,21 +9029,21 @@ function tmDraw(){
       if(ty<0||ty>=n) continue;
       for(let tx=Math.floor(ox/ts); tx<=Math.floor((ox+W)/ts); tx++){
         if(tx<0||tx>=n) continue;
-        const sx=tx*ts-ox, sy=ty*ts-oy, im=tmTile(tz,tx,ty,pl?'std':'pale');
+        const sx=tx*ts-ox, sy=ty*ts-oy, im=tmTile(tz,tx,ty);
         if(tmReady(im)){ ctx.drawImage(im,sx,sy,ts+0.6,ts+0.6); continue; }
         // 未取得のタイルは読み込み済みの親タイルを拡大して仮表示
-        const pk=(pl?'std':'pale')+'/'+(tz-1)+'/'+(tx>>1)+'/'+(ty>>1), pim=tm.tileCache.get(pk);
+        const pk=(tz-1)+'/'+(tx>>1)+'/'+(ty>>1), pim=tm.tileCache.get(pk);
         if(tz>3 && tmReady(pim)){
           ctx.drawImage(pim,(tx&1)*128,(ty&1)*128,128,128,sx,sy,ts+0.6,ts+0.6);
         }
       }
     }
   }
+  const pl=tm.play;
   const pts=pl?(tm.playPts||tm.pts).slice(0,pl.n):tm.pts;   // 再生中は、再生位置までの点だけを描く
   const xy=(p)=>{ const w=tmProj(p.la,p.lo,z); return [w[0]-ox, w[1]-oy]; };
   ctx.lineJoin='round'; ctx.lineCap='round';
-  if(pl){ tmDrawPlayLines(ctx,W,H,pl,xy); }
-  else if(pts.length>1){
+  if(pts.length>1){
     // 実線(連続測位)は状態の色で、破線(測位が途切れた区間)は同じ色の破線で描く
     const col=(a,b)=>evColorAt(tm.iv,(a.t+b.t)/2);
     ctx.lineWidth=3.5; let runC=null, prev=null, ps=null, gaps=[];
@@ -9236,7 +9071,7 @@ function tmDraw(){
       ctx.setLineDash([]);
     }
   }
-  if(!pl && tm.pins && tm.pins.length){      // 迎車ボタン(黄)・乗車(赤)・降車(青)の地点。点線の枠は、まだ記録していない押下分
+  if(tm.pins && tm.pins.length){      // 迎車ボタン(黄)・乗車(赤)・降車(青)の地点。点線の枠は、まだ記録していない押下分
     const PC={pu:'#f0b400',bd:'#e5262b',dr:'#1f78ff'};      // 文字は付けず色だけ(黄=迎車・赤=乗車・青=降車)。線が見えるよう小さくする
     for(const k of ['dr','bd','pu']) for(const p of tm.pins){
       if(p.k!==k) continue;
@@ -9253,7 +9088,7 @@ function tmDraw(){
       }
     }
   }
-  if(!pl && pts.length){
+  if(pts.length){
     const mark=(p,fill,label)=>{      // 出庫(緑)・終点(灰)・現在地(青)も文字なしの丸
       const s=xy(p); ctx.beginPath(); ctx.arc(s[0],s[1],6,0,Math.PI*2);
       ctx.fillStyle=fill; ctx.fill(); ctx.lineWidth=2; ctx.strokeStyle='#fff'; ctx.stroke();
@@ -9263,10 +9098,10 @@ function tmDraw(){
       const q=xy(pts[pts.length-1]); tmDrawTaxi(ctx,q[0],q[1],tmTaxiDir(pts[pts.length-1],pts,true));
     }
   }
-  if(pl){      // 再生中の現在位置(タクシーの絵)
+  if(pl && !pl.done){      // 再生中の現在位置(タクシーの点)
     const s=xy(pl.pos);
     if(pl.n<=2) tm.taxiHd=undefined;      // 再生のはじめは向きをリセット
-    tmDrawTaxi(ctx,s[0],s[1],tmTaxiDir(pl.pos,pts),0.8);      // 再生中の現在位置もタクシー
+    tmDrawTaxi(ctx,s[0],s[1],tmTaxiDir(pl.pos,pts));      // 再生中の現在位置もタクシー
   }
   if(tm.live && trackDiag.lastFix && !pl){
     // 現在地(青点+精度円)。軌跡の点が0でも、測位できていればここに出る
@@ -9275,12 +9110,12 @@ function tmDraw(){
     ctx.beginPath(); ctx.arc(s[0],s[1],rr,0,Math.PI*2); ctx.fillStyle='rgba(47,111,214,.15)'; ctx.fill();
     tmDrawTaxi(ctx,s[0],s[1],tmTaxiDir());      // 現在地は、青丸ではなくタクシーの絵
   }
-  if(pl) tmDrawPanel(ctx,W,H,pl);
+  if(pl) tmDrawHud(ctx,W,H,pl);
   if(tm.taxiRot && !(pl && pl.playing)) tmRequest();      // 車が回っている間は、止まった画面でも描き直して最後まで回す
 }
-function tmDrawTaxi(ctx,x,y,ang,sc){      // チョロQ風の濃紺タクシー: 丸っこくずんぐり、大きな丸い目、太いタイヤ。層を積んで立体風に(高さの向きは常に画面の上)。ang=向き(ラジアン、北=0で時計回り)
+function tmDrawTaxi(ctx,x,y,ang){      // チョロQ風の濃紺タクシー: 丸っこくずんぐり、大きな丸い目、太いタイヤ。層を積んで立体風に(高さの向きは常に画面の上)。ang=向き(ラジアン、北=0で時計回り)
   const a=ang||0;
-  ctx.save(); ctx.translate(x,y); if(sc) ctx.scale(sc,sc);
+  ctx.save(); ctx.translate(x,y);
   ctx.save(); ctx.translate(4,5); ctx.rotate(a); ctx.beginPath(); ctx.ellipse(0,0,13,17,0,0,Math.PI*2); ctx.fillStyle='rgba(0,0,0,.28)'; ctx.fill(); ctx.restore();      // 地面の影(右下)
   const rr=(x0,y0,x1,y1,r)=>{ ctx.beginPath(); ctx.moveTo(x0+r,y0); ctx.lineTo(x1-r,y0); ctx.quadraticCurveTo(x1,y0,x1,y0+r); ctx.lineTo(x1,y1-r); ctx.quadraticCurveTo(x1,y1,x1-r,y1); ctx.lineTo(x0+r,y1); ctx.quadraticCurveTo(x0,y1,x0,y1-r); ctx.lineTo(x0,y0+r); ctx.quadraticCurveTo(x0,y0,x0+r,y0); ctx.closePath(); };
   const L=(h,fn)=>{ ctx.save(); ctx.translate(0,-h); ctx.rotate(a); fn(); ctx.restore(); };
@@ -9457,7 +9292,7 @@ function openTrackViewer(date){
     <div class="tm-top">
       <select id="tmDateSel">${opts||'<option value="">軌跡なし</option>'}</select>
       <button id="tmPlayBtn" class="tm-btn" style="flex:0 0 auto;padding:6px 10px;" title="1日の走行を再生(画面録画で動画にできます)">▶</button>
-      <button id="tmVidBtn" class="tm-btn" style="flex:0 0 auto;padding:6px 10px;" title="再生を動画にして保存(日付入りの名前)">🎬</button>
+      <button id="tmVidBtn" class="tm-btn" style="flex:0 0 auto;padding:6px 10px;" title="再生を小さい動画にして保存(日付入りの名前)">🎬</button>
       <span id="tmStatus" style="font-size:10px;color:var(--green);white-space:nowrap;"></span>
       <button id="tmCloseBtn" class="tm-btn" style="flex:0 0 auto;padding:6px 12px;">✕</button>
     </div>
