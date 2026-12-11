@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<meta name="taxiintel-build" content="2026112801">
+<meta name="taxiintel-build" content="2026121101">
 <title>TAXI INTEL</title>
 <style>
   /* 配色: TAXI OPSと同じ24テーマ・同じ色(OPSの値をそのまま移植) */
@@ -391,14 +391,21 @@
 <div class="card" id="appCard">
 
   <div id="uploadScreen" class="upload-screen">
-    <h1>🚕 TAXI INTEL <span style="font-size:9px;color:var(--header-sub);font-weight:400;">v20261128-1</span></h1>
-    <p>「連配GO判定累積データ.xlsx」を読み込むと、<br>最新の乗務を同曜日の過去データ（祝日・祝日翌日の平日は別枠）と自動比較します。<br>ファイルはこの端末内だけで処理され、どこにも送信されません。</p>
+    <h1>🚕 TAXI INTEL <span style="font-size:9px;color:var(--header-sub);font-weight:400;">v20261211-1</span></h1>
+    <p>最新の乗務データを自動で読み込み、同曜日の過去データ（祝日・祝日翌日の平日は別枠）と自動比較します。<br>データは暗号化された状態で取得され、この端末内だけで復号・処理されます。</p>
     <div class="drop-zone" id="dropZone">
       <div class="icon">📊</div>
       <div class="main-text">ここにExcelをドラッグ＆ドロップ</div>
       <div class="sub-text">またはタップしてファイルを選択</div>
     </div>
     <input type="file" id="fileInput" accept=".xlsx,.xls">
+    <div id="autoBox" style="margin:10px 0 2px;">
+      <div id="autoStatus" style="font-size:11px;color:var(--header-sub);line-height:1.6;">🔐 最新データを自動取得中…</div>
+      <div id="passForm" style="display:none;gap:6px;margin-top:8px;justify-content:center;">
+        <input type="password" id="passInput" placeholder="パスフレーズ" autocomplete="off" style="flex:1;max-width:220px;padding:9px 10px;border-radius:8px;border:1px solid var(--footer);background:var(--card-bg);color:var(--val-color);font-size:14px;">
+        <button class="reload-btn" id="passBtn" onclick="submitPass()" style="font-size:12px;">読み込む</button>
+      </div>
+    </div>
     <div class="error-box" id="errorBox"></div>
     <button class="reload-btn" onclick="openHelp()" style="font-size:10.5px;">📘 使い方を見る</button>
   </div>
@@ -414,6 +421,7 @@
       <button class="theme-toggle-btn" onclick="openHelp()" title="使い方" style="margin-left:6px;">📘</button>
     </div>
 
+    <div id="autoInfo" style="display:none;text-align:center;font-size:10px;color:var(--header-sub);margin-bottom:6px;"></div>
     <div class="shift-select-row">
       <label style="font-size:9.5px;color:var(--header-sub);">表示する出番：</label>
       <select id="shiftSelect" onchange="onShiftChange()"></select>
@@ -1934,6 +1942,27 @@ function excelDateLabel(serial) {
   return `${d.getUTCMonth()+1}/${d.getUTCDate()}(${dateWdLabel(serial)})`;
 }
 
+function applyRows(rows) {
+  currentRows = rows;
+  const { map, dates } = loadShiftsFromRows(rows);
+  currentAnalysisAll = { map, dates };
+  const select = document.getElementById('shiftSelect');
+  select.innerHTML = '';
+  dates.slice().reverse().forEach(dt => {
+    const opt = document.createElement('option');
+    opt.value = dt;
+    opt.textContent = excelDateLabel(dt);
+    select.appendChild(opt);
+  });
+  select.value = dates[dates.length-1];
+  document.getElementById('overallTrendContainer').style.display = 'none';
+  document.getElementById('overallTrendContainer').innerHTML = '';
+  document.getElementById('uploadScreen').style.display = 'none';
+  document.getElementById('loadingScreen').style.display = 'none';
+  document.getElementById('dashboardScreen').style.display = 'block';
+  renderForDate(dates[dates.length-1]);
+}
+
 function handleFile(file) {
   const errorBox = document.getElementById('errorBox');
   errorBox.style.display = 'none';
@@ -1948,26 +1977,7 @@ function handleFile(file) {
       const sheetName = wb.SheetNames.includes('データ貼り付け用') ? 'データ貼り付け用' : wb.SheetNames[0];
       const ws = wb.Sheets[sheetName];
       const rows = XLSX.utils.sheet_to_json(ws, {header:1, raw:true});
-      currentRows = rows;
-      const { map, dates } = loadShiftsFromRows(rows);
-      currentAnalysisAll = { map, dates };
-
-      const select = document.getElementById('shiftSelect');
-      select.innerHTML = '';
-      dates.slice().reverse().forEach(dt => {
-        const opt = document.createElement('option');
-        opt.value = dt;
-        opt.textContent = excelDateLabel(dt);
-        select.appendChild(opt);
-      });
-      select.value = dates[dates.length-1];
-
-      document.getElementById('overallTrendContainer').style.display = 'none';
-      document.getElementById('overallTrendContainer').innerHTML = '';
-
-      document.getElementById('loadingScreen').style.display = 'none';
-      document.getElementById('dashboardScreen').style.display = 'block';
-      renderForDate(dates[dates.length-1]);
+      applyRows(rows);
     } catch (err) {
       document.getElementById('loadingScreen').style.display = 'none';
       document.getElementById('uploadScreen').style.display = 'flex';
@@ -2206,6 +2216,7 @@ function openHelp(){
   const det=(title,body,open)=>`<details ${open?'open':''} style="border-top:1px solid var(--footer);padding:7px 0 2px;"><summary style="font-weight:700;font-size:11.5px;color:var(--val-color);cursor:pointer;list-style:none;">▸ ${title}</summary>${body}</details>`;
   const body=[
     det('TAXI INTELとは', p('Excelにまとめた乗務のデータを読み込んで、選んだ出番を、同じ曜日の過去の出番と自動で比べる分析アプリです。\n\nファイルはこの端末の中だけで処理され、どこにも送信されません。\n\n営業中の記録は、姉妹アプリの TAXI OPS で行います。'), true),
+    det('自動読込（パスフレーズ）', p('開くと最新の乗務データを暗号化された状態で自動取得します。初回だけパスフレーズを入力してください（端末に保存され、次回からは自動で読み込みます）。復号と分析はこの端末内だけで行われます。取得できないときは、今までどおりExcelの手動取込も使えます。')),
     det('使い方', p('1. 最初の画面に「連配GO判定累積データ.xlsx」をドラッグ&ドロップ(パソコン)、またはタップして選びます。\n2. 「表示する出番」で、見たい出番を選びます(最初は最新)。\n3. 上から、KPI(売上・件数・時間単価)、運賃別明細、フェーズ別内訳、種別内訳、コメントが出ます。\n4. 「📷 上部を保存」「📷 下部を保存」で、画像にして保存・共有できます。\n5. 別のファイルを見るときは、いちばん下の「別のファイルを読み込む」。')),
     det('Excelの形式', p('・シート名は「データ貼り付け用」。1行目が見出しです。\n・必須の列: 年月日、No、時刻(例 12:30-12:45)、乗車地、降車地、実車距離、運賃、種別。\n・あれば使う列: サンキュー消費、出庫時刻、帰庫時刻、天気、気温。\n・出庫時刻と帰庫時刻があると、時間単価は実測になります(なければ概算)。\n・天気と気温の列があると、天候別・気温別の傾向も出ます。')),
     det('画面の見方', p('・運賃別明細: ミドルとロングに分けて、乗車→降車の時刻と乗降地、距離・種別・運賃を並べます。\n・フェーズ別内訳: 連続配車と、流し・付け待ちの、それぞれの時間単価を出します。\n・コメントは、種類ごとに色が付きます。⚠ 課題 / ✅ 高評価 / 🔗 連配関連 / 📈 比較対象平均比 / ☔ 天候・気温 / 🩺 診断。数字の根拠も一緒に出ます。\n・比べる相手は、同じ曜日の過去の全出番です。祝日と、祝日の翌日にあたる平日（連休明けなど）は曜日に含めず、それぞれ同じ区分同士で比べます（振替休日・国民の休日も祝日です）。過去がまだ無い曜日は、今回が基準の1回目になります。\n・過去が3回たまるまでは、祝日は日曜と、祝日翌日の平日は同じ曜日とまとめて比べ、「参考値」と表示します。')),
@@ -2226,4 +2237,87 @@ function openHelp(){
   document.getElementById('helpClose').onclick=close;
   ov.addEventListener('click',(ev)=>{ if(ev.target===ov) close(); });
 }
+
+// ===== 最新データの自動取得（暗号化JSON + パスフレーズ） =====
+// master.enc.json はマスターExcelをJSON化・gzip・AES-256-GCM暗号化したもの。
+// 鍵はパスフレーズから PBKDF2-HMAC-SHA256 で導出する。コード内に鍵はない。
+const AUTO_DATA_URL = 'https://raw.githubusercontent.com/m616soeda-max/TAXI-ops-web/main/master.enc.json';
+const PASS_LS_KEY = 'taxiintel-pass';
+let autoEnvelope = null;
+
+function b64ToBytes(b64) {
+  const bin = atob(b64);
+  const u = new Uint8Array(bin.length);
+  for (let i = 0; i < bin.length; i++) u[i] = bin.charCodeAt(i);
+  return u;
+}
+function fmtUpdated(iso) {
+  const d = new Date(iso);
+  if (isNaN(d)) return '';
+  const p = n => String(n).padStart(2, '0');
+  return (d.getMonth() + 1) + '/' + d.getDate() + ' ' + p(d.getHours()) + ':' + p(d.getMinutes());
+}
+async function decryptEnvelope(env, pass) {
+  if (!window.crypto || !crypto.subtle) throw new Error('この環境では復号できません');
+  const km = await crypto.subtle.importKey('raw', new TextEncoder().encode(pass), 'PBKDF2', false, ['deriveKey']);
+  const key = await crypto.subtle.deriveKey(
+    { name: 'PBKDF2', salt: b64ToBytes(env.salt), iterations: env.iter || 600000, hash: 'SHA-256' },
+    km, { name: 'AES-GCM', length: 256 }, false, ['decrypt']);
+  const plain = await crypto.subtle.decrypt({ name: 'AES-GCM', iv: b64ToBytes(env.iv) }, key, b64ToBytes(env.data));
+  let bytes = new Uint8Array(plain);
+  if (env.gz) {
+    const buf = await new Response(new Blob([bytes]).stream().pipeThrough(new DecompressionStream('gzip'))).arrayBuffer();
+    bytes = new Uint8Array(buf);
+  }
+  return JSON.parse(new TextDecoder().decode(bytes));
+}
+function showAutoInfo(updatedAt) {
+  const el = document.getElementById('autoInfo');
+  if (!el) return;
+  el.innerHTML = '🔐 自動データ（' + fmtUpdated(updatedAt) + '更新） <button class="reload-btn" style="font-size:10px;padding:2px 8px;" onclick="tryAutoLoad()">🔄 再取得</button>';
+  el.style.display = 'block';
+}
+async function tryAutoLoad() {
+  const status = document.getElementById('autoStatus');
+  const form = document.getElementById('passForm');
+  try {
+    if (status) status.textContent = '🔐 最新データを自動取得中…';
+    const res = await fetch(AUTO_DATA_URL, { cache: 'no-cache' });
+    if (!res.ok) throw new Error('HTTP ' + res.status);
+    autoEnvelope = await res.json();
+    const saved = localStorage.getItem(PASS_LS_KEY);
+    if (saved) {
+      try {
+        const payload = await decryptEnvelope(autoEnvelope, saved);
+        applyRows(payload.rows);
+        showAutoInfo(autoEnvelope.updatedAt);
+        return;
+      } catch (e) {
+        localStorage.removeItem(PASS_LS_KEY);
+      }
+    }
+    document.getElementById('dashboardScreen').style.display = 'none';
+    document.getElementById('uploadScreen').style.display = 'flex';
+    if (status) status.textContent = '🔐 最新データを取得しました（' + fmtUpdated(autoEnvelope.updatedAt) + '更新）。パスフレーズを入力すると読み込みます（初回のみ、次回から自動）。';
+    if (form) form.style.display = 'flex';
+  } catch (e) {
+    if (status) status.textContent = '自動データを取得できませんでした（' + e.message + '）。下の手動取込も使えます。';
+  }
+}
+async function submitPass() {
+  const input = document.getElementById('passInput');
+  const status = document.getElementById('autoStatus');
+  const pass = (input.value || '').trim();
+  if (!pass || !autoEnvelope) return;
+  if (status) status.textContent = '復号中…';
+  try {
+    const payload = await decryptEnvelope(autoEnvelope, pass);
+    try { localStorage.setItem(PASS_LS_KEY, pass); } catch (e) {}
+    applyRows(payload.rows);
+    showAutoInfo(autoEnvelope.updatedAt);
+  } catch (e) {
+    if (status) status.textContent = 'パスフレーズが違うようです。もう一度入力してください。';
+  }
+}
+tryAutoLoad();
 </script>
