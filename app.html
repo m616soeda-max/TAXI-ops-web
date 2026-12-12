@@ -2,7 +2,7 @@
 <html lang="ja">
 <head>
 <meta charset="UTF-8">
-<meta name="taxiops-build" content="20261208263">
+<meta name="taxiops-build" content="20261213264">
 <script src="capacitor.js"></script>
 <meta name="referrer" content="no-referrer">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
@@ -4304,7 +4304,7 @@ function renderSetup(){
   }
   document.getElementById('setupView').innerHTML = `
     <div class="setup-card" style="flex:1 1 auto;display:flex;flex-direction:column;justify-content:space-between;">
-      <p class="setup-hint" style="font-size:12px;line-height:1.5;margin-bottom:8px;">出番日と出庫時刻を入れて「出庫」を押します。<br>時刻は0730の形式です(24時超は2510)。<br>GO順位・天気は任意です。</p>
+      <p class="setup-hint" style="font-size:12px;line-height:1.5;margin-bottom:8px;">出番日と出庫時刻を入れて「出庫」を押します。<br>時刻は0730の形式です(24時超は2510)。<br>GO順位は必須です(入れないと出庫できません)。天気は任意です。</p>
       <div class="field" style="text-align:left;">
         <label>出番日</label>
         <input type="date" id="dateInput" value="${todayLocalStr()}">
@@ -4409,6 +4409,7 @@ function renderSetup(){
     const dateVal = document.getElementById('dateInput').value || todayLocalStr();
     const t = parseTime(v);
     if(t===null){ toast('時刻の形式が正しくありません(例: 0730)'); return; }
+    if(!state.goRank || state.goRank.rank==null || state.goRank.total==null){ toast('GOランキング(順位と何人中)を入れてください'); openRankModal(); return; }
     skipDraftOnce = true; state.depTime = t; state.shiftDate = dateVal; state.entries = []; state.returnTime = null; state.evPu = state.evBd = state.evDr = null; state.rests = [];
     state.restRun = (()=>{ const q=String(dateVal).split('-'); return new Date(+q[0],+q[1]-1,+q[2]).getTime() + Math.round(t*60)*60000; })();   // 出庫と同時に休憩タイマー開始。開始は入力した出庫時刻(迎車が鳴らないときの鳴り待ち用。迎車・乗車を押すと終了、10分未満は自動で削除)
     trackDelete(dateVal); // 同じ日付で出番をやり直す場合は旧軌跡も消す
