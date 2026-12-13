@@ -2,7 +2,7 @@
 <html lang="ja">
 <head>
 <meta charset="UTF-8">
-<meta name="taxiops-build" content="20261213268">
+<meta name="taxiops-build" content="20261213269">
 <script src="capacitor.js"></script>
 <meta name="referrer" content="no-referrer">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
@@ -5414,37 +5414,33 @@ function renderMain(){
       <button class="btn-ghost" id="dayEditBtn">✏️ 今日のデータを修正</button>
     </div>
     <div class="footer-row">
-      <button class="btn-ghost" id="exportBtn">📋 日報用テキストをコピー</button>
       <button class="btn-ghost" id="openHistoryBtn2">📖 過去の出番</button>
-    </div>
-    <div class="footer-row">
       <button class="btn-ghost" id="openIntelBtn2">📊 INTEL(Excel)</button>
-      <button class="btn-ghost" id="bulkReportBtn">📄 日報を全部まとめて保存</button>
     </div>
     <div class="footer-row">
       <button class="btn-ghost" id="restListBtn">☕ 休憩の記録・修正</button>
       <button class="btn-ghost" id="distListBtn">📏 距離確認</button>
-    </div>
-
-    <div class="footer-row">
-      <button class="btn-ghost" id="checkHubBtn">🔍 記録の点検</button>
-      <button class="btn-ghost" id="rankMenuBtn">🏅 GO順位の入力</button>
-    </div>
-    <div class="footer-row">
-      <button class="btn-ghost" id="backupFileBtn">💾 バックアップ保存</button>
-      <button class="btn-ghost" id="fullSaveBtn2">📦 全データ保存(過去含む)</button>
     </div>
     <div class="footer-row">
       <button class="btn-ghost" id="settingsBtn">⚙ 設定(目標・基準・勤務時間)</button>
       <button class="btn-ghost" id="helpBtn">📘 使い方・困ったとき</button>
     </div>
     <div class="footer-row">
-      <button class="btn-ghost" id="hotMapBtn">🗺 ホットスポット地図</button>
-    </div>
-    <div class="footer-row">
       <button class="btn-ghost" id="moreMaintToggle">${moreMaintOpen?'🔧 メンテナンス・診断 ▲':'🔧 メンテナンス・診断 ▼'}</button>
     </div>
     <div id="moreMaint" style="display:${moreMaintOpen?'flex':'none'};flex-direction:column;gap:8px;">
+      <div class="footer-row">
+        <button class="btn-ghost" id="exportBtn">📋 日報用テキストをコピー</button>
+        <button class="btn-ghost" id="bulkReportBtn">📄 日報を全部まとめて保存</button>
+      </div>
+      <div class="footer-row">
+        <button class="btn-ghost" id="checkHubBtn">🔍 記録の点検</button>
+        <button class="btn-ghost" id="rankMenuBtn">🏅 GO順位の入力</button>
+      </div>
+      <div class="footer-row">
+        <button class="btn-ghost" id="fullSaveBtn2">📦 全データ保存(過去含む)</button>
+        <button class="btn-ghost" id="hotMapBtn">🗺 ホットスポット地図</button>
+      </div>
       <div class="footer-row">
         <button class="btn-ghost" id="fullImportBtn2">📥 全データをファイルから取り込む</button>
         <input type="file" id="fullImportInput2" style="display:none;">
@@ -5538,7 +5534,6 @@ function renderMain(){
     });
   };
   document.getElementById('exportBtn').onclick = handleExport;
-  document.getElementById('backupFileBtn').onclick = handleBackupToFile;
   document.getElementById('fullSaveBtn2').onclick = handleFullBackupToFile;
   document.getElementById('updateCheckBtn').onclick = ()=>taxiopsRunCheck(true);
   document.getElementById('updateDiscardBtn').onclick = taxiopsDiscardAndReload;
