@@ -2,7 +2,7 @@
 <html lang="ja">
 <head>
 <meta charset="UTF-8">
-<meta name="taxiops-build" content="20261213275">
+<meta name="taxiops-build" content="20261214276">
 <script src="capacitor.js"></script>
 <meta name="referrer" content="no-referrer">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
@@ -3145,24 +3145,11 @@ function openHistoryEntryModal(st, date, entryId){
       updateHemFeeAvailability(true);
     };
   });
-  let hemPendingElse = false;
   const hemOrigTime = fmtTime(entry.time);
   let hemAutoTime = null;
   overlay.querySelectorAll('.hem-pay').forEach(el=>{
     el.onclick = ()=>{
-      // 出動中画面と同じ: 「それ以外」は1回目が確認のみ、もう一度押すと確定
-      if(el.dataset.pay==='それ以外' && !hemPendingElse){
-        hemPendingElse = true;
-        el.textContent = 'もう一度で確定';
-        el.classList.add('pending-confirm');
-        return;
-      }
-      if(hemPendingElse){
-        hemPendingElse = false;
-        overlay.querySelectorAll('.hem-pay').forEach(x=>{
-          if(x.dataset.pay==='それ以外'){ x.textContent = 'それ以外'; x.classList.remove('pending-confirm'); }
-        });
-      }
+      // 記録修正画面の「それ以外」はワンタッチで確定(出動中画面のダブルタップ確認とは別)
       const prevPay = selPay;
       selPay = el.dataset.pay;
       overlay.querySelectorAll('.hem-pay').forEach(x=>x.classList.toggle('active', x===el));
