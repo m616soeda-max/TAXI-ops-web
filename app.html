@@ -2,7 +2,7 @@
 <html lang="ja">
 <head>
 <meta charset="UTF-8">
-<meta name="taxiops-build" content="20261213265">
+<meta name="taxiops-build" content="20261213266">
 <script src="capacitor.js"></script>
 <meta name="referrer" content="no-referrer">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
@@ -6291,22 +6291,13 @@ function renderSummary(){
         </div>
         ${actualCompareHTML(entries)}
         <div class="summary-actions">
-          <button class="btn-ghost" id="summaryTrackBtn">🗺 走行軌跡を見る</button>
-        </div>
-        <div class="summary-actions" style="margin-top:6px;">
-          <button class="btn-ghost" id="summaryExportBtn">📋 日報用テキストをコピー</button>
-        </div>
-        <div class="summary-actions" style="margin-top:6px;">
-          <button class="btn-ghost" id="summaryShareTodayBtn" style="font-weight:700;">📤 今日の日報ファイルを共有</button>
-        </div>
-        <div class="summary-actions" style="margin-top:6px;">
-          <button class="btn-ghost" id="summaryBackupFileBtn">💾 バックアップをファイル保存</button>
+          <button class="btn-ghost" id="summaryCheckBtn">🔍 記録の点検</button>
         </div>
         <div class="summary-actions" style="margin-top:6px;">
           <button class="btn-ghost" id="summaryBulkActualBtn">🚕 紙の実車距離を貼り付け</button>
         </div>
         <div class="summary-actions" style="margin-top:6px;">
-          <button class="btn-ghost" id="summaryCheckBtn">🔍 記録の点検</button>
+          <button class="btn-ghost" id="summaryShotAllBtn" style="font-weight:700;">📤 ①〜④を4枚まとめて共有(Xの1投稿用)</button>
         </div>
         <div class="summary-actions" style="margin-top:6px;">
           <button class="btn-ghost" id="summaryPostBtn" style="font-weight:700;">𝕏 投稿文をコピーしてXを開く</button>
@@ -6315,21 +6306,8 @@ function renderSummary(){
           <button class="btn-ghost" id="summaryDiscordBtn" style="font-weight:700;">💬 Discord用の投稿文をコピー</button>
         </div>
         <div class="summary-actions" style="margin-top:6px;">
-          <button class="btn-ghost" id="summaryShotAllBtn" style="font-weight:700;">📤 ①〜④を4枚まとめて共有(Xの1投稿用)</button>
+          <button class="btn-ghost" id="summaryExportBtn">📋 日報用テキストをコピー</button>
         </div>
-        <div class="summary-actions" style="margin-top:6px;">
-          <button class="btn-ghost" id="summaryShotInfoBtn">📸 ①ミドル・ロングまで(タイトル込)を保存/共有</button>
-        </div>
-        <div class="summary-actions" style="margin-top:6px;">
-          <button class="btn-ghost" id="summaryShotSectionBtn">📸 ②時間単価推移・時間帯別サマリーを保存/共有</button>
-        </div>
-        <div class="summary-actions" style="margin-top:6px;">
-          <button class="btn-ghost" id="summaryShotDistBtn">📸 ③距離別サマリーのみを保存/共有</button>
-        </div>
-        <div class="summary-actions" style="margin-top:6px;">
-          <button class="btn-ghost" id="summaryShotAnalysisBtn">📸 ④分析のみを保存/共有</button>
-        </div>
-
       </div>
     </div>
   `;
@@ -6338,7 +6316,6 @@ function renderSummary(){
   if(editMonthCumBtnEl) editMonthCumBtnEl.onclick = openEditMonthRevenueModal;
   const editMonthTargetBtnEl = document.getElementById('editMonthTargetBtn');
   if(editMonthTargetBtnEl) editMonthTargetBtnEl.onclick = ()=>openEditMonthTargetModal();
-  document.getElementById('summaryTrackBtn').onclick = ()=>openTrackViewer(state.shiftDate);
   document.querySelectorAll('#summaryView .entry-row-tap').forEach(el=>{ el.onclick = ()=>openHistoryEntryModal(state, state.shiftDate, el.dataset.id); });
   document.getElementById('summaryCheckBtn').onclick = ()=>openCheckHub();
   document.getElementById('summaryListToggleBtn').onclick = ()=>{ summaryListExpanded = !summaryListExpanded; renderSummary(); };
@@ -6354,8 +6331,6 @@ function renderSummary(){
     if(!wasPreview) setTimeout(()=>openBackupSavePrompt(closedSt), 500);   // 紙の実車距離を入れたあと、初期画面で日報・バックアップの案内を出す
   };
   document.getElementById('summaryExportBtn').onclick = handleExport;
-  document.getElementById('summaryShareTodayBtn').onclick = shareTodayReport;
-  document.getElementById('summaryBackupFileBtn').onclick = handleBackupToFile;
   document.getElementById('summaryBulkActualBtn').onclick = ()=>{
     openBulkActualDistModal(state.entries, async ()=>{
       await saveState();
@@ -6368,18 +6343,6 @@ function renderSummary(){
     const d = state.shiftDate||'今日';
     captureAndShareAllSplits([['sumHeaderCaptureRoot','sumInfoCaptureRoot'],'sumTimeCaptureRoot','sumDistCaptureRoot','sumAnalysisCaptureRoot'],
       [`taxi-ops-1-info-${d}.png`,`taxi-ops-2-section-${d}.png`,`taxi-ops-3-dist-${d}.png`,`taxi-ops-4-analysis-${d}.png`]);
-  };
-  document.getElementById('summaryShotInfoBtn').onclick = ()=>{
-    captureAndShareMulti(['sumHeaderCaptureRoot','sumInfoCaptureRoot'], `taxi-ops-summary-info-${state.shiftDate||'今日'}.png`);
-  };
-  document.getElementById('summaryShotDistBtn').onclick = ()=>{
-    captureAndShare('sumDistCaptureRoot', `taxi-ops-summary-dist-${state.shiftDate||'今日'}.png`);
-  };
-  document.getElementById('summaryShotSectionBtn').onclick = ()=>{
-    captureAndShare('sumTimeCaptureRoot', `taxi-ops-summary-section-${state.shiftDate||'今日'}.png`);
-  };
-  document.getElementById('summaryShotAnalysisBtn').onclick = ()=>{
-    captureAndShare('sumAnalysisCaptureRoot', `taxi-ops-summary-analysis-${state.shiftDate||'今日'}.png`);
   };
   document.getElementById('editReturnBtn').onclick = ()=>{
     const prefill = {
