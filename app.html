@@ -2,7 +2,7 @@
 <html lang="ja">
 <head>
 <meta charset="UTF-8">
-<meta name="taxiops-build" content="20261213273">
+<meta name="taxiops-build" content="20261213274">
 <script src="capacitor.js"></script>
 <meta name="referrer" content="no-referrer">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
@@ -3145,24 +3145,54 @@ function openHistoryEntryModal(st, date, entryId){
       updateHemFeeAvailability(true);
     };
   });
+  let hemPendingElse = false;
+  const hemOrigTime = fmtTime(entry.time);
+  let hemAutoTime = null;
   overlay.querySelectorAll('.hem-pay').forEach(el=>{
     el.onclick = ()=>{
+      // 出動中画面と同じ: 「それ以外」は1回目が確認のみ、もう一度押すと確定
+      if(el.dataset.pay==='それ以外' && !hemPendingElse){
+        hemPendingElse = true;
+        el.textContent = 'もう一度で確定';
+        el.classList.add('pending-confirm');
+        return;
+      }
+      if(hemPendingElse){
+        hemPendingElse = false;
+        overlay.querySelectorAll('.hem-pay').forEach(x=>{
+          if(x.dataset.pay==='それ以外'){ x.textContent = 'それ以外'; x.classList.remove('pending-confirm'); }
+        });
+      }
+      const prevPay = selPay;
       selPay = el.dataset.pay;
       overlay.querySelectorAll('.hem-pay').forEach(x=>x.classList.toggle('active', x===el));
+      const fareEl = overlay.querySelector('#hemFare');
+      const distEl = overlay.querySelector('#hemDist');
       if(selPay==='キャンセル'){
-        const fareEl = overlay.querySelector('#hemFare');
-        const distEl = overlay.querySelector('#hemDist');
         if(fareEl) fareEl.value = 500;
         if(distEl) distEl.value = 0;
-      }
-      const hemBkRow = overlay.querySelector('#hemBkRow');
-      if(hemBkRow) hemBkRow.style.display = selPay==='B空転' ? 'flex' : 'none';
-      if(selPay==='B空転'){
-        const fareEl = overlay.querySelector('#hemFare');
-        const distEl = overlay.querySelector('#hemDist');
+      } else if(selPay==='B空転'){
         const act = overlay.querySelector('.hem-bk.active');
         if(fareEl) fareEl.value = act ? act.dataset.bk : '1000';
         if(distEl) distEl.value = 0;
+      } else if(prevPay==='キャンセル' || prevPay==='B空転'){
+        // 出動中画面と同じ: 特殊モードから通常に戻ったら自動入力された金額・距離をクリア
+        if(fareEl) fareEl.value = '';
+        if(distEl) distEl.value = '';
+      }
+      const hemBkRow = overlay.querySelector('#hemBkRow');
+      if(hemBkRow) hemBkRow.style.display = selPay==='B空転' ? 'flex' : 'none';
+      // 降車時刻: 障割/定額負けは直前の記録の降車時刻に合わせる(出動中画面と同じ)。戻したら元の時刻に戻す
+      const timeEl = overlay.querySelector('#hemTime');
+      if(timeEl){
+        if(selPay==='障割' || selPay==='定額負け'){
+          const idx = st.entries.findIndex(e=>e.id===entryId);
+          const prevE = idx>0 ? st.entries[idx-1] : null;
+          if(prevE){ hemAutoTime = fmtTime(prevE.time); timeEl.value = hemAutoTime; }
+        } else if(hemAutoTime!==null && timeEl.value===hemAutoTime){
+          timeEl.value = hemOrigTime;
+          hemAutoTime = null;
+        }
       }
       updateHemFeeAvailability(true);
     };
