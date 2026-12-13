@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<meta name="taxiintel-build" content="2026121101">
+<meta name="taxiintel-build" content="2026121401">
 <title>TAXI INTEL</title>
 <style>
   /* 配色: TAXI OPSと同じ24テーマ・同じ色(OPSの値をそのまま移植) */
@@ -665,6 +665,8 @@ function loadShiftsFromRows(rows) {
     if (!row || row[idx['年月日']] == null) continue;
     const thanksRaw = idx['サンキュー消費'] != null ? row[idx['サンキュー消費']] : null;
     const thanksUsed = thanksRaw !== null && thanksRaw !== undefined && String(thanksRaw).trim() !== '';
+    // 数値が入っていればその件数(その日の合計を1行に集約した形式)、〇等の印は1件として数える
+    const thanksVal = thanksUsed ? (isNaN(Number(thanksRaw)) ? 1 : Number(thanksRaw)) : 0;
     rides.push({
       date: row[idx['年月日']],
       no: row[idx['No']],
@@ -679,6 +681,7 @@ function loadShiftsFromRows(rows) {
       weather: idx['天気'] != null ? row[idx['天気']] : null,
       temp: idx['気温'] != null ? row[idx['気温']] : null,
       thanksUsed: thanksUsed,
+      thanksVal: thanksVal,
     });
   }
 
@@ -704,6 +707,7 @@ function summarizeShift(rides) {
   const fare = rides.reduce((s,r) => s + r.fare, 0);
   const distSum = rides.reduce((s,r) => s + r.dist, 0);
   const longCount = rides.filter(r => r.dist >= 10).length;
+  const thanksCount = rides.reduce((s,r) => s + (r.thanksVal || 0), 0);
 
   // duration: actual if shukko/kiko present on first ride, else estimate from ride times
   const first = rides[0];
@@ -824,7 +828,7 @@ function summarizeShift(rides) {
   }
 
   return {
-    count, fare, distSum, longCount, durationH, durationTag, hourlyRate,
+    count, fare, distSum, longCount, thanksCount, durationH, durationTag, hourlyRate,
     typeBreak, middle, long, phase, rides, weather, temp
   };
 }
@@ -1768,7 +1772,7 @@ function generateDashboardHTML(result, comments, A) {
       <div class="value">${L.longCount}件</div>
       <div class="delta ${deltaClass(longDelta)}">${longDelta!==null ? arrowSym(longDelta)+' '+fmtPct2(longDelta)+' vs '+wdLabel+'平均' : '比較データなし'}</div>
     </div>
-  </div>${streakNote ? `<div style="text-align:center; font-size:9.5px; color:var(--renpai); font-weight:700; margin:-4px 0 8px;">${streakNote}</div>` : ''}`;
+  </div>${streakNote ? `<div style="text-align:center; font-size:9.5px; color:var(--renpai); font-weight:700; margin:-4px 0 8px;">${streakNote}</div>` : ''}${L.thanksCount ? `<div style="text-align:center; font-size:10.5px; color:#fbbf24; font-weight:700; margin:-2px 0 8px;">🎫 サンキュー消費 ${L.thanksCount}件</div>` : ''}`;
 
   // ---- fare details ----
   function fareItemsHtml(list) {
