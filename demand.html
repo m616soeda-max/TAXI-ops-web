@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
-<meta name="taxidemand-build" content="2026120811">
+<meta name="taxidemand-build" content="2026121301">
 <title>需要マップ</title>
 <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css">
 <style>
@@ -60,7 +60,7 @@
    tonight: 会場のみ。当日に公演がある日は {date:'YYYY-MM-DD', end:'HH:MM', label:'公演名'} を入れる（終演の直接表示用）。
    ================================================================ */
 const DEMAND_DATA = {
- "updatedAt": "2026-12-08",
+ "updatedAt": "2026-12-13",
  "points": [
   {
    "id": "arr-tokyo",
@@ -120,9 +120,10 @@ const DEMAND_DATA = {
    "name": "品川駅",
    "lat": 35.627484,
    "lon": 139.737765,
-   "info": "着0:59 山手線 外回り（浜松町 0:52発ほか）",
+   "info": "着0:59 山手線 外回り（浜松町 0:52発ほか）<br>着0:20 京急線（羽田空港第1・第2ターミナル 0:05発）",
    "times": [
-    "0:59"
+    "0:59",
+    "0:20"
    ]
   },
   {
@@ -466,10 +467,11 @@ const DEMAND_DATA = {
    "name": "大崎駅",
    "lat": 35.619464,
    "lon": 139.729254,
-   "info": "着0:50 山手線 外回り（品川 0:47発）<br>着0:56 山手線 内回り（池袋 0:31発）",
+   "info": "着0:50 山手線 外回り（品川 0:47発）<br>着0:56 山手線 内回り（池袋 0:31発）<br>着0:13 りんかい線（新木場 23:54発）",
    "times": [
     "0:50",
-    "0:56"
+    "0:56",
+    "0:13"
    ]
   },
   {
@@ -589,9 +591,32 @@ const DEMAND_DATA = {
    "name": "新木場駅",
    "lat": 35.645085,
    "lon": 139.826463,
-   "info": "着0:31 有楽町線（池袋 23:59発・有楽町 0:18発）",
+   "info": "着0:31 有楽町線（池袋 23:59発・有楽町 0:18発）<br>着0:06 りんかい線（大崎 23:47発）",
    "times": [
-    "0:31"
+    "0:31",
+    "0:06"
+   ]
+  },
+  {
+   "id": "arr-haneda3",
+   "kind": "station",
+   "name": "羽田空港第3ターミナル駅",
+   "lat": 35.544,
+   "lon": 139.7682,
+   "info": "着0:23 京急空港線（品川 23:59発）",
+   "times": [
+    "0:23"
+   ]
+  },
+  {
+   "id": "arr-haneda12",
+   "kind": "station",
+   "name": "羽田空港第1・第2ターミナル駅",
+   "lat": 35.5487,
+   "lon": 139.7793,
+   "info": "着0:26 京急空港線（品川 23:59発）",
+   "times": [
+    "0:26"
    ]
   },
   {
