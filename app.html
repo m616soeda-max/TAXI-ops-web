@@ -2,7 +2,7 @@
 <html lang="ja">
 <head>
 <meta charset="UTF-8">
-<meta name="taxiops-build" content="20261213270">
+<meta name="taxiops-build" content="20261213271">
 <script src="capacitor.js"></script>
 <meta name="referrer" content="no-referrer">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
@@ -1322,7 +1322,7 @@ const TAX_RATE = 1.10; // 消費税率(税込運賃 ÷ 1.10 = 税抜)
 /* ---------- 設定(目標・基準・勤務時間)。初期値は従来の固定値。⋯メニューの「⚙ 設定」で変えられる(保存すると再読み込み) ---------- */
 const CFG_LS_KEY = 'andon-meter:settings';
 const CFG_DEFAULT = {
-  cutoffs:[12,16,20,22], targets:[30000,50000,70000,90000], finalTarget:121000,   // 時締め・各時刻までの目標売上(税込)・出番終了までの目標(税込)
+  cutoffs:[12,16,20,22], targets:[28000,53000,75000,86000], finalTarget:121000,   // 時締め・各時刻までの目標売上(税込)・出番終了までの目標(税込)
   kmStep:25, kmPay:10000,                       // 距離の目標: ◯kmごとに◯円
   rateLow:4000, rateGood:6000,                  // 時間単価の色分け: 未満=赤 / 以上=緑
   midMin:5000, longMin:10000,                   // 運賃帯: ミドル・ロングの下限
@@ -1339,6 +1339,7 @@ function cfgLoad(){
     const isNum=(v)=>typeof v==='number' && isFinite(v);
     for(const k of ['finalTarget','kmStep','kmPay','rateLow','rateGood','midMin','longMin','restMin','kaisoH','returnH','coreH']) if(isNum(o[k])) d[k]=o[k];
     for(const k of ['cutoffs','targets']) if(Array.isArray(o[k]) && o[k].length===d[k].length && o[k].every(isNum)) d[k]=o[k].slice();
+    if(JSON.stringify(d.targets)==='[30000,50000,70000,90000]') d.targets=[28000,53000,75000,86000]; // 旧初期値のままなら新配分へ移行
     if(Array.isArray(o.tags) && o.tags.length===d.tags.length && o.tags.every(t=>t && typeof t.name==='string' && typeof t.digits==='string')) d.tags=o.tags.map(t=>({name:t.name,digits:t.digits}));
     if(o.voice===0 || o.voice===1) d.voice=o.voice;
     if(o.voiceMode==='auto' || o.voiceMode==='web' || o.voiceMode==='net') d.voiceMode=o.voiceMode;
