@@ -2,7 +2,7 @@
 <html lang="ja">
 <head>
 <meta charset="UTF-8">
-<meta name="taxiops-build" content="20261214286">
+<meta name="taxiops-build" content="20261214287">
 <script src="capacitor.js"></script>
 <meta name="referrer" content="no-referrer">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
@@ -8213,7 +8213,8 @@ function hmApply(refit){
     return true;
   });
   const nHi=hm.pts.filter(p=>p.fare>=hi).length, avg=hm.pts.length?hm.pts.reduce((a,p)=>a+p.fare,0)/hm.pts.length:0;
-  document.getElementById('hmStat').innerHTML='該当 <b>'+fmtNum(hm.pts.length)+'件</b>(全'+fmtNum(hm.all.length)+'件中)'+(hm.pts.length?' ・ 平均¥'+fmtYen(avg):'')+' ・ <span style="color:var(--red);font-weight:700;">高単価ピン '+fmtNum(nHi)+'本(¥'+fmtYen(hi)+'以上)</span>';
+  const _ds=hm.all.map(p=>p.d).sort(); const _period=_ds.length?(' ・ 対象期間 '+_ds[0]+'〜'+_ds[_ds.length-1]):'';
+  document.getElementById('hmStat').innerHTML='該当 <b>'+fmtNum(hm.pts.length)+'件</b>(全'+fmtNum(hm.all.length)+'件中)'+_period+(hm.pts.length?' ・ 平均¥'+fmtYen(avg):'')+' ・ <span style="color:var(--red);font-weight:700;">高単価ピン '+fmtNum(nHi)+'本(¥'+fmtYen(hi)+'以上)</span>';
   document.getElementById('hmHighBtn').style.cssText=f.high?'background-color:var(--red);color:#fff;border-color:var(--red);':'';
   const nOld=hm.pts.filter(p=>p.old).length;
   if(nOld) document.getElementById('hmStat').innerHTML+=' ・ 旧データ'+fmtNum(nOld)+'件(町丁目の中心)';
