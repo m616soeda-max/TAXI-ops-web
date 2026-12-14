@@ -2,7 +2,7 @@
 <html lang="ja">
 <head>
 <meta charset="UTF-8">
-<meta name="taxiops-build" content="20261214283">
+<meta name="taxiops-build" content="20261214284">
 <script src="capacitor.js"></script>
 <meta name="referrer" content="no-referrer">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
@@ -4333,11 +4333,6 @@ function renderSetup(){
         <button class="btn-ghost" id="fullImportBtn" style="flex:1;font-size:11px;padding:10px 2px;white-space:nowrap;">📥 全取込</button>
         <button class="btn-ghost" id="moreMenuBtnS" style="flex:1;font-size:11px;padding:10px 2px;white-space:nowrap;">⋯ その他</button>
       </div>
-      <div style="display:flex;gap:6px;margin-top:8px;">
-        <button class="btn-ghost" id="spotOutBtn" style="flex:1;font-size:11px;padding:10px 2px;white-space:nowrap;">📤 地点出力</button>
-        <button class="btn-ghost" id="spotInBtn" style="flex:1;font-size:11px;padding:10px 2px;white-space:nowrap;">📥 地点入力</button>
-        <button class="btn-ghost" id="importSpotBtn" style="flex:1;font-size:11px;padding:10px 2px;white-space:nowrap;">📥 Excel取込</button>
-      </div>
       <p class="setup-hint" style="font-size:10px;color:var(--muted);margin:6px 0 0;line-height:1.4;">全データ = 過去の出番と設定(バックアップ・引っ越し用)</p>
       <input type="file" id="fullImportInput" style="display:none;">
     </div>
@@ -4385,9 +4380,6 @@ function renderSetup(){
   document.getElementById('openIntelBtn').onclick = openIntel;
   document.getElementById('hotMapBtnS').onclick = ()=>openHotMap();
   document.getElementById('previewStartBtn').onclick = startPreview;
-  document.getElementById('importSpotBtn').onclick = pickSpotExcel;
-  document.getElementById('spotOutBtn').onclick = spotGeoExport;
-  document.getElementById('spotInBtn').onclick = pickSpotGeoFile;
   document.getElementById('settingsBtnS').onclick = openSettingsModal;
   document.getElementById('helpBtnS').onclick = openHelpModal;
   document.getElementById('healthBtnS').onclick = taxiopsTrackHealth;
