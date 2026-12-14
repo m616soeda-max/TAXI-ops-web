@@ -2,7 +2,7 @@
 <html lang="ja">
 <head>
 <meta charset="UTF-8">
-<meta name="taxiops-build" content="20261214282">
+<meta name="taxiops-build" content="20261214283">
 <script src="capacitor.js"></script>
 <meta name="referrer" content="no-referrer">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
@@ -3494,18 +3494,6 @@ function renderHistoryDetail(date){
       <button class="btn-ghost" id="historyTrackBtn">🗺 走行軌跡を見る${hasTrack(date)?'':'(なし)'}</button>
     </div>
     <div class="summary-actions" style="margin-top:6px;">
-      <button class="btn-ghost" id="historyShotInfoBtn">📸 ①ミドル・ロングまで(タイトル込)を保存/共有</button>
-    </div>
-    <div class="summary-actions" style="margin-top:6px;">
-      <button class="btn-ghost" id="historyShotSectionBtn">📸 ②時間単価推移・時間帯別サマリーを保存/共有</button>
-    </div>
-    <div class="summary-actions" style="margin-top:6px;">
-      <button class="btn-ghost" id="historyShotDistBtn">📸 ③距離別サマリーのみを保存/共有</button>
-    </div>
-    <div class="summary-actions" style="margin-top:6px;">
-      <button class="btn-ghost" id="historyShotAnalysisBtn">📸 ④分析のみを保存/共有</button>
-    </div>
-    <div class="summary-actions" style="margin-top:6px;">
       <button class="btn-ghost" id="historyDeleteBtn" style="color:var(--red);border-color:var(--red);">🗑 この出番を削除</button>
     </div>
   `;
@@ -3571,18 +3559,6 @@ function renderHistoryDetail(date){
   document.getElementById('historyShotAllBtn').onclick = ()=>{
     captureAndShareAllSplits([['histHeaderCaptureRoot','histInfoCaptureRoot'],'histTimeCaptureRoot','histDistCaptureRoot','histAnalysisCaptureRoot'],
       [`taxi-ops-1-info-${date}.png`,`taxi-ops-2-section-${date}.png`,`taxi-ops-3-dist-${date}.png`,`taxi-ops-4-analysis-${date}.png`]);
-  };
-  document.getElementById('historyShotInfoBtn').onclick = ()=>{
-    captureAndShareMulti(['histHeaderCaptureRoot','histInfoCaptureRoot'], `taxi-ops-summary-info-${date}.png`);
-  };
-  document.getElementById('historyShotDistBtn').onclick = ()=>{
-    captureAndShare('histDistCaptureRoot', `taxi-ops-summary-dist-${date}.png`);
-  };
-  document.getElementById('historyShotSectionBtn').onclick = ()=>{
-    captureAndShare('histTimeCaptureRoot', `taxi-ops-summary-section-${date}.png`);
-  };
-  document.getElementById('historyShotAnalysisBtn').onclick = ()=>{
-    captureAndShare('histAnalysisCaptureRoot', `taxi-ops-summary-analysis-${date}.png`);
   };
   document.getElementById('historyBulkActualBtn').onclick = ()=>{
     openBulkActualDistModal(st.entries, date, async ()=>{
