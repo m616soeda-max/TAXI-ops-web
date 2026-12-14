@@ -2,7 +2,7 @@
 <html lang="ja">
 <head>
 <meta charset="UTF-8">
-<meta name="taxiops-build" content="20261214279">
+<meta name="taxiops-build" content="20261214280">
 <script src="capacitor.js"></script>
 <meta name="referrer" content="no-referrer">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
@@ -6050,6 +6050,50 @@ async function autoApplyPaperDist(entriesRef, shiftDate, persistAndRerender){
   }catch(e){}
 }
 
+
+async function autoBackfillPaperDist(){
+  const pass=localStorage.getItem('taxiintel-pass'); if(!pass) return;
+  const prefix=LS_PREFIX+'shift:'; const dates=[];
+  for(let i=0;i<localStorage.length;i++){const k=localStorage.key(i); if(k&&k.startsWith(prefix)) dates.push(k.slice(prefix.length));}
+  if(!dates.length) return;
+  try{
+    const res=await fetch('https://raw.githubusercontent.com/m616soeda-max/TAXI-ops-web/main/master.enc.json',{cache:'no-cache'});
+    if(!res.ok) return;
+    const env=await res.json();
+    const b64=b=>{const bin=atob(b),u=new Uint8Array(bin.length);for(let i=0;i<bin.length;i++)u[i]=bin.charCodeAt(i);return u;};
+    const km=await crypto.subtle.importKey('raw',new TextEncoder().encode(pass),'PBKDF2',false,['deriveKey']);
+    const key=await crypto.subtle.deriveKey({name:'PBKDF2',salt:b64(env.salt),iterations:env.iter||600000,hash:'SHA-256'},km,{name:'AES-GCM',length:256},false,['decrypt']);
+    const plain=await crypto.subtle.decrypt({name:'AES-GCM',iv:b64(env.iv)},key,b64(env.data));
+    let bytes=new Uint8Array(plain);
+    if(env.gz) bytes=new Uint8Array(await new Response(new Blob([bytes]).stream().pipeThrough(new DecompressionStream('gzip'))).arrayBuffer());
+    const payload=JSON.parse(new TextDecoder().decode(bytes));
+    const bySerial={};
+    (payload.rows||[]).forEach(r=>{ if(!r) return; const k=Math.round(r[0]); (bySerial[k]=bySerial[k]||[]).push(r); });
+    Object.values(bySerial).forEach(a=>a.sort((x,y)=>x[1]-y[1]));
+    const EX=['キャンセル','B空転','障割','定額負け'];
+    let days=0, rides=0;
+    dates.forEach(date=>{
+      let st; try{ st=JSON.parse(localStorage.getItem(prefix+date)); }catch(e){ return; }
+      if(!st || !Array.isArray(st.entries)) return;
+      const groups=[]; [...st.entries].sort((a,b)=>a.time-b.time).filter(e=>!EX.includes(e.pay)).forEach(e=>{const g=groups.length?groups[groups.length-1]:null; if(g&&Math.abs(g[0].time-e.time)<1e-6)g.push(e); else groups.push([e]);});
+      if(!groups.length || groups.every(g=>g.some(e=>e.paperDist!=null))) return;
+      const m=/^(\d{4})-(\d{2})-(\d{2})$/.exec(date); if(!m) return;
+      const serial=Math.round((Date.UTC(+m[1],+m[2]-1,+m[3])-Date.UTC(1899,11,30))/86400000);
+      const rows=bySerial[serial]||[];
+      if(rows.length!==groups.length) return;
+      let applied=0;
+      groups.forEach((g,i)=>{ const v=parseFloat(rows[i][5]); if(isNaN(v))return; const t=g.find(e=>e.actualDist!=null)||g[0];
+        if(!('autoActualDist' in t)){t.autoActualDist=(t.actualDist!=null?t.actualDist:null); t.autoActualGps=!!t.actualGps;}
+        g.forEach(x=>{if(x!==t)delete x.paperDist;}); t.paperDist=v; t.actualDist=v; delete t.actualGps;
+        g.forEach(x=>{if(x!==t)x.actualDist=null;}); applied++; });
+      if(applied){ try{ localStorage.setItem(prefix+date, JSON.stringify(st)); }catch(e){}
+        if(state.shiftDate===date){ state.entries=st.entries; }
+        days++; rides+=applied; }
+    });
+    if(days){ toast('過去の出番の紙の実車距離を'+days+'日分・'+rides+'件補完しました',5000); render(); }
+  }catch(e){}
+}
+
 function openBulkActualDistModal(entriesRef, shiftDate, persistAndRerender){
   const EX = ['キャンセル','B空転','障割','定額負け'];
   const sortedAll = [...entriesRef].sort((a,b)=>a.time-b.time);
@@ -9476,6 +9520,7 @@ function trackButtonRowHTML(btnId){
   diagLog('boot',(window.__TAXIOPS?('build '+window.__TAXIOPS.build):''));
   document.addEventListener('visibilitychange', ()=>{ diagLog(document.hidden?'hid':'vis'); });
   setTimeout(()=>{ taxiopsRunCheck('boot'); }, 4000);
+  setTimeout(()=>{ autoBackfillPaperDist(); }, 2500);
   document.addEventListener('visibilitychange', ()=>{
     if(!document.hidden && Date.now()-(window.__lastUpdateCheck||0) > 3600*1000) taxiopsRunCheck(false);
   });
