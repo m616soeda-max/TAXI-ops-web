@@ -2,7 +2,7 @@
 <html lang="ja">
 <head>
 <meta charset="UTF-8">
-<meta name="taxiops-build" content="20261214291">
+<meta name="taxiops-build" content="20261214292">
 <script src="capacitor.js"></script>
 <meta name="referrer" content="no-referrer">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
@@ -957,7 +957,7 @@
   .footer-row{display:flex;gap:8px;margin-top:2px;}
   /* 出動中画面: 画面の高さいっぱいに使って、上の詰まりと下の余白を解消する */
   .wrap{min-height:calc(100vh - 12px);min-height:calc(100dvh - 12px);box-sizing:border-box;display:flex;flex-direction:column;}
-  .header{padding:5px 2px 4px;}
+  .header{padding:5px 2px 8px;}
   #mainView{flex:1;flex-direction:column;}
   #mainView>.meter{padding:8px 12px 7px;margin-bottom:5px;}
   #mainView>.meter .meter-sub2{gap:7px 8px;margin-top:6px;padding-top:6px;}
@@ -968,7 +968,7 @@
   #mainView>.add-card #typeChips .chip-row, #mainView>.add-card #payChips .chip-row{margin-bottom:5px !important;}
   /* 低い画面（1画面に収める）: 出動中画面だけを詰める */
   @media (max-height:740px){
-    .header{padding:3px 2px 2px;}
+    .header{padding:3px 2px 6px;}
     #mainView>.meter{padding:6px 12px 5px;margin-bottom:4px;}
     #mainView .meter-digit{font-size:17px;}
     #mainView .meter-target-caption{margin-top:0;}
@@ -995,7 +995,7 @@
     #mainView>.add-card{padding:4px 10px;}
     #mainView>.add-card .field label{line-height:1.2;}
     #mainView #evBar{margin:0 0 2px !important;}
-    .header{padding:2px 2px 1px;}
+    .header{padding:2px 2px 5px;}
     #mainView>.add-card .chip-row{margin-bottom:2px;}
     #mainView>.add-card #typeChips .chip-row, #mainView>.add-card #payChips .chip-row{margin-bottom:2px !important;}
     #mainView>.add-card input[type=text], #mainView>.add-card select{height:34px;}
