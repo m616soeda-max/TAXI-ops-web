@@ -2,7 +2,7 @@
 <html lang="ja">
 <head>
 <meta charset="UTF-8">
-<meta name="taxiops-build" content="20261214280">
+<meta name="taxiops-build" content="20261214281">
 <script src="capacitor.js"></script>
 <meta name="referrer" content="no-referrer">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
@@ -6090,7 +6090,7 @@ async function autoBackfillPaperDist(){
         if(state.shiftDate===date){ state.entries=st.entries; }
         days++; rides+=applied; }
     });
-    if(days){ toast('過去の出番の紙の実車距離を'+days+'日分・'+rides+'件補完しました',5000); render(); }
+    if(days){ toast('過去の出番の紙の実車距離を'+days+'日分・'+rides+'件補完しました',5000); render(); } else if(!localStorage.getItem(LS_PREFIX+'backfillChecked280')){ toast('過去の出番を確認しました。紙の実車距離の漏れはありません',5000); } try{ localStorage.setItem(LS_PREFIX+'backfillChecked280','1'); }catch(e){}
   }catch(e){}
 }
 
