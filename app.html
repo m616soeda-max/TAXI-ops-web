@@ -2,7 +2,7 @@
 <html lang="ja">
 <head>
 <meta charset="UTF-8">
-<meta name="taxiops-build" content="20261214285">
+<meta name="taxiops-build" content="20261214286">
 <script src="capacitor.js"></script>
 <meta name="referrer" content="no-referrer">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
@@ -9479,7 +9479,7 @@ function trackButtonRowHTML(btnId){
   document.getElementById('trackBtn').onclick = ()=>openTrackViewer();
   document.getElementById('poolBtn').onclick = ()=>openPool();
   document.getElementById('demandBtn').onclick = ()=>openDemand();
-  document.getElementById('dateLabel').onclick = ()=>{ if(previewMode) showConfirm('確認モードを終了しますか?(入力した内容は消えます。保存されていません)', exitPreview); };
+  document.getElementById('dateLabel').onclick = ()=>{ if(previewMode) exitPreview(); };
   spotSeedOnce();
   const resumed = await tryResume();
   render();
