@@ -2,7 +2,7 @@
 <html lang="ja">
 <head>
 <meta charset="UTF-8">
-<meta name="taxiops-build" content="20261214277">
+<meta name="taxiops-build" content="20261214278">
 <script src="capacitor.js"></script>
 <meta name="referrer" content="no-referrer">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
@@ -6017,6 +6017,39 @@ function paperNote(e){      // 紙の日報の実車距離(比較用)と、実�
   const d = (a!=null) ? (a - e.paperDist) : null;
   return '紙'+e.paperDist+'km'+(d!==null ? '(自動'+a+'km・差'+(d>=0?'+':'')+d.toFixed(1)+'km)' : '(自動値なし)');
 }
+
+const _autoPaperTried = new Set();
+async function autoApplyPaperDist(entriesRef, shiftDate, persistAndRerender){
+  if(!shiftDate || _autoPaperTried.has(shiftDate)) return;
+  const EX=['キャンセル','B空転','障割','定額負け'];
+  const groups=[]; [...entriesRef].sort((a,b)=>a.time-b.time).filter(e=>!EX.includes(e.pay)).forEach(e=>{const g=groups.length?groups[groups.length-1]:null; if(g&&Math.abs(g[0].time-e.time)<1e-6)g.push(e); else groups.push([e]);});
+  if(!groups.length || groups.every(g=>g.some(e=>e.paperDist!=null))) return;
+  const pass=localStorage.getItem('taxiintel-pass'); if(!pass) return;
+  _autoPaperTried.add(shiftDate);
+  try{
+    const res=await fetch('https://raw.githubusercontent.com/m616soeda-max/TAXI-ops-web/main/master.enc.json',{cache:'no-cache'});
+    if(!res.ok) return;
+    const env=await res.json();
+    const b64=b=>{const bin=atob(b),u=new Uint8Array(bin.length);for(let i=0;i<bin.length;i++)u[i]=bin.charCodeAt(i);return u;};
+    const km=await crypto.subtle.importKey('raw',new TextEncoder().encode(pass),'PBKDF2',false,['deriveKey']);
+    const key=await crypto.subtle.deriveKey({name:'PBKDF2',salt:b64(env.salt),iterations:env.iter||600000,hash:'SHA-256'},km,{name:'AES-GCM',length:256},false,['decrypt']);
+    const plain=await crypto.subtle.decrypt({name:'AES-GCM',iv:b64(env.iv)},key,b64(env.data));
+    let bytes=new Uint8Array(plain);
+    if(env.gz) bytes=new Uint8Array(await new Response(new Blob([bytes]).stream().pipeThrough(new DecompressionStream('gzip'))).arrayBuffer());
+    const payload=JSON.parse(new TextDecoder().decode(bytes));
+    const m=/^(\d{4})-(\d{2})-(\d{2})$/.exec(shiftDate); if(!m) return;
+    const serial=Math.round((Date.UTC(+m[1],+m[2]-1,+m[3])-Date.UTC(1899,11,30))/86400000);
+    const rows=(payload.rows||[]).filter(r=>r&&Math.round(r[0])===serial).sort((a,b)=>a[1]-b[1]);
+    if(rows.length!==groups.length) return;
+    let applied=0;
+    groups.forEach((g,i)=>{ const v=parseFloat(rows[i][5]); if(isNaN(v))return; const t=g.find(e=>e.actualDist!=null)||g[0];
+      if(!('autoActualDist' in t)){t.autoActualDist=(t.actualDist!=null?t.actualDist:null); t.autoActualGps=!!t.actualGps;}
+      g.forEach(x=>{if(x!==t)delete x.paperDist;}); t.paperDist=v; t.actualDist=v; delete t.actualGps;
+      g.forEach(x=>{if(x!==t)x.actualDist=null;}); applied++; });
+    if(applied){ summaryDone.bulk=true; await persistAndRerender(); toast('紙の実車距離をマスターから自動で'+applied+'件反映しました',4000); }
+  }catch(e){}
+}
+
 function openBulkActualDistModal(entriesRef, shiftDate, persistAndRerender){
   const EX = ['キャンセル','B空転','障割','定額負け'];
   const sortedAll = [...entriesRef].sort((a,b)=>a.time-b.time);
@@ -6375,6 +6408,7 @@ function renderSummary(){
     </div>
   `;
   sumFitTop();
+  autoApplyPaperDist(state.entries, state.shiftDate, async ()=>{ await saveState(); render(); });
   const editMonthCumBtnEl = document.getElementById('editMonthCumBtn');
   if(editMonthCumBtnEl) editMonthCumBtnEl.onclick = openEditMonthRevenueModal;
   const editMonthTargetBtnEl = document.getElementById('editMonthTargetBtn');
