@@ -2,7 +2,7 @@
 <html lang="ja">
 <head>
 <meta charset="UTF-8">
-<meta name="taxiops-build" content="20261214294">
+<meta name="taxiops-build" content="20261214295">
 <script src="capacitor.js"></script>
 <meta name="referrer" content="no-referrer">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
@@ -977,7 +977,7 @@
     #mainView>.meter .meter-sub2{gap:3px 8px;margin-top:3px;padding-top:4px;}
     #mainView #evBar{margin:0 0 3px !important;}
     #mainView>.add-card{padding:5px 10px;}
-    #mainView>.add-card .chip-row .chip{height:34px;}
+    #mainView>.add-card .chip-row .chip{height:30px;}
     #mainView>.meter>div:first-child{line-height:1.25;}
     #mainView>.meter .meter-row3{margin-top:0;}
     #mainView .meter-label{line-height:1.15;}
@@ -985,7 +985,7 @@
     #mainView>.add-card #payChips{margin-top:3px !important;}
     #mainView>.add-card .add-row2{margin-top:3px !important;}
     #mainView>.meter>div:last-child button{height:34px;padding-top:0 !important;padding-bottom:0 !important;}
-    #mainView>.add-card #addBtn, #mainView>.add-card #thanksToggle, #mainView>.add-card #checkHubBtn2, #mainView>.add-card #spotBtn2, #mainView>.add-card #boardBtn2{height:34px !important;}
+    #mainView>.add-card #addBtn, #mainView>.add-card #thanksToggle, #mainView>.add-card #checkHubBtn2, #mainView>.add-card #spotBtn2, #mainView>.add-card #boardBtn2{height:30px !important;}
     #mainView>.meter{padding:5px 12px 4px;}
     #mainView .meter-digit{font-size:16px;}
     #mainView .meter-sub b{font-size:15.5px;}
@@ -998,7 +998,7 @@
     .header{padding:2px 2px 5px;}
     #mainView>.add-card .chip-row{margin-bottom:2px;}
     #mainView>.add-card #typeChips .chip-row, #mainView>.add-card #payChips .chip-row{margin-bottom:2px !important;}
-    #mainView>.add-card input[type=text], #mainView>.add-card select{height:34px;}
+    #mainView>.add-card input[type=text], #mainView>.add-card select{height:32px;}
     #mainView #evBar .btn-ghost{height:34px !important;}
     #mainView .meter-sub2 b{font-size:11px;}
     #mainView>.add-card .add-row2{margin-top:2px;}
@@ -5333,6 +5333,10 @@ function renderMain(){
           <input type="text" id="tollInput" placeholder="0" inputmode="none">
         </div>
       </div>
+      <div class="add-row add-row2" style="margin-top:5px;">
+        <div class="chip" id="shareToClaudeBtn" style="flex:1 1 0;height:30px;font-size:11px;margin:0;font-weight:700;">📤 日報を共有</div>
+        <div class="chip" id="nextWhereBtn" style="flex:1 1 0;height:30px;font-size:11px;margin:0;font-weight:700;">🧭 次どこ？</div>
+      </div>
       <div id="typeChips"></div>
       <div id="payChips" style="margin-top:6px;"></div>
       <div id="bkRow" style="display:none;margin-top:4px;align-items:center;gap:6px;">
@@ -5404,10 +5408,6 @@ function renderMain(){
     <div id="moreMenu" class="more-sheet ${moreMenuOpen?'open':''}">
       <div class="more-sheet-inner">
         <div class="more-sheet-title"><span>その他のメニュー</span><button class="btn-ghost" id="moreCloseBtn" style="padding:4px 12px;">✕</button></div>
-    <div class="footer-row">
-      <button class="btn-ghost" id="shareToClaudeBtn" style="font-weight:700;">📤 Museへ今の日報を共有</button>
-      <button class="btn-ghost" id="nextWhereBtn" style="font-weight:700;">🧭 次どこ？</button>
-    </div>
     <div class="footer-row">
       <button class="btn-ghost" id="resetBtn">乗務終了・まとめを見る</button>
       <button class="btn-ghost" id="dayEditBtn">✏️ 今日のデータを修正</button>
