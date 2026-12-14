@@ -2,7 +2,7 @@
 <html lang="ja">
 <head>
 <meta charset="UTF-8">
-<meta name="taxiops-build" content="20261214284">
+<meta name="taxiops-build" content="20261214285">
 <script src="capacitor.js"></script>
 <meta name="referrer" content="no-referrer">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
@@ -1031,7 +1031,7 @@
   .confirm-ok{background:var(--red);color:#fff;}
 
   /* distance keypad */
-  .kp-box{background:var(--card2);border:1px solid var(--border);border-radius:14px;padding:14px 14px 16px;max-width:300px;width:100%;}
+  .kp-box{-webkit-user-select:none;user-select:none;-webkit-touch-callout:none;background:var(--card2);border:1px solid var(--border);border-radius:14px;padding:14px 14px 16px;max-width:300px;width:100%;}
   .kp-title{font-size:11px;font-weight:700;color:var(--muted);text-align:center;margin-bottom:8px;}
   .kp-display{
     font-family:'PT Mono',monospace;font-size:26px;font-weight:700;color:var(--amber);
@@ -4296,7 +4296,7 @@ function renderSetup(){
     setupDefaultsApplied = true;
   }
   document.getElementById('setupView').innerHTML = `
-    <div class="setup-card" style="flex:1 1 auto;display:flex;flex-direction:column;justify-content:space-between;">
+    <div class="setup-card" style="flex:1 1 auto;display:flex;flex-direction:column;justify-content:flex-start;gap:16px;">
       <p class="setup-hint" style="font-size:12px;line-height:1.5;margin-bottom:8px;">出番日と出庫時刻を入れて「出庫」を押します。<br>時刻は0730の形式です(24時超は2510)。<br>GO順位は必須です(入れないと出庫できません)。天気は任意です。</p>
       <div class="field" style="text-align:left;">
         <label>出番日</label>
@@ -4304,18 +4304,18 @@ function renderSetup(){
       </div>
       <div class="field" style="text-align:left;">
         <label>出庫時刻</label>
-        <input type="text" id="depInput" placeholder="0730" value="${fmtTime(DEFAULT_START_TIME).replace(':','')}" inputmode="numeric" enterkeyhint="done" onfocus="this.select()">
+        <input type="text" id="depInput" placeholder="0730" value="${fmtTime(DEFAULT_START_TIME).replace(':','')}" inputmode="numeric" enterkeyhint="done">
       </div>
       <div style="display:flex;gap:8px;margin-bottom:10px;">
-        <div id="rankTapArea" style="flex:1;cursor:pointer;background:var(--card2);border:1px solid var(--border);border-radius:8px;padding:8px 10px;text-align:left;">
+        <div id="rankTapArea" style="flex:1;cursor:pointer;background:var(--card2);border:1px solid var(--border);border-radius:8px;padding:16px 12px;text-align:left;">
           ${renderRankHTML()}
         </div>
-        <div id="renpaiTapArea" style="flex:1;cursor:pointer;background:var(--card2);border:1px solid var(--border);border-radius:8px;padding:8px 10px;text-align:left;">
+        <div id="renpaiTapArea" style="flex:1;cursor:pointer;background:var(--card2);border:1px solid var(--border);border-radius:8px;padding:16px 12px;text-align:left;">
           ${renderRenpaiHTML()}
         </div>
       </div>
       <div style="margin-bottom:14px;">
-        <div id="weatherTapArea" style="cursor:pointer;background:var(--card2);border:1px solid var(--border);border-radius:8px;padding:8px 10px;text-align:left;">
+        <div id="weatherTapArea" style="cursor:pointer;background:var(--card2);border:1px solid var(--border);border-radius:8px;padding:16px 12px;text-align:left;">
           ${renderWeatherHTML()}
         </div>
       </div>
