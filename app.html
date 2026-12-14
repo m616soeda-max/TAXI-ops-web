@@ -2,7 +2,7 @@
 <html lang="ja">
 <head>
 <meta charset="UTF-8">
-<meta name="taxiops-build" content="20261214287">
+<meta name="taxiops-build" content="20261214288">
 <script src="capacitor.js"></script>
 <meta name="referrer" content="no-referrer">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
@@ -1305,7 +1305,6 @@ body #evBar button.ev-on:not(#restBtn){
       <div id="themePickerPanel" style="display:none;position:absolute;top:calc(100% + 6px);left:0;z-index:30;background:var(--card);border:1px solid var(--border);border-radius:12px;padding:10px;box-shadow:0 10px 28px -8px rgba(0,0,0,.35);grid-template-columns:repeat(3,1fr);gap:10px;width:130px;"></div>
     </div>
     <button id="trackBtn" title="走行軌跡" style="background:none;border:1px solid var(--border);border-radius:7px;padding:3px 4px;font-size:13px;line-height:1;cursor:pointer;align-self:center;">📍</button>
-    <button id="poolBtn" title="羽田プール" style="background:none;border:1px solid var(--border);border-radius:7px;padding:3px 4px;font-size:13px;line-height:1;cursor:pointer;align-self:center;">🅿️</button>
     <button id="demandBtn" title="需要マップ" style="background:none;border:1px solid var(--border);border-radius:7px;padding:3px 4px;font-size:13px;line-height:1;cursor:pointer;align-self:center;">🗺️</button>
     <div class="sub" id="dateLabel"></div>
   </div>
@@ -9478,7 +9477,6 @@ function trackButtonRowHTML(btnId){
     else applyTheme('amber');
   }catch(e){ applyTheme('amber'); }
   document.getElementById('trackBtn').onclick = ()=>openTrackViewer();
-  document.getElementById('poolBtn').onclick = ()=>openPool();
   document.getElementById('demandBtn').onclick = ()=>openDemand();
   document.getElementById('dateLabel').onclick = ()=>{ if(previewMode) exitPreview(); };
   spotSeedOnce();
