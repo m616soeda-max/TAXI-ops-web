@@ -2,7 +2,7 @@
 <html lang="ja">
 <head>
 <meta charset="UTF-8">
-<meta name="taxiops-build" content="20261214278">
+<meta name="taxiops-build" content="20261214279">
 <script src="capacitor.js"></script>
 <meta name="referrer" content="no-referrer">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
@@ -6018,14 +6018,14 @@ function paperNote(e){      // 紙の日報の実車距離(比較用)と、実�
   return '紙'+e.paperDist+'km'+(d!==null ? '(自動'+a+'km・差'+(d>=0?'+':'')+d.toFixed(1)+'km)' : '(自動値なし)');
 }
 
-const _autoPaperTried = new Set();
+const _autoPaperTried = new Map();
 async function autoApplyPaperDist(entriesRef, shiftDate, persistAndRerender){
-  if(!shiftDate || _autoPaperTried.has(shiftDate)) return;
+  if(!shiftDate || (Date.now()-(_autoPaperTried.get(shiftDate)||0) < 60000)) return;
   const EX=['キャンセル','B空転','障割','定額負け'];
   const groups=[]; [...entriesRef].sort((a,b)=>a.time-b.time).filter(e=>!EX.includes(e.pay)).forEach(e=>{const g=groups.length?groups[groups.length-1]:null; if(g&&Math.abs(g[0].time-e.time)<1e-6)g.push(e); else groups.push([e]);});
   if(!groups.length || groups.every(g=>g.some(e=>e.paperDist!=null))) return;
   const pass=localStorage.getItem('taxiintel-pass'); if(!pass) return;
-  _autoPaperTried.add(shiftDate);
+  _autoPaperTried.set(shiftDate, Date.now());
   try{
     const res=await fetch('https://raw.githubusercontent.com/m616soeda-max/TAXI-ops-web/main/master.enc.json',{cache:'no-cache'});
     if(!res.ok) return;
