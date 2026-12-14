@@ -2,7 +2,7 @@
 <html lang="ja">
 <head>
 <meta charset="UTF-8">
-<meta name="taxiops-build" content="20261214276">
+<meta name="taxiops-build" content="20261214277">
 <script src="capacitor.js"></script>
 <meta name="referrer" content="no-referrer">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
@@ -3585,7 +3585,7 @@ function renderHistoryDetail(date){
     captureAndShare('histAnalysisCaptureRoot', `taxi-ops-summary-analysis-${date}.png`);
   };
   document.getElementById('historyBulkActualBtn').onclick = ()=>{
-    openBulkActualDistModal(st.entries, async ()=>{
+    openBulkActualDistModal(st.entries, date, async ()=>{
       try{ localStorage.setItem(LS_PREFIX+'shift:'+date, JSON.stringify(st)); }catch(e){}
       if(state.shiftDate===date && state.depTime!==null){
         st.entries.forEach(se=>{
@@ -4950,7 +4950,7 @@ function openDayEditHub(){
     rank: openRankModal,
     rest: openRestModal,
     dist: openDistModal,
-    actual: ()=>openBulkActualDistModal(state.entries, async()=>{ await saveState(); render(); }),
+    actual: ()=>openBulkActualDistModal(state.entries, state.shiftDate, async()=>{ await saveState(); render(); }),
     check: ()=>openCheckHub(),
     ret: ()=>{
       const prefill = {
@@ -6017,7 +6017,7 @@ function paperNote(e){      // 紙の日報の実車距離(比較用)と、実�
   const d = (a!=null) ? (a - e.paperDist) : null;
   return '紙'+e.paperDist+'km'+(d!==null ? '(自動'+a+'km・差'+(d>=0?'+':'')+d.toFixed(1)+'km)' : '(自動値なし)');
 }
-function openBulkActualDistModal(entriesRef, persistAndRerender){
+function openBulkActualDistModal(entriesRef, shiftDate, persistAndRerender){
   const EX = ['キャンセル','B空転','障割','定額負け'];
   const sortedAll = [...entriesRef].sort((a,b)=>a.time-b.time);
   const filteredAll = sortedAll.filter(e=>!EX.includes(e.pay));
@@ -6049,6 +6049,7 @@ function openBulkActualDistModal(entriesRef, persistAndRerender){
       </div>
       <div id="bkSum" style="font-size:10.5px;color:var(--muted);text-align:left;margin:8px 0 10px;min-height:14px;"></div>
       <div class="confirm-actions">
+        <button class="confirm-cancel" id="bulkAdAuto">🔐 マスターから自動取得</button>
         <button class="confirm-cancel" id="bulkAdCancel">キャンセル</button>
         <button class="confirm-ok-amber" id="bulkAdOk" style="background:var(--amber);color:#1b1200;">保存(実車距離に採用)</button>
       </div>
@@ -6069,6 +6070,34 @@ function openBulkActualDistModal(entriesRef, persistAndRerender){
   };
   ta.addEventListener('input', upd); upd();
   ta.focus();
+
+  overlay.querySelector('#bulkAdAuto').onclick = async ()=>{
+    const btn = overlay.querySelector('#bulkAdAuto'); btn.disabled=true; btn.textContent='取得中…';
+    try{
+      const res = await fetch('https://raw.githubusercontent.com/m616soeda-max/TAXI-ops-web/main/master.enc.json',{cache:'no-cache'});
+      if(!res.ok) throw new Error('HTTP '+res.status);
+      const env = await res.json();
+      let pass = localStorage.getItem('taxiintel-pass');
+      if(!pass){ pass = prompt('INTELのパスフレーズを入力してください（初回のみ）'); if(!pass) throw new Error('キャンセル'); }
+      const b64=b=>{const bin=atob(b),u=new Uint8Array(bin.length);for(let i=0;i<bin.length;i++)u[i]=bin.charCodeAt(i);return u;};
+      const km=await crypto.subtle.importKey('raw',new TextEncoder().encode(pass),'PBKDF2',false,['deriveKey']);
+      const key=await crypto.subtle.deriveKey({name:'PBKDF2',salt:b64(env.salt),iterations:env.iter||600000,hash:'SHA-256'},km,{name:'AES-GCM',length:256},false,['decrypt']);
+      const plain=await crypto.subtle.decrypt({name:'AES-GCM',iv:b64(env.iv)},key,b64(env.data));
+      let bytes=new Uint8Array(plain);
+      if(env.gz){ bytes=new Uint8Array(await new Response(new Blob([bytes]).stream().pipeThrough(new DecompressionStream('gzip'))).arrayBuffer()); }
+      const payload=JSON.parse(new TextDecoder().decode(bytes));
+      try{ localStorage.setItem('taxiintel-pass',pass); }catch(e){}
+      const m=/^(\d{4})-(\d{2})-(\d{2})$/.exec(shiftDate||'');
+      if(!m) throw new Error('出番日が分かりません');
+      const serial=Math.round((Date.UTC(+m[1],+m[2]-1,+m[3])-Date.UTC(1899,11,30))/86400000);
+      const rows=(payload.rows||[]).filter(r=>r && Math.round(r[0])===serial).sort((a,b)=>a[1]-b[1]);
+      if(!rows.length) throw new Error('マスターにこの日のデータがまだありません（日報を共有して更新後に使えます）');
+      ta.value=rows.map(r=>r[5]).join('\n'); upd();
+      sum.textContent='マスターから'+rows.length+'件取得しました（この出番は'+N+'件）。内容を確認して保存してください。';
+      btn.textContent='🔐 マスターから自動取得';
+    }catch(e){ sum.textContent='自動取得できませんでした: '+e.message; btn.textContent='🔐 マスターから自動取得'; }
+    btn.disabled=false;
+  };
   overlay.querySelector('#bulkAdCancel').onclick = ()=> overlay.remove();
   const save = async (adopt)=>{
     const lines = ta.value.split(/\r?\n/);
@@ -6368,7 +6397,7 @@ function renderSummary(){
   document.getElementById('summaryNextBtn').onclick = closeSummary;
   document.getElementById('summaryExportBtn').onclick = ()=>{ summaryDone.export=true; handleExport(); renderSummary(); };
   document.getElementById('summaryBulkActualBtn').onclick = ()=>{
-    summaryDone.bulk=true; openBulkActualDistModal(state.entries, async ()=>{
+    summaryDone.bulk=true; openBulkActualDistModal(state.entries, state.shiftDate, async ()=>{
       await saveState();
       render();
     });
