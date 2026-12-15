@@ -2,7 +2,7 @@
 <html lang="ja">
 <head>
 <meta charset="UTF-8">
-<meta name="taxiops-build" content="20261216301">
+<meta name="taxiops-build" content="20261216302">
 <script src="capacitor.js"></script>
 <meta name="referrer" content="no-referrer">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
@@ -4291,10 +4291,35 @@ function exitPreview(){
   state = {depTime:null, shiftDate:null, returnTime:null, entries:[], selType:'連配GO', selPay:'GOPay', goRank:null, renpaiStart:null, weather:null};
   render(); toast('確認モードを終了しました');
 }
+const SETUP_DRAFT_KEY = LS_PREFIX+'setup-draft';
+function saveSetupDraft(){   // 初期画面の入力途中で再描画・再読み込みされても消えないよう控える
+  try{
+    const dep=document.getElementById('depInput'), dt=document.getElementById('dateInput');
+    localStorage.setItem(SETUP_DRAFT_KEY, JSON.stringify({
+      date: dt ? dt.value : todayLocalStr(),
+      dep: dep ? dep.value : '',
+      goRank: state.goRank || null,
+      weather: state.weather || null,
+      renpaiStart: state.renpaiStart!=null ? state.renpaiStart : null
+    }));
+  }catch(e){}
+}
+function loadSetupDraft(){
+  try{
+    const d=JSON.parse(localStorage.getItem(SETUP_DRAFT_KEY)||'null');
+    if(!d || !d.date || d.date < todayLocalStr()) return null;   // 過去日の控えは使わない
+    return d;
+  }catch(e){ return null; }
+}
 function renderSetup(){
+  const draft = loadSetupDraft();
   // 連配開始の初期値を07:30に(最初の描画時のみ。以後にクリア・修正した値は上書きしない)
   if(!setupDefaultsApplied){
-    state.renpaiStart = DEFAULT_START_TIME;
+    state.renpaiStart = (draft && draft.renpaiStart!=null) ? draft.renpaiStart : DEFAULT_START_TIME;
+    if(draft){
+      if(!state.goRank && draft.goRank) state.goRank = draft.goRank;
+      if(!state.weather && draft.weather) state.weather = draft.weather;
+    }
     setupDefaultsApplied = true;
   }
   document.getElementById('setupView').innerHTML = `
@@ -4302,11 +4327,11 @@ function renderSetup(){
       <p class="setup-hint" style="font-size:12px;line-height:1.5;margin-bottom:8px;">出番日と出庫時刻を入れて「出庫」を押します。<br>時刻は0730の形式です(24時超は2510)。<br>GO順位は必須です(入れないと出庫できません)。天気は任意です。</p>
       <div class="field" style="text-align:left;">
         <label>出番日</label>
-        <input type="date" id="dateInput" value="${todayLocalStr()}">
+        <input type="date" id="dateInput" value="${draft&&draft.date?draft.date:todayLocalStr()}">
       </div>
       <div class="field" style="text-align:left;">
         <label>出庫時刻</label>
-        <input type="text" id="depInput" placeholder="0730" value="${fmtTime(DEFAULT_START_TIME).replace(':','')}" inputmode="numeric" enterkeyhint="done">
+        <input type="text" id="depInput" placeholder="0730" value="${draft&&draft.dep?draft.dep:fmtTime(DEFAULT_START_TIME).replace(':','')}" inputmode="numeric" enterkeyhint="done">
       </div>
       <div style="display:flex;gap:8px;margin-bottom:10px;">
         <div id="rankTapArea" style="flex:1;cursor:pointer;background:var(--card2);border:1px solid var(--border);border-radius:8px;padding:16px 12px;text-align:left;">
@@ -4397,7 +4422,8 @@ function renderSetup(){
     const t = parseTime(v);
     if(t===null){ toast('時刻の形式が正しくありません(例: 0730)'); return; }
     if(!state.goRank || state.goRank.rank==null || state.goRank.total==null){ toast('GOランキング(順位と何人中)を入れてください'); openRankModal(); return; }
-    skipDraftOnce = true; state.depTime = t; state.shiftDate = dateVal; state.entries = []; state.returnTime = null; state.evPu = state.evBd = state.evDr = null; state.rests = [];
+    skipDraftOnce = true; try{ localStorage.removeItem(SETUP_DRAFT_KEY); }catch(e){}
+    state.depTime = t; state.shiftDate = dateVal; state.entries = []; state.returnTime = null; state.evPu = state.evBd = state.evDr = null; state.rests = [];
     state.restRun = (()=>{ const q=String(dateVal).split('-'); return new Date(+q[0],+q[1]-1,+q[2]).getTime() + Math.round(t*60)*60000; })();   // 出庫と同時に休憩タイマー開始。開始は入力した出庫時刻(迎車が鳴らないときの鳴り待ち用。迎車・乗車を押すと終了、10分未満は自動で削除)
     trackDelete(dateVal); // 同じ日付で出番をやり直す場合は旧軌跡も消す
     setupDefaultsApplied = false; // 次回の開始前画面でまた7:30を初期値にする
@@ -4415,10 +4441,13 @@ function renderSetup(){
   };
   document.getElementById('depInput').addEventListener('input', (e)=>{      // 出庫時刻を入れたら、連配開始も同じ時刻にする(あとから連配開始だけ直すのは今までどおり)
     const t = parseTime(e.target.value);
-    if(t===null) return;
-    state.renpaiStart = t;
-    const ra = document.getElementById('renpaiTapArea'); if(ra) ra.innerHTML = renderRenpaiHTML();
+    if(t!==null){
+      state.renpaiStart = t;
+      const ra = document.getElementById('renpaiTapArea'); if(ra) ra.innerHTML = renderRenpaiHTML();
+    }
+    saveSetupDraft();
   });
+  document.getElementById('dateInput').addEventListener('change', saveSetupDraft);
   document.getElementById('depInput').addEventListener('keydown', (e)=>{
     if(e.key==='Enter'){ e.preventDefault(); e.target.blur(); }   // Enterで出庫にはしない(出庫は左のボタンだけ。キーボードを閉じるだけ)
   });
@@ -4816,6 +4845,7 @@ function openWeatherModal(){
     btn.onclick = async ()=>{
       state.weather = btn.dataset.w;
       overlay.remove();
+      saveSetupDraft();
       await saveState();
       render();
     };
@@ -4823,6 +4853,7 @@ function openWeatherModal(){
   overlay.querySelector('#weatherClear').onclick = async ()=>{
     state.weather = null;
     overlay.remove();
+    saveSetupDraft();
     await saveState();
     render();
   };
@@ -4876,6 +4907,7 @@ function openRankModal(){
       acceptRate: (pv!=='' && !isNaN(parseFloat(pv))) ? parseFloat(pv) : null
     };
     overlay.remove();
+    saveSetupDraft();
     await saveState();
     render();
   };
@@ -4968,6 +5000,7 @@ function openRenpaiModal(){
       if(t===null){ toast('時刻の形式が正しくありません(例: 0745)'); return; }
       state.renpaiStart = t;
     }
+    saveSetupDraft();
     await saveState();
     render();
   });
