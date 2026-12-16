@@ -2,7 +2,7 @@
 <html lang="ja">
 <head>
 <meta charset="UTF-8">
-<meta name="taxiops-build" content="20261216303">
+<meta name="taxiops-build" content="20261216304">
 <script src="capacitor.js"></script>
 <meta name="referrer" content="no-referrer">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
@@ -2075,7 +2075,7 @@ function openHelpModal(){
     det('⚙ 設定', p('「⋯」→「⚙ 設定」で、自分の営業所や運用に合わせて、次の値を変えられます。\n・時間帯別の目標(締めの時刻と目標額)と、帰庫までの目標\n・距離の目標(◯kmごとに◯円)\n・時間単価の色分け(赤にする未満、緑にする以上)\n・運賃帯(ミドル・ロングの下限)\n・休憩に数える最短(分)\n・回送まで・帰庫まで・連配のコアタイム(出庫からの時間)\n・出番の目印(名前と、表示する日の下1桁)\n保存すると画面を読み込み直します。「初期値に戻す」で、元の値に戻せます。月間目標は、ホーム画面の「月間目標 ✎」から月ごとに設定します。')),
     det('TAXI INTELとの連携', p('最初の画面(出庫の前)の「📊 INTEL」から開きます。データは暗号化マスターから自動で読み込まれます(初回だけパスフレーズ入力)。出番日でなくても、出庫を押さずに開けます。\n\nOPSの上に重ねて開くので、閉じるときは左上の「← Opsに戻る」を押します(端末の戻るボタンでも閉じます)。\n\nINTELはOPSと同じ保存場所で動くので、「Opsの月間目標との突き合わせ」で、OPSの目標額・予定出番数・確定累計をそのまま読みます。初回だけ通信でINTEL本体を取得し、以降は通信なしで開きます。')),
     det('バックアップ(いちばん大事)', p('・アプリをアンインストールすると、中のデータは消えます。入れ直す前に、必ず初期画面の「💾 全保存」で、ファイルに残してください。共有の画面で、Googleドライブやマイファイルなどの保存先を選びます。\n・戻すとき: 初期画面の「📥 全取込」。\n・設定も、全データに含まれます。\n・「⚙️管理」に橙の●が出たら、バックアップから2日半以上たっています。全保存か全取込をすると消えます。')),
-    det('更新', p('・新しい版は、アプリを開き直すと自動で入ります(「⋯」→「🔄 今すぐ更新を確認」でも確認できます)。\n・おかしくなったら「↩ 同梱版に戻す」。')),
+    det('更新', p('・新しい版は、アプリを開き直すと自動で入ります(「⋯」→「🔄 今すぐ更新を確認」でも確認できます)。\n・需要マップとINTELは、開くたびに新しい版を確認します。需要マップは開いてすぐなら自動で新しい版に切り替わり、INTELは「新しい版を適用」ボタンが出たら押してください。\n・おかしくなったら「↩ 同梱版に戻す」。')),
     det('困ったとき', p('・保存や共有ができない: 「🩺 保存機能の診断」を押して、出た画面の写真を送ってください。\n・位置が取れない: 端末の設定 → アプリ → TAXI OPS → 権限 → 位置情報を「アプリの使用中のみ許可」+「正確な位置情報を使用」オン。\n・軌跡が途切れる: 「最近使ったアプリ」から TAXI OPS を消さない。電池の設定を「制限なし」にする。\n・動画が見つからない: ギャラリーの「TAXI-OPS」アルバムを見てください。保存できなかったときは、保存先を選ぶ画面が出ます。')),
     det('権利・免責', p('・運賃や集計は参考値です。日報や会社の記録が正です。\n・「GO」「GOPay」などの名前は、各社の商標で、このアプリは各社とは関係がありません。\n・トンネルなどの補完は、OSRM(OpenStreetMapのデータによる経路検索 © OpenStreetMap contributors)で道路に沿った経路を取得しています。結果は推定で、実際の走行と少し違うことがあります。\n・地図は、国土地理院の地理院タイル(淡色地図)を使っています。住所は、国土地理院の逆ジオコーダーで取得しています。')),
   ].join('');
@@ -3686,8 +3686,8 @@ function ensureIntelOverlay(){
   document.getElementById('intelUpdateBtn').onclick=applyIntelUpdate;
   window.addEventListener('popstate',()=>{ if(intelEl.classList.contains('show')) intelHide(); });   // 端末の戻るボタンでも閉じる
 }
-async function intelBgCheck(){      // 10分あけて再確認する。開いている最中に新版が来たら「新しい版を適用」ボタンを出す
-  if(Date.now()-intelCheckedAt<10*60*1000) return; intelCheckedAt=Date.now();
+async function intelBgCheck(){      // 開くたびに再確認する(10分待ちだと公開直後に開き直しても旧版のままになる)。新版が来たら「新しい版を適用」ボタンを出す
+  intelCheckedAt=Date.now();
   try{
     const cached=await intelCacheGet(); const t=await intelFetchRemote();
     if(intelBuildOf(t)>intelBuildOf(cached)){
@@ -3785,7 +3785,7 @@ async function openPool(fromRetry){
 /* ---------- 需要マップ(公開リポの demand.html をOpsの中から開く。プールと同じ方式) ---------- */
 const DEMAND_URL = 'https://raw.githubusercontent.com/m616soeda-max/TAXI-ops-web/main/demand.html';
 const DEMAND_CACHE = 'taxiops-demand';
-let demandEl=null, demandFrame=null, demandMounted=false, demandStale=false, demandCheckedAt=0, demandHistPushed=false;
+let demandEl=null, demandFrame=null, demandMounted=false, demandStale=false, demandCheckedAt=0, demandHistPushed=false, demandOpenedAt=0;
 function demandBuildOf(t){ const m=/name="taxidemand-build"\s+content="(\d+)"/.exec(t||''); return m?parseInt(m[1],10):0; }
 async function demandCacheGet(){ try{ if(!window.caches) return null; const c=await caches.open(DEMAND_CACHE); const r=await c.match('demand.html'); return r?await r.text():null; }catch(e){ return null; } }
 async function demandCachePut(t){ try{ if(!window.caches) return; const c=await caches.open(DEMAND_CACHE); await c.put('demand.html', new Response(t,{headers:{'Content-Type':'text/html; charset=utf-8'}})); }catch(e){} }
@@ -3832,18 +3832,22 @@ function ensureDemandOverlay(){
   document.getElementById('demandUpdateBtn').onclick=applyDemandUpdate;
   window.addEventListener('popstate',()=>{ if(demandEl.classList.contains('show')) demandHide(); });
 }
-async function demandBgCheck(){      // 10分あけて再確認する。開いている最中に新版が来たら「新しい版を適用」ボタンを出す
-  if(Date.now()-demandCheckedAt<10*60*1000) return; demandCheckedAt=Date.now();
+async function demandBgCheck(){      // 開くたびに再確認する(10分待ちだと公開直後に開き直しても旧版のままになる)
+  demandCheckedAt=Date.now();
   try{
     const cached=await demandCacheGet(); const t=await demandFetchRemote();
     if(demandBuildOf(t)>demandBuildOf(cached)){
       await demandCachePut(t); demandStale=true;
-      if(demandEl && demandEl.classList.contains('show') && demandMounted){ demandShowUpdateBtn(true); toast('需要マップの新しい版があります。「新しい版を適用」で今すぐ更新できます', 5000); }
+      if(demandEl && demandEl.classList.contains('show') && demandMounted){
+        if(Date.now()-demandOpenedAt<8000){ demandMount(t); toast('需要マップを新しい版に更新しました'); }   // 開いてすぐなら自動で切り替える(見ている最中の地図は動かさない)
+        else { demandShowUpdateBtn(true); toast('需要マップの新しい版があります。「新しい版を適用」で今すぐ更新できます', 5000); }
+      }
       else toast('需要マップの新しい版を取得しました。次に開いたときに反映されます');
     }
   }catch(e){}
 }
 async function openDemand(fromRetry){
+  demandOpenedAt=Date.now();
   ensureDemandOverlay();
   demandEl.classList.add('show'); document.body.classList.add('demand-open');
   if(!fromRetry || !demandHistPushed){ try{ history.pushState({demand:1},''); demandHistPushed=true; }catch(e){} }
