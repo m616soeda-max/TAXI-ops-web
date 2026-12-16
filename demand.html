@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
-<meta name="taxidemand-build" content="2026121301">
+<meta name="taxidemand-build" content="2026121601">
 <title>需要マップ</title>
 <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css">
 <style>
@@ -46,9 +46,10 @@
     <button data-f="ryotei"><span class="dot" style="background:#e07840"></span>料亭</button>
     <button data-f="venue"><span class="dot" style="background:#b07fe8"></span>会場</button>
     <button data-f="station"><span class="dot" style="background:#5b84c4"></span>到着駅</button>
+    <button id="nightBtn" class="on"><span class="dot" style="background:#243b8f"></span>夜流し</button>
   </div>
   <div class="mapwrap"><div id="map"></div><button id="locBtn">◎ 現在地</button><button id="nearBtn">📋 近い順</button><div id="nearPanel"><div style="display:flex;justify-content:space-between;align-items:center;padding:2px 0 4px;"><div style="font-weight:700;font-size:13.5px;">近い順 <span id="nearCount" style="font-size:11px;color:#a9c2d2;font-weight:400;"></span></div><button id="nearClose" style="padding:5px 12px;border-radius:8px;border:1px solid #2b4a61;background:#122f45;color:#cfe2ee;font-size:12px;font-weight:700;cursor:pointer;">✕</button></div><div id="nearList"></div></div></div>
-  <div class="foot">「⏰ 今だけ」は、閉店・終電到着・本日の終演が1時間以内に迫ったピンだけを表示します。会場の「本日 終演」は出番日の夕方にMuseが書き込みます。開くとGPSで現在地を中心に表示します（取れない場合は全体表示）。ピンをタップすると詳細とナビボタンが出ます。「📋 近い順」で、表示中のピンを現在地から近い順の一覧にできます。</div>
+  <div class="foot">「⏰ 今だけ」は、閉店・終電到着・本日の終演が1時間以内に迫ったピンだけを表示します。会場の「本日 終演」は出番日の夕方にMuseが書き込みます。開くとGPSで現在地を中心に表示します（取れない場合は全体表示）。ピンをタップすると詳細とナビボタンが出ます。「📋 近い順」で、表示中のピンを現在地から近い順の一覧にできます。「夜流し」はKnow-how TaxiのGoogleマイマップ「02.流し経路-夜-繁華街」をその場で読み込んで重ねます（紺線＝流し経路、赤点＝重点場所）。</div>
 </div>
 <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
 <script>
@@ -834,9 +835,45 @@ document.getElementById('nearBtn').onclick = () => {
   renderNear();
 };
 document.getElementById('nearClose').onclick = () => { nearPanel.style.display = 'none'; };
-document.querySelectorAll('.chips button').forEach(b => {
+
+/* 夜流し経路: Googleマイマップ(Know-how Taxi)をその場で読み込んで重ねる。データは複製せず、元のKMLを都度取得する */
+const NIGHT_KML_URL='https://www.google.com/maps/d/kml?mid=1O6IDGajORcC8q0aG4ouM3axVL426dW8&forcekml=1';
+const nightLayer=L.layerGroup().addTo(map);
+let nightOn=true;
+function escHtml(x){return String(x||'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));}
+function parseCoords(txt){return (txt||'').trim().split(/\s+/).map(v=>{const a=v.split(',');return [parseFloat(a[1]),parseFloat(a[0])];}).filter(v=>isFinite(v[0])&&isFinite(v[1]));}
+async function loadNightRoutes(){
+  try{
+    const res=await fetch(NIGHT_KML_URL,{cache:'no-cache'}); if(!res.ok) throw new Error(res.status);
+    const xml=new DOMParser().parseFromString(await res.text(),'text/xml');
+    let nLine=0,nPoint=0;
+    xml.querySelectorAll('Folder').forEach(folder=>{
+      const layerName=folder.querySelector(':scope > name')?.textContent||'';
+      folder.querySelectorAll(':scope > Placemark').forEach(pm=>{
+        const name=pm.querySelector(':scope > name')?.textContent||layerName;
+        const popup=(lat,lon)=>'<div class="pk" style="color:#7ea2ff">夜流し経路</div><div class="pn">'+escHtml(name)+'</div><div>'+escHtml(layerName)+'</div><a class="navbtn" href="google.navigation:q='+lat.toFixed(5)+','+lon.toFixed(5)+'&mode=d">▶ 入口へナビ（Googleマップ）</a>';
+        const line=pm.querySelector('LineString > coordinates');
+        if(line){const pts=parseCoords(line.textContent); if(pts.length>1){L.polyline(pts,{color:'#243b8f',weight:5,opacity:.85}).addTo(nightLayer).bindPopup(popup(pts[0][0],pts[0][1])); nLine++;}}
+        const point=pm.querySelector('Point > coordinates');
+        if(point){const pts=parseCoords(point.textContent); if(pts.length){L.circleMarker(pts[0],{radius:6,color:'#ffffff',weight:1.4,fillColor:'#db4436',fillOpacity:.95}).addTo(nightLayer).bindPopup(popup(pts[0][0],pts[0][1])); nPoint++;}}
+        const poly=pm.querySelector('Polygon coordinates');
+        if(poly){const pts=parseCoords(poly.textContent); if(pts.length>2){L.polygon(pts,{color:'#db4436',weight:2,fillColor:'#db4436',fillOpacity:.18}).addTo(nightLayer).bindPopup(popup(pts[0][0],pts[0][1]));}}
+      });
+    });
+    const b=document.getElementById('nightBtn'); if(b) b.title='経路'+nLine+'本・重点'+nPoint+'件';
+  }catch(e){
+    const b=document.getElementById('nightBtn'); if(b){b.textContent='夜流し×'; b.title='読み込めませんでした';}
+  }
+}
+loadNightRoutes();
+document.getElementById('nightBtn').onclick=function(){
+  nightOn=!nightOn; this.classList.toggle('on',nightOn);
+  if(nightOn) nightLayer.addTo(map); else map.removeLayer(nightLayer);
+};
+
+document.querySelectorAll('.chips button[data-f]').forEach(b => {
   b.onclick = () => {
-    document.querySelectorAll('.chips button').forEach(x => x.classList.remove('on'));
+    document.querySelectorAll('.chips button[data-f]').forEach(x => x.classList.remove('on'));
     b.classList.add('on');
     applyFilter(b.dataset.f);
   };
