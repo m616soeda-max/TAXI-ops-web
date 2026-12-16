@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
-<meta name="taxidemand-build" content="2026121601">
+<meta name="taxidemand-build" content="2026121602">
 <title>需要マップ</title>
 <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css">
 <style>
@@ -738,7 +738,7 @@ const KIND = {
   venue:   {label:'大箱会場', color:'#b07fe8'},
   station: {label:'終電到着駅',  color:'#5b84c4'}
 };
-document.getElementById('upd').textContent = 'データ: ' + DEMAND_DATA.updatedAt;
+document.getElementById('upd').textContent = '需要データ更新: ' + DEMAND_DATA.updatedAt;
 const map = L.map('map', {zoomControl:false, attributionControl:true});
 L.control.zoom({position:'bottomright'}).addTo(map);
 L.tileLayer('https://tile.openstreetmap.org/{z}/{x}/{y}.png', {maxZoom:19, attribution:'© OpenStreetMap contributors'}).addTo(map);
