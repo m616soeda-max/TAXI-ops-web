@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
-<meta name="taxidemand-build" content="2026121708">
+<meta name="taxidemand-build" content="2026121709">
 <title>需要マップ</title>
 <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css">
 <style>
@@ -47,10 +47,8 @@
     <button data-f="venue"><span class="dot" style="background:#b07fe8"></span>会場</button>
     <button data-f="station"><span class="dot" style="background:#5b84c4"></span>到着駅</button>
     <button id="nightBtn" class="on"><span class="dot" style="background:#243b8f"></span>夜流し</button>
-    <button id="nokinBtn" class="on"><span class="dot" style="background:#e53935"></span>乗禁</button>
   </div>
   <div class="mapwrap"><div id="map"></div><button id="locBtn">◎ 現在地</button><button id="nearBtn">📋 近い順</button><div id="nearPanel"><div style="display:flex;justify-content:space-between;align-items:center;padding:2px 0 4px;"><div style="font-weight:700;font-size:13.5px;">近い順 <span id="nearCount" style="font-size:11px;color:#a9c2d2;font-weight:400;"></span></div><button id="nearClose" style="padding:5px 12px;border-radius:8px;border:1px solid #2b4a61;background:#122f45;color:#cfe2ee;font-size:12px;font-weight:700;cursor:pointer;">✕</button></div><div id="nearList"></div></div></div>
-  <div class="foot">「⏰ 今だけ」は、閉店・終電到着・本日の終演が1時間以内に迫ったピンだけを表示します。会場の「本日 終演」は出番日の夕方にMuseが書き込みます。開くとGPSで現在地を中心に表示します（取れない場合は全体表示）。ピンをタップすると詳細とナビボタンが出ます。「📋 近い順」で、表示中のピンを現在地から近い順の一覧にできます。「夜流し」はKnow-how TaxiのGoogleマイマップ「02.流し経路-夜-繁華街」をその場で読み込んで重ねます（紺線＝流し経路、赤点＝重点場所）。「乗禁」は銀座乗車禁止地区（平日22時〜翌1時、赤枠内は指定乗り場以外で乗車不可）と乗り場（赤丸1〜11号=優良、青丸13〜18号=無線。位置は概略）。</div>
 </div>
 <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
 <script>
@@ -870,30 +868,6 @@ loadNightRoutes();
 document.getElementById('nightBtn').onclick=function(){
   nightOn=!nightOn; this.classList.toggle('on',nightOn);
   if(nightOn) nightLayer.addTo(map); else map.removeLayer(nightLayer);
-};
-
-/* 銀座乗車禁止地区: 東京タクシーセンター街頭営業ハンドブック(令和7年8月)の規制範囲図に基づく概略 */
-const NOKIN_AREA=[[35.6748,139.7620],[35.6744,139.7640],[35.6738,139.7656],[35.6722,139.7662],[35.6706,139.7660],[35.6690,139.7654],[35.6674,139.7646],[35.6664,139.7636],[35.6660,139.7620],[35.6661,139.7598],[35.6663,139.7578],[35.6660,139.7569],[35.6668,139.7566],[35.6676,139.7574],[35.6694,139.7584],[35.6712,139.7596],[35.6730,139.7608],[35.6742,139.7614]];
-const NOKIN_STANDS=[
- [1,'優良',35.6683,139.7588,'銀座8-4先（御門通り）'],[2,'優良',35.6690,139.7595,'銀座8-3先（DKビル前）'],[3,'優良',35.6713,139.7648,'銀座5-2先（東急プラザ銀座前）'],
- [4,'優良',35.6738,139.7648,'有楽町2-2先（ニュートーキョー前）'],[5,'優良',35.6698,139.7588,'銀座6-1先（銀座コリドー通り）'],[6,'優良',35.6708,139.7658,'銀座4-3先（天賞堂前）'],
- [7,'優良',35.6688,139.7648,'銀座5-7先（ワシントン靴店前）'],[8,'優良',35.6668,139.7618,'銀座7-9先（銀座ヤマハホール前）'],[9,'優良',35.6668,139.7572,'新橋1-9先（野村證券前）'],
- [10,'優良',35.6688,139.7568,'新橋2-18先（キムラヤ前）'],[11,'優良',35.6702,139.7622,'銀座6-5先（銀座能楽堂前）'],
- [13,'無線',35.6708,139.7632,'銀座6-4先（玉泉堂前）'],[14,'無線',35.6686,139.7592,'銀座8-4先'],[15,'無線',35.6692,139.7608,'銀座7-4先（北海道放送前）'],
- [17,'無線',35.6674,139.7628,'銀座7-8先（銀座東海ビル前）'],[18,'無線',35.6666,139.7608,'銀座8-8先（資生堂パーラー前）']];
-const nokinLayer=L.layerGroup().addTo(map);
-L.polygon(NOKIN_AREA,{color:'#e53935',weight:2.5,dashArray:'7 5',fillColor:'#e53935',fillOpacity:.10}).addTo(nokinLayer)
- .bindPopup('<div class="pk" style="color:#e53935">銀座乗車禁止地区</div><div class="pn">平日22時〜翌1時</div><div>赤枠内は指定タクシー乗り場以外でお客様を乗せられません（土・日・祝日除く）。赤丸1〜11号=優良乗り場、青丸13〜18号=無線乗り場。</div>');
-NOKIN_STANDS.forEach(s=>{
-  const col=s[1]==='優良'?'#e53935':'#1565c0';
-  L.circleMarker([s[2],s[3]],{radius:9,color:'#ffffff',weight:1.6,fillColor:col,fillOpacity:.95}).addTo(nokinLayer)
-   .bindPopup('<div class="pk" style="color:'+col+'">銀座'+s[1]+'タクシー乗り場</div><div class="pn">'+s[0]+'号乗り場</div><div>'+s[4]+'<br>平日22時〜翌1時運用</div><a class="navbtn" href="google.navigation:q='+s[2].toFixed(5)+','+s[3].toFixed(5)+'&mode=d">▶ ここへナビ（Googleマップ）</a>');
-  L.marker([s[2],s[3]],{interactive:false,icon:L.divIcon({className:'',html:'<div style="color:#fff;font-size:10px;font-weight:700;text-align:center;line-height:18px;width:18px;height:18px;margin:-9px 0 0 -9px;">'+s[0]+'</div>',iconSize:[0,0]})}).addTo(nokinLayer);
-});
-let nokinOn=true;
-document.getElementById('nokinBtn').onclick=function(){
-  nokinOn=!nokinOn; this.classList.toggle('on',nokinOn);
-  if(nokinOn) nokinLayer.addTo(map); else map.removeLayer(nokinLayer);
 };
 
 document.querySelectorAll('.chips button[data-f]').forEach(b => {
