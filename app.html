@@ -2,7 +2,7 @@
 <html lang="ja">
 <head>
 <meta charset="UTF-8">
-<meta name="taxiops-build" content="20261216304">
+<meta name="taxiops-build" content="20261217305">
 <script src="capacitor.js"></script>
 <meta name="referrer" content="no-referrer">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
@@ -3805,6 +3805,7 @@ function demandShowMsg(text, retry){
 }
 function demandMount(html){
   demandFrame.srcdoc=html; demandFrame.style.display='block';
+  const dt=document.querySelector('#demandBar .t'); if(dt) dt.textContent='需要マップ build '+demandBuildOf(html);
   document.getElementById('demandMsg').style.display='none';
   demandMounted=true; demandStale=false;
   demandShowUpdateBtn(false);
@@ -3839,8 +3840,7 @@ async function demandBgCheck(){      // 開くたびに再確認する(10分待�
     if(demandBuildOf(t)>demandBuildOf(cached)){
       await demandCachePut(t); demandStale=true;
       if(demandEl && demandEl.classList.contains('show') && demandMounted){
-        if(Date.now()-demandOpenedAt<8000){ demandMount(t); toast('需要マップを新しい版に更新しました'); }   // 開いてすぐなら自動で切り替える(見ている最中の地図は動かさない)
-        else { demandShowUpdateBtn(true); toast('需要マップの新しい版があります。「新しい版を適用」で今すぐ更新できます', 5000); }
+        demandMount(t); toast('需要マップを新しい版に更新しました');   // 新版を見つけたら即切り替える
       }
       else toast('需要マップの新しい版を取得しました。次に開いたときに反映されます');
     }
