@@ -2,7 +2,7 @@
 <html lang="ja">
 <head>
 <meta charset="UTF-8">
-<meta name="taxiops-build" content="20261217305">
+<meta name="taxiops-build" content="20261219306">
 <script src="capacitor.js"></script>
 <meta name="referrer" content="no-referrer">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
@@ -1571,10 +1571,25 @@ function fmtDateLabel(dateStr){
 const LS_PREFIX = 'andon-meter:';
 async function saveState(){
   if(!state.shiftDate || previewMode) return;
+  const payload=JSON.stringify(state);
   try{
-    localStorage.setItem(LS_PREFIX+'shift:'+state.shiftDate, JSON.stringify(state));
+    localStorage.setItem(LS_PREFIX+'shift:'+state.shiftDate, payload);
     localStorage.setItem(LS_PREFIX+'current-shift', state.shiftDate);
-  }catch(e){ /* 保存失敗は静かに無視、次回操作時に再試行される */ }
+  }catch(e){
+    // 容量不足(12/18に15:52以降が保存されず消えた): 古い軌跡を消して再試行し、必ず知らせる
+    try{
+      const tracks=[];
+      for(let i=0;i<localStorage.length;i++){ const k=localStorage.key(i); if(k && k.indexOf(LS_PREFIX+'track:')===0) tracks.push(k); }
+      tracks.sort();
+      let removed=0;
+      for(const k of tracks.slice(0, Math.max(0, tracks.length-3))){ localStorage.removeItem(k); removed++; }
+      localStorage.setItem(LS_PREFIX+'shift:'+state.shiftDate, payload);
+      localStorage.setItem(LS_PREFIX+'current-shift', state.shiftDate);
+      toast('保存容量が不足したため、古い軌跡'+removed+'日分を消して保存しました', 6000);
+    }catch(e2){
+      toast('⚠️ 記録を保存できません（容量不足）。全保存してから古い軌跡を削除してください', 8000);
+    }
+  }
 }
 async function clearCurrentPointer(){
   try{ localStorage.removeItem(LS_PREFIX+'current-shift'); }catch(e){}
