@@ -2,7 +2,7 @@
 <html lang="ja">
 <head>
 <meta charset="UTF-8">
-<meta name="taxiops-build" content="20261219306">
+<meta name="taxiops-build" content="20261219307">
 <script src="capacitor.js"></script>
 <meta name="referrer" content="no-referrer">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
@@ -3905,11 +3905,14 @@ function importFullBackupText(raw){
   const shifts=keys.filter(k=>k.indexOf(LS_PREFIX+'shift:')===0).length;
   if(!keys.length){ toast('取り込める内容がありませんでした'); return; }
   if(!window.confirm('出番'+shifts+'件を含む'+keys.length+'項目を取り込みます。同じ日付の出番は上書きされます。よろしいですか?')) return;
-  let n=0; for(const k of keys){ try{ localStorage.setItem(k, items[k]); n++; }catch(e){} }
+  // 容量不足対策: ファイルに無い古い軌跡を先に消して空きを作る(12/18復旧で取込が失敗した)
+  const keep=new Set(keys);
+  for(let i=localStorage.length-1;i>=0;i--){ const k=localStorage.key(i); if(k && k.indexOf(LS_PREFIX+'track:')===0 && !keep.has(k)) localStorage.removeItem(k); }
+  let n=0, failed=0; for(const k of keys){ try{ localStorage.setItem(k, items[k]); n++; }catch(e){ failed++; } }
   // 取り込んだファイル自体がバックアップなので、最終バックアップ時刻は今にする
   // (ファイル内の古い時刻で上書きされると、保存直後でも●が付いてしまうため)
   try{ localStorage.setItem(LAST_BACKUP_KEY, String(Date.now())); }catch(e){}
-  toast(n+'項目を取り込みました');
+  toast(n+'項目を取り込みました'+(failed?'（'+failed+'項目は容量不足で入っていません）':''), failed?8000:undefined);
   setTimeout(()=>location.reload(), 800);
 }
 /* ---------- 日報を全出番まとめて1ファイルに保存(app176): チャットに添付して分析してもらう用 ---------- */
