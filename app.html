@@ -2,7 +2,7 @@
 <html lang="ja">
 <head>
 <meta charset="UTF-8">
-<meta name="taxiops-build" content="20261219308">
+<meta name="taxiops-build" content="20261219309">
 <script src="capacitor.js"></script>
 <meta name="referrer" content="no-referrer">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
@@ -2562,7 +2562,7 @@ function renderHistory(){
     const yExpanded = historyExpandedYears.has(y);
     rows += `
       <div class="hist-year-header" data-year="${y}" style="cursor:pointer;display:flex;justify-content:space-between;align-items:center;padding:8px 4px;font-size:12.5px;font-weight:700;color:var(--text);border-top:1px solid var(--border);">
-        <span>${yExpanded?'▾':'▸'} ${y}年（${yTotal.count}回）<span style="display:block;font-size:.78em;font-weight:500;color:var(--muted);padding-left:1.2em;">税込¥${fmtYen(yTotal.total)} ・ 税抜¥${fmtYen10(yTotal.excl)}</span></span>
+        <span>${yExpanded?'▾':'▸'} ${y}年（${yTotal.count}回）<span style="display:block;font-size:.78em;font-weight:500;color:var(--muted);padding-left:1.2em;">税込¥${fmtYen(yTotal.total)} ・ 税抜¥${fmtYen10(yTotal.excl)}<br>1出番平均 税込¥${fmtYen(yTotal.count?yTotal.total/yTotal.count:0)} ・ 税抜¥${fmtYen10(yTotal.count?yTotal.excl/yTotal.count:0)}</span></span>
       </div>`;
     if(!yExpanded) continue;
     for(const [m, mDates] of monthMap){
@@ -2571,7 +2571,7 @@ function renderHistory(){
       const mExpanded = historyExpandedMonths.has(ymKey);
       rows += `
         <div class="hist-month-header" data-ym="${ymKey}" style="cursor:pointer;display:flex;justify-content:space-between;align-items:center;padding:6px 4px 6px 14px;font-size:11px;font-weight:600;color:var(--muted);">
-          <span>${mExpanded?'▾':'▸'} ${parseInt(m,10)}月（${mTotal.count}回）<span style="display:block;font-size:.8em;font-weight:500;color:var(--muted);padding-left:1.2em;">税込¥${fmtYen(mTotal.total)} ・ 税抜¥${fmtYen10(mTotal.excl)}</span></span>
+          <span>${mExpanded?'▾':'▸'} ${parseInt(m,10)}月（${mTotal.count}回）<span style="display:block;font-size:.8em;font-weight:500;color:var(--muted);padding-left:1.2em;">税込¥${fmtYen(mTotal.total)} ・ 税抜¥${fmtYen10(mTotal.excl)}<br>1出番平均 税込¥${fmtYen(mTotal.count?mTotal.total/mTotal.count:0)} ・ 税抜¥${fmtYen10(mTotal.count?mTotal.excl/mTotal.count:0)}</span></span>
         </div>`;
       if(!mExpanded) continue;
       rows += mDates.map(dateRowHTML).join('');
