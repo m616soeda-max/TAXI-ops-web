@@ -2,7 +2,7 @@
 <html lang="ja">
 <head>
 <meta charset="UTF-8">
-<meta name="taxiops-build" content="20261220313">
+<meta name="taxiops-build" content="20261220314">
 <script src="capacitor.js"></script>
 <meta name="referrer" content="no-referrer">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
@@ -8977,6 +8977,8 @@ function fareDestShow(dest,la,lo){
   const total=base+Math.ceil(Math.max(0,road-1000)/232)*unit+(state.evPu?500:0);
   window.alert(dest+' までの概算\n約'+(road/1000).toFixed(1)+'km ・ ¥'+fmtYen(total)+(night?'（深夜割増）':'')+(state.evPu?'（迎車¥500込み）':'')+'\n※直線距離×1.3の概算です。渋滞の時間加算・高速代は含みません。');
 }
+const FARE_YOMI={'千代田区':'ちよだ','中央区':'ちゅうおう','港区':'みなと','新宿区':'しんじゅく','文京区':'ぶんきょう','台東区':'たいとう','墨田区':'すみだ','江東区':'こうとう','品川区':'しながわ','目黒区':'めぐろ','大田区':'おおた','世田谷区':'せたがや','渋谷区':'しぶや','中野区':'なかの','杉並区':'すぎなみ','豊島区':'としま','北区':'きた','荒川区':'あらかわ','板橋区':'いたばし','練馬区':'ねりま','足立区':'あだち','葛飾区':'かつしか','江戸川区':'えどがわ','武蔵野市':'むさしの','三鷹市':'みたか','川崎市':'かわさき','横浜市':'よこはま','船橋市':'ふなばし','市川市':'いちかわ','浦安市':'うらやす','松戸市':'まつど','千葉市':'ちば','さいたま市':'さいたま','川口市':'かわぐち','所沢市':'ところざわ','調布市':'ちょうふ','府中市':'ふちゅう','立川市':'たちかわ','八王子市':'はちおうじ','町田市':'まちだ','東京都':'とうきょう','神奈川県':'かながわ','千葉県':'ちば','埼玉県':'さいたま'};
+function fareYomi(s){ return FARE_YOMI[s]||s; }
 function fareDestParse(ad){
   let pref='東京都', rest=ad;
   const pm=ad.match(/^(東京都|神奈川県|千葉県|埼玉県)(.*)$/);
@@ -9008,10 +9010,10 @@ function fareDestEstimate(){
   const group=(list,key)=>{
     const m=new Map();
     for(const c of list){ const g=m.get(c[key])||{label:c[key],n:0,list:[]}; g.n+=c.n; g.list.push(c); m.set(c[key],g); }
-    return [...m.values()].sort((a,b)=>b.n-a.n).map(g=>({label:g.label+'（'+g.n+'回）',list:g.list}));
+    return [...m.values()].sort((a,b)=>fareYomi(a.label).localeCompare(fareYomi(b.label),'ja')).map(g=>({label:g.label+'（'+g.n+'回）',list:g.list}));
   };
   const showTowns=(list)=>{
-    const items=list.slice(0,30).map(c=>({label:(c.town||c.ad)+'（'+c.n+'回）',c}));
+    const items=list.slice().sort((a,b)=>(a.town||a.ad).localeCompare(b.town||b.ad,'ja')).slice(0,60).map(c=>({label:(c.town||c.ad)+'（'+c.n+'回）',c}));
     chips('町丁目（タップで計算）',items,it=>{ close(); fareDestShow(it.c.ad,it.c.la,it.c.lo); });
   };
   const showCities=(list)=>{
