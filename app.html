@@ -2,7 +2,7 @@
 <html lang="ja">
 <head>
 <meta charset="UTF-8">
-<meta name="taxiops-build" content="20261220315">
+<meta name="taxiops-build" content="20261220316">
 <script src="capacitor.js"></script>
 <meta name="referrer" content="no-referrer">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
@@ -8962,7 +8962,7 @@ function fareDestCandidates(){
       const st=JSON.parse(localStorage.getItem(k)||'null');
       for(const e of (st&&st.entries||[])){
         const d=e.dr;
-        if(d&&d.ad&&d.la!=null){ const c=m.get(d.ad)||{ad:d.ad,la:d.la,lo:d.lo,n:0}; c.n++; m.set(d.ad,c); }
+        if(d&&d.ad){ const c=m.get(d.ad)||{ad:d.ad,la:d.la,lo:d.lo,n:0}; if(c.la==null&&d.la!=null){c.la=d.la;c.lo=d.lo;} c.n++; m.set(d.ad,c); }
       }
     }
   }catch(e){}
@@ -9016,7 +9016,7 @@ function fareDestEstimate(){
   };
   const showTowns=(list)=>{
     const items=list.slice().sort((a,b)=>(a.town||a.ad).localeCompare(b.town||b.ad,'ja')).slice(0,60).map(c=>({label:(c.town||c.ad)+'（'+c.n+'回）',c}));
-    chips('町丁目（タップで計算）',items,it=>{ close(); fareDestShow(it.c.ad,it.c.la,it.c.lo); });
+    chips('町丁目（タップで計算）',items,async it=>{ close(); if(it.c.la!=null){ fareDestShow(it.c.ad,it.c.la,it.c.lo); } else { toast('行き先を調べています…'); const g=await hmAgFetch(it.c.ad); if(g&&g.la!=null) fareDestShow(it.c.ad,g.la,g.lo); else toast('行き先が見つかりませんでした'); } });
   };
   const showCities=(list)=>{
     chips('市区町村',group(list,'city'),it=>showTowns(it.list));
