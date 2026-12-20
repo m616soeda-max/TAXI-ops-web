@@ -2,7 +2,7 @@
 <html lang="ja">
 <head>
 <meta charset="UTF-8">
-<meta name="taxiops-build" content="20261220314">
+<meta name="taxiops-build" content="20261220315">
 <script src="capacitor.js"></script>
 <meta name="referrer" content="no-referrer">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
@@ -8985,6 +8985,8 @@ function fareDestParse(ad){
   if(pm){ pref=pm[1]; rest=pm[2]; }
   const cm=rest.match(/^(.+?[区市町村])(.*)$/);
   if(!cm) return {pref,city:rest,town:''};
+  const CITY_PREF={'川崎市':'神奈川県','横浜市':'神奈川県','船橋市':'千葉県','市川市':'千葉県','浦安市':'千葉県','松戸市':'千葉県','千葉市':'千葉県','さいたま市':'埼玉県','川口市':'埼玉県','所沢市':'埼玉県'};
+  if(!pm && CITY_PREF[cm[1]]) pref=CITY_PREF[cm[1]];
   return {pref,city:cm[1],town:cm[2]};
 }
 function fareDestEstimate(){
@@ -9020,8 +9022,7 @@ function fareDestEstimate(){
     chips('市区町村',group(list,'city'),it=>showTowns(it.list));
   };
   const prefs=group(all,'pref');
-  if(prefs.length>1) chips('都県',prefs,it=>showCities(it.list));
-  else showCities(all);
+  chips('都県',prefs,it=>showCities(it.list));
   ov.querySelector('#fareDestGo').onclick=async()=>{
     const dest=ov.querySelector('#fareDestIn').value.trim();
     if(!dest) return;
