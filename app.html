@@ -2,7 +2,7 @@
 <html lang="ja">
 <head>
 <meta charset="UTF-8">
-<meta name="taxiops-build" content="20261221331">
+<meta name="taxiops-build" content="20261221332">
 <script src="capacitor.js"></script>
 <meta name="referrer" content="no-referrer">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
@@ -5943,6 +5943,10 @@ function openDistKeypad(){
         <div class="kp-key" data-k="7">7</div><div class="kp-key" data-k="8">8</div><div class="kp-key" data-k="9">9</div>
         <div class="kp-key kp-func" data-k="back">⌫</div><div class="kp-key" data-k="0">0</div><div class="kp-key" data-k=".">.</div>
       </div>
+      <div style="display:flex;gap:6px;margin-top:6px;">
+        <button class="btn-ghost" data-dadj="-0.1" style="flex:1;min-height:38px;font-size:14px;">−0.1</button>
+        <button class="btn-ghost" data-dadj="0.1" style="flex:1;min-height:38px;font-size:14px;">＋0.1</button>
+      </div>
       <div class="kp-actions">
         <button class="kp-cancel" id="kpCancel">キャンセル</button>
         <button class="kp-ok" id="kpOk">確定</button>
@@ -5951,6 +5955,7 @@ function openDistKeypad(){
   `;
   document.body.appendChild(overlay);
   const display = overlay.querySelector('#kpDisplay');
+  overlay.querySelectorAll('[data-dadj]').forEach(b=>bindTap(b,()=>{ fresh=false; const cur=parseFloat(val)||0; val=(Math.max(0,Math.round((cur+parseFloat(b.dataset.dadj))*10)/10)).toFixed(1); display.textContent=val; }));
   const closeKp = ()=>{ overlay.remove(); kpOpen = false; };
 
   overlay.querySelectorAll('.kp-key').forEach(btn=>{
