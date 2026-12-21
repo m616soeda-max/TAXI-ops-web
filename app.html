@@ -2,7 +2,7 @@
 <html lang="ja">
 <head>
 <meta charset="UTF-8">
-<meta name="taxiops-build" content="20261221329">
+<meta name="taxiops-build" content="20261221330">
 <script src="capacitor.js"></script>
 <meta name="referrer" content="no-referrer">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
@@ -5698,7 +5698,7 @@ function openTimeKeypad(inputId, nextFocusId, nextOpener, title){
   `;
   document.body.appendChild(overlay);
   const display = overlay.querySelector('#kpDisplay3');
-  const closeKp = ()=>{ clearInterval(bdTimer); overlay.remove(); kpOpen = false; };
+  const closeKp = ()=>{ overlay.remove(); kpOpen = false; };
 
   overlay.querySelectorAll('.kp-key').forEach(btn=>{
     bindTap(btn, ()=>{
@@ -5763,7 +5763,7 @@ function openDecimalKeypad(inputId,title,nextOpener){
     </div>`;
   document.body.appendChild(overlay);
   const display = overlay.querySelector('#kpDisplayD');
-  const closeKp = ()=>{ clearInterval(bdTimer); overlay.remove(); kpOpen = false; };
+  const closeKp = ()=>{ overlay.remove(); kpOpen = false; };
   overlay.querySelectorAll('.kp-key').forEach(btn=>{
     bindTap(btn, ()=>{
       const k = btn.dataset.k;
@@ -5951,7 +5951,7 @@ function openDistKeypad(){
   `;
   document.body.appendChild(overlay);
   const display = overlay.querySelector('#kpDisplay');
-  const closeKp = ()=>{ clearInterval(bdTimer); overlay.remove(); kpOpen = false; };
+  const closeKp = ()=>{ overlay.remove(); kpOpen = false; };
 
   overlay.querySelectorAll('.kp-key').forEach(btn=>{
     bindTap(btn, ()=>{
