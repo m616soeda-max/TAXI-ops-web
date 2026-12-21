@@ -2,7 +2,7 @@
 <html lang="ja">
 <head>
 <meta charset="UTF-8">
-<meta name="taxiops-build" content="20261221333">
+<meta name="taxiops-build" content="20261221334">
 <script src="capacitor.js"></script>
 <meta name="referrer" content="no-referrer">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
@@ -5839,7 +5839,7 @@ function openIntegerKeypad(inputId, nextFocusId, title, nextOpener, maxLen){
         <div class="kp-key" data-k="7">7</div><div class="kp-key" data-k="8">8</div><div class="kp-key" data-k="9">9</div>
         <div class="kp-key kp-func" data-k="back">⌫</div><div class="kp-key" data-k="0">0</div><div class="kp-key" data-k="00">00</div>
       </div>
-      ${(inputId==='fareInput'||inputId==='tollInput') ? '<div style="display:flex;flex-direction:column;gap:5px;flex:0 0 76px;">'+[100,-100,10,-10].map(d=>'<button class="btn-ghost" data-adj="'+d+'" style="flex:1;min-height:0;font-size:13px;padding:0;white-space:nowrap;">'+(d>0?'＋':'−')+Math.abs(d)+'</button>').join('')+(inputId==='fareInput'?'<button class="btn-ghost" id="kpTollBtn" style="flex:1;min-height:0;font-size:13px;padding:0;white-space:nowrap;">高速代</button>':'')+'</div>' : ''}
+      ${(inputId==='fareInput'||inputId==='tollInput') ? '<div style="display:flex;flex-direction:column;gap:5px;flex:0 0 76px;">'+(inputId==='tollInput'?[500,100,50,10]:[100,-100,10,-10]).map(d=>'<button class="btn-ghost" data-adj="'+d+'" style="flex:1;min-height:0;font-size:13px;padding:0;white-space:nowrap;">'+(d>0?'＋':'−')+Math.abs(d)+'</button>').join('')+(inputId==='fareInput'?'<button class="btn-ghost" id="kpTollBtn" style="flex:1;min-height:0;font-size:13px;padding:0;white-space:nowrap;">高速代</button>':'')+'</div>' : ''}
       </div>
       <div class="kp-actions">
         <button class="kp-cancel" id="kpCancel2">キャンセル</button>
