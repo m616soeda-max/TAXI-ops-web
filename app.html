@@ -2,7 +2,7 @@
 <html lang="ja">
 <head>
 <meta charset="UTF-8">
-<meta name="taxiops-build" content="20261221339">
+<meta name="taxiops-build" content="20261221340">
 <script src="capacitor.js"></script>
 <meta name="referrer" content="no-referrer">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
@@ -8949,7 +8949,7 @@ function evRefreshStat(){ const el=document.getElementById('evBar'); if(el) el.i
 
 /* ---------- 運賃概算(2026-04-20改定・東京特別区/武三地区・普通車上限) ----------
    初乗り1.0kmまで500円、加算232mごと100円、時速10km以下は85秒ごと100円、
-   深夜早朝(22時〜翌5時)は2割増(初乗り600円・加算120円)、迎車料金500円。
+   深夜早朝(22時〜翌5時)は距離短縮方式の2割増(初乗り500円で833m、加算100円で193.3m、低速70.8秒)、迎車料金500円。
    GPS軌跡の実車距離と低速時間から推定する概算(遠距離割引・定額は含まない)。 */
 function fareEstimate(){
   try{
@@ -8968,9 +8968,9 @@ function fareEstimate(){
     if(distM<=0) return null;
     const bh=((state.evBd.t%24)+24)%24;
     const night=(bh>=22||bh<5);
-    const base=night?600:500, unit=night?120:100;
-    const distFare=base+Math.ceil(Math.max(0,distM-1000)/232)*unit;
-    const timeFare=Math.floor(slowSec/85)*unit;
+    const firstM=night?1000/1.2:1000, stepM=night?232/1.2:232, slowUnit=night?85/1.2:85;
+    const distFare=500+Math.ceil(Math.max(0,distM-firstM)/stepM)*100;
+    const timeFare=Math.floor(slowSec/slowUnit)*100;
     const pickup=state.evPu?500:0;
     return {total:distFare+timeFare+pickup, km:distM/1000, night, pickup};
   }catch(e){ return null; }
@@ -9004,8 +9004,8 @@ function fareDestShow(dest,la,lo){
   if(!pos){ toast('現在地が取れていません'); return; }
   const straight=trackDistM(pos,{la,lo});
   const bh=((evNowH()%24)+24)%24, night=(bh>=22||bh<5);
-  const base=night?600:500, unit=night?120:100;
-  const fare=(road)=>base+Math.ceil(Math.max(0,road-1000)/232)*unit+(state.evPu?500:0);
+  const firstM=night?1000/1.2:1000, stepM=night?232/1.2:232;
+  const fare=(road)=>500+Math.ceil(Math.max(0,road-firstM)/stepM)*100+(state.evPu?500:0);
   const roadG=straight*1.3, roadH=straight*1.15;
   window.alert(dest+' までの概算'+(night?'（深夜割増）':'')+(state.evPu?'（迎車¥500込み）':'')
     +'\n一般道：約'+(roadG/1000).toFixed(1)+'km ・ ¥'+fmtYen(fare(roadG))
