@@ -2,7 +2,7 @@
 <html lang="ja">
 <head>
 <meta charset="UTF-8">
-<meta name="taxiops-build" content="20261221323">
+<meta name="taxiops-build" content="20261221324">
 <script src="capacitor.js"></script>
 <meta name="referrer" content="no-referrer">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
@@ -5524,7 +5524,7 @@ function renderMain(){
   document.getElementById('editWeatherBtn2').onclick = openWeatherModal;
   if(mainViewMode==='form'){
     document.getElementById('fareInput').addEventListener('click', openFareKeypad);
-    const fe=document.getElementById('fareEst'); if(fe) fe.onclick=()=>{ const e=fareEstimate(); if(e){ document.getElementById('fareInput').value=e.total; toast('概算¥'+fmtYen(e.total)+'を代金に入れました'); } };
+    const fe=document.getElementById('fareEst'); if(fe) fe.onclick=()=>{ const e=fareEstimate(); if(e){ document.getElementById('fareInput').value=e.total+fareFeeToll(); toast('概算¥'+fmtYen(e.total+fareFeeToll())+'を代金に入れました'); } };
     document.getElementById('distInput').addEventListener('click', openDistKeypad);
   }
   const listToggleBtnEl = document.getElementById('listToggleBtn');
@@ -8950,13 +8950,14 @@ function fareEstimate(){
   }catch(e){ return null; }
 }
 
+function fareFeeToll(){ const fee=parseInt((document.getElementById('feeInput')||{}).value,10)||0; const toll=parseInt((document.getElementById('tollInput')||{}).value,10)||0; return fee+toll; }
 function fareLiveText(){
   if(!state.evBd || state.evDr) return '乗車中に概算運賃が出ます';
   const e=fareEstimate();
   if(!e) return '概算 計算中…';
-  return '概算 <b style="color:var(--text);font-size:15px;">¥'+fmtYen(e.total)+'</b> 実車'+e.km.toFixed(1)+'km'+(e.night?' 深夜割増':'')+(e.pickup?' 迎車込み':'');
+  const ft=fareFeeToll(); return '概算 <b style="color:var(--text);font-size:15px;">¥'+fmtYen(e.total+ft)+'</b> 実車'+e.km.toFixed(1)+'km'+(e.night?' 深夜割増':'')+(e.pickup?' 迎車込み':'')+(ft?' 手数料・高速代込み':'');
 }
-setInterval(()=>{ const el=document.getElementById('fareLiveTxt'); if(el) el.innerHTML=fareLiveText(); const fe=document.getElementById('fareEst'); if(fe && state.evBd && !state.evDr){ const h=fareEstimateHTML(); if(h) fe.outerHTML=h; const n=document.getElementById('fareEst'); if(n) n.onclick=()=>{ const e=fareEstimate(); if(e){ document.getElementById('fareInput').value=e.total; toast('概算¥'+fmtYen(e.total)+'を代金に入れました'); } }; } },5000);
+setInterval(()=>{ const el=document.getElementById('fareLiveTxt'); if(el) el.innerHTML=fareLiveText(); const fe=document.getElementById('fareEst'); if(fe && state.evBd && !state.evDr){ const h=fareEstimateHTML(); if(h) fe.outerHTML=h; const n=document.getElementById('fareEst'); if(n) n.onclick=()=>{ const e=fareEstimate(); if(e){ document.getElementById('fareInput').value=e.total+fareFeeToll(); toast('概算¥'+fmtYen(e.total+fareFeeToll())+'を代金に入れました'); } }; } },5000);
 function fareDestCandidates(){
   const m=new Map();
   try{
@@ -9072,7 +9073,7 @@ function fareAdjust(d){ const f=document.getElementById('fareInput'); if(!f) ret
 function fareEstimateHTML(){
   const e=fareEstimate();
   if(!e) return '';
-  return '<div id="fareEst" style="margin-top:5px;font-size:11.5px;color:var(--muted);cursor:pointer;">概算 <b style="color:var(--text);font-size:14px;">¥'+fmtYen(e.total)+'</b>（実車'+e.km.toFixed(1)+'km'+(e.night?'・深夜割増':'')+(e.pickup?'・迎車¥500込み':'')+'）タップで代金に入力</div>';
+  const ft=fareFeeToll(); return '<div id="fareEst" style="margin-top:5px;font-size:11.5px;color:var(--muted);cursor:pointer;">概算 <b style="color:var(--text);font-size:14px;">¥'+fmtYen(e.total+ft)+'</b>（実車'+e.km.toFixed(1)+'km'+(e.night?'・深夜割増':'')+(e.pickup?'・迎車¥500込み':'')+(ft?'・手数料・高速代込み':'')+'）タップで代金に入力</div>';
 }
 function evBarHTML(){
   if(editingId || !state.shiftDate || state.depTime===null) return '';
