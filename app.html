@@ -2,7 +2,7 @@
 <html lang="ja">
 <head>
 <meta charset="UTF-8">
-<meta name="taxiops-build" content="20261221328">
+<meta name="taxiops-build" content="20261221329">
 <script src="capacitor.js"></script>
 <meta name="referrer" content="no-referrer">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
@@ -5698,7 +5698,7 @@ function openTimeKeypad(inputId, nextFocusId, nextOpener, title){
   `;
   document.body.appendChild(overlay);
   const display = overlay.querySelector('#kpDisplay3');
-  const closeKp = ()=>{ overlay.remove(); kpOpen = false; };
+  const closeKp = ()=>{ clearInterval(bdTimer); overlay.remove(); kpOpen = false; };
 
   overlay.querySelectorAll('.kp-key').forEach(btn=>{
     bindTap(btn, ()=>{
@@ -5763,7 +5763,7 @@ function openDecimalKeypad(inputId,title,nextOpener){
     </div>`;
   document.body.appendChild(overlay);
   const display = overlay.querySelector('#kpDisplayD');
-  const closeKp = ()=>{ overlay.remove(); kpOpen = false; };
+  const closeKp = ()=>{ clearInterval(bdTimer); overlay.remove(); kpOpen = false; };
   overlay.querySelectorAll('.kp-key').forEach(btn=>{
     bindTap(btn, ()=>{
       const k = btn.dataset.k;
@@ -5831,6 +5831,7 @@ function openIntegerKeypad(inputId, nextFocusId, title, nextOpener, maxLen){
     <div class="kp-box">
       <div class="kp-title">${title}</div>
       <div class="kp-display" id="kpDisplay2">${val || '0'}</div>
+      ${inputId==='fareInput' ? '<div id="kpBreakdown" style="text-align:center;font-size:12px;color:var(--muted);margin:-4px 0 8px;"></div>' : ''}
       <div style="display:flex;gap:8px;align-items:stretch;">
       <div class="kp-grid" style="flex:1;">
         <div class="kp-key" data-k="1">1</div><div class="kp-key" data-k="2">2</div><div class="kp-key" data-k="3">3</div>
@@ -5848,7 +5849,10 @@ function openIntegerKeypad(inputId, nextFocusId, title, nextOpener, maxLen){
   `;
   document.body.appendChild(overlay);
   const display = overlay.querySelector('#kpDisplay2');
-  const closeKp = ()=>{ overlay.remove(); kpOpen = false; };
+  const bdEl=overlay.querySelector('#kpBreakdown');
+  const updBd=()=>{ if(!bdEl) return; const fee=parseInt((document.getElementById('feeInput')||{}).value,10)||0; const toll=parseInt((document.getElementById('tollInput')||{}).value,10)||0; const total=parseInt(val,10)||0; bdEl.textContent='運賃 ¥'+fmtYen(Math.max(0,total-fee-toll))+' ＋ 手数料 ¥'+fmtYen(fee)+' ＋ 高速代 ¥'+fmtYen(toll); };
+  updBd(); const bdTimer=setInterval(updBd,300);
+  const closeKp = ()=>{ clearInterval(bdTimer); overlay.remove(); kpOpen = false; };
 
   overlay.querySelectorAll('[data-adj]').forEach(btn=>{ bindTap(btn, ()=>{ val=String(Math.max(0,(parseInt(val,10)||0)+Number(btn.dataset.adj))); display.textContent=val||'0'; }); });
   const tollBtn=overlay.querySelector('#kpTollBtn'); if(tollBtn) bindTap(tollBtn, ()=>{ input.value=val; closeKp(); openTollKeypad(null,null,true); });
@@ -5947,7 +5951,7 @@ function openDistKeypad(){
   `;
   document.body.appendChild(overlay);
   const display = overlay.querySelector('#kpDisplay');
-  const closeKp = ()=>{ overlay.remove(); kpOpen = false; };
+  const closeKp = ()=>{ clearInterval(bdTimer); overlay.remove(); kpOpen = false; };
 
   overlay.querySelectorAll('.kp-key').forEach(btn=>{
     bindTap(btn, ()=>{
