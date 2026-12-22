@@ -2,7 +2,7 @@
 <html lang="ja">
 <head>
 <meta charset="UTF-8">
-<meta name="taxiops-build" content="20261222343">
+<meta name="taxiops-build" content="20261222344">
 <script src="capacitor.js"></script>
 <meta name="referrer" content="no-referrer">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
@@ -778,10 +778,10 @@
   }
   .setup-card p{color:var(--muted);font-size:12px;line-height:1.6;margin:0 0 14px;}
   #setupView{flex:1 1 auto;flex-direction:column;}
-  #setupView input[type=text],#setupView input[type=date]{height:64px;}
-  #rankTapArea,#renpaiTapArea,#weatherTapArea{height:64px;box-sizing:border-box;display:flex;flex-direction:column;justify-content:center;}
-  #startBtn{height:64px;}
-  #setupView .setup-card .btn-ghost{height:64px;}
+  #setupView input[type=text],#setupView input[type=date]{height:52px;}
+  #rankTapArea,#renpaiTapArea,#weatherTapArea{height:52px;box-sizing:border-box;display:flex;flex-direction:column;justify-content:center;}
+  #startBtn{height:52px;}
+  #setupView .setup-card .btn-ghost{height:52px;}
   .field{display:flex;flex-direction:column;gap:4px;margin-bottom:12px;text-align:left;}
   .field label{font-size:10.5px;color:var(--muted);letter-spacing:.04em;}
   input[type=text],input[type=number],input[type=date],select{
@@ -4349,7 +4349,7 @@ function renderSetup(){
     setupDefaultsApplied = true;
   }
   document.getElementById('setupView').innerHTML = `
-    <div class="setup-card" style="flex:1 1 auto;display:flex;flex-direction:column;justify-content:flex-start;gap:16px;">
+    <div class="setup-card" style="flex:1 1 auto;display:flex;flex-direction:column;justify-content:flex-start;gap:10px;">
       <p class="setup-hint" style="font-size:12px;line-height:1.5;margin-bottom:8px;">出番日と出庫時刻を入れて「出庫」を押します。<br>時刻は0730の形式です(24時超は2510)。<br>GO順位は必須です(入れないと出庫できません)。天気は任意です。</p>
       <div class="field" style="text-align:left;">
         <label>出番日</label>
