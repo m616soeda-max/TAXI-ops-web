@@ -2,7 +2,7 @@
 <html lang="ja">
 <head>
 <meta charset="UTF-8">
-<meta name="taxiops-build" content="202612231352">
+<meta name="taxiops-build" content="202612231353">
 <script src="capacitor.js"></script>
 <meta name="referrer" content="no-referrer">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
@@ -5385,7 +5385,7 @@ function renderMain(){
     ${evBarHTML()}
     <div class="add-card ${editingId?'editing':''}">
       ${editingId ? `<div class="edit-banner"><span>記録を編集中です</span><span id="cancelEditBtn">キャンセル</span></div>` : ''}
-      <div class="add-row">
+      <div class="add-row" style="display:none;">
         <div class="field">
           <button type="button" class="val-btn" id="fareInput" data-label="代金(円)" data-ph="2400"></button>
         </div>
@@ -5394,7 +5394,7 @@ function renderMain(){
         </div>
       </div>
       ${editingId?'':fareEstimateHTML()}
-      <div class="add-row add-row2">
+      <div class="add-row add-row2" style="display:none;">
         <div class="field">
           <button type="button" class="val-btn" id="timeInput" data-label="降車時刻" data-ph="1231"></button>
         </div>
