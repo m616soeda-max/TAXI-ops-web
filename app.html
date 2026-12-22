@@ -2,7 +2,7 @@
 <html lang="ja">
 <head>
 <meta charset="UTF-8">
-<meta name="taxiops-build" content="20261222347">
+<meta name="taxiops-build" content="20261222348">
 <script src="capacitor.js"></script>
 <meta name="referrer" content="no-referrer">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
@@ -8988,7 +8988,7 @@ function fareLiveText(){
   if(!state.evBd || state.evDr) return '乗車中に概算運賃が出ます';
   const e=fareEstimate();
   if(!e) return '概算 計算中…';
-  const ft=fareFeeToll(); return '概算 <b style="color:var(--text);font-size:15px;">¥'+fmtYen(e.total+ft)+'</b> 実車'+e.km.toFixed(1)+'km'+(e.night?' 深夜割増':'')+(e.pickup?' 迎車込み':'')+(ft?' 手数料・高速代込み':'');
+  const ft=fareFeeToll(); return '概算 <b style="color:var(--text);font-size:15px;">¥'+fmtYen(e.total+ft)+'</b> 実車'+e.km.toFixed(1)+'km'+(e.night?' 深夜':'')+(e.pickup?' 迎車込':'')+(ft?' 手数料・高速込':'');
 }
 setInterval(()=>{ const el=document.getElementById('fareLiveTxt'); if(el) el.innerHTML=fareLiveText(); const fe=document.getElementById('fareEst'); if(fe && state.evBd && !state.evDr){ const h=fareEstimateHTML(); if(h) fe.outerHTML=h; const n=document.getElementById('fareEst'); if(n) n.onclick=()=>{ const e=fareEstimate(); if(e){ document.getElementById('fareInput').value=e.total+fareFeeToll(); toast('概算¥'+fmtYen(e.total+fareFeeToll())+'を代金に入れました'); } }; } },5000);
 function fareDestCandidates(){
@@ -9106,7 +9106,7 @@ function fareAdjust(d){ const f=document.getElementById('fareInput'); if(!f) ret
 function fareEstimateHTML(){
   const e=fareEstimate();
   if(!e) return '';
-  const ft=fareFeeToll(); return '<div id="fareEst" style="margin-top:5px;font-size:11.5px;color:var(--muted);cursor:pointer;">概算 <b style="color:var(--text);font-size:14px;">¥'+fmtYen(e.total+ft)+'</b>（実車'+e.km.toFixed(1)+'km'+(e.night?'・深夜割増':'')+(e.pickup?'・迎車¥500込み':'')+(ft?'・手数料・高速代込み':'')+'）タップで代金に入力</div>';
+  const ft=fareFeeToll(); return '<div id="fareEst" style="margin-top:5px;font-size:11.5px;color:var(--muted);cursor:pointer;white-space:nowrap;overflow:hidden;">概算 <b style="color:var(--text);font-size:14px;">¥'+fmtYen(e.total+ft)+'</b>（実車'+e.km.toFixed(1)+'km'+(e.night?'・深夜':'')+(e.pickup?'・迎車¥500込':'')+(ft?'・手数料・高速込':'')+'）タップで入力</div>';
 }
 function evBarHTML(){
   if(editingId || !state.shiftDate || state.depTime===null) return '';
