@@ -2,7 +2,7 @@
 <html lang="ja">
 <head>
 <meta charset="UTF-8">
-<meta name="taxiops-build" content="202612231351">
+<meta name="taxiops-build" content="202612231352">
 <script src="capacitor.js"></script>
 <meta name="referrer" content="no-referrer">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
@@ -783,7 +783,7 @@
   #startBtn{height:52px;}
   #setupView .setup-card .btn-ghost{height:52px;}
   #mainView .btn,#mainView .btn-ghost,#mainView .chip,#mainView input[type=text],#mainView select{height:32px !important;min-height:32px !important;max-height:32px !important;padding-top:0 !important;padding-bottom:0 !important;box-sizing:border-box;}
-  .val-btn{background:var(--card2);border:1px solid var(--border);border-radius:8px;color:var(--text);font-size:15px;font-family:'PT Mono',monospace;width:100%;text-align:left;padding:0 9px;cursor:pointer;box-shadow:0 4px 0 rgba(0,0,0,.4),inset 0 1px 0 rgba(255,255,255,.12);}
+  .val-btn{background:linear-gradient(180deg,rgba(255,255,255,.1),rgba(255,255,255,0) 50%),var(--card2);border:1px solid var(--border);border-radius:8px;color:var(--text);font-size:15px;font-family:'PT Mono',monospace;width:100%;text-align:left;padding:0 9px;cursor:pointer;box-shadow:0 4px 0 rgba(0,0,0,.4),inset 0 1px 0 rgba(255,255,255,.12);}
   .val-btn:active{transform:translateY(4px);box-shadow:0 0 0 rgba(0,0,0,.4);}
   .val-btn:disabled{opacity:.45;}
   #mainView .val-btn{height:32px;}
@@ -5197,7 +5197,7 @@ function initValButtons(){
   ['fareInput','distInput','timeInput','feeInput','tollInput'].forEach(id=>{
     const el=document.getElementById(id); if(!el||el.dataset.valInit) return; el.dataset.valInit='1';
     let v=el.value||'';
-    const paint=()=>{ el.textContent=v||el.dataset.ph||''; el.style.color=v?'var(--text)':'var(--muted)'; };
+    const paint=()=>{ el.innerHTML='<span style="font-size:10px;color:var(--muted);margin-right:6px;">'+(el.dataset.label||'')+'</span>'+(v||el.dataset.ph||''); el.style.color=v?'var(--text)':'var(--muted)'; };
     Object.defineProperty(el,'value',{get:()=>v,set:nv=>{v=(nv==null?'':String(nv));paint();},configurable:true});
     paint();
   });
@@ -5387,27 +5387,23 @@ function renderMain(){
       ${editingId ? `<div class="edit-banner"><span>記録を編集中です</span><span id="cancelEditBtn">キャンセル</span></div>` : ''}
       <div class="add-row">
         <div class="field">
-          <label>代金(円)</label>
-          <button type="button" class="val-btn" id="fareInput" data-ph="2400"></button>
+          <button type="button" class="val-btn" id="fareInput" data-label="代金(円)" data-ph="2400"></button>
         </div>
         <div class="field">
-          <label>距離(km)</label>
-          <button type="button" class="val-btn" id="distInput" data-ph="0.0"></button>
+          <button type="button" class="val-btn" id="distInput" data-label="距離(km)" data-ph="0.0"></button>
         </div>
       </div>
       ${editingId?'':fareEstimateHTML()}
       <div class="add-row add-row2">
         <div class="field">
-          <label>降車時刻</label>
-          <button type="button" class="val-btn" id="timeInput" data-ph="1231"></button>
+          <button type="button" class="val-btn" id="timeInput" data-label="降車時刻" data-ph="1231"></button>
         </div>
         <div class="field">
           <label>手数料(円)</label>
-<button type="button" class="val-btn" id="feeInput" data-ph="-" value="200"></button>
+<button type="button" class="val-btn" id="feeInput" data-label="手数料(円)" data-ph="-" value="200"></button>
         </div>
         <div class="field">
-          <label>高速代(円)</label>
-          <button type="button" class="val-btn" id="tollInput" data-ph="0"></button>
+          <button type="button" class="val-btn" id="tollInput" data-label="高速代(円)" data-ph="0"></button>
         </div>
       </div>
       <div id="typeChips"></div>
