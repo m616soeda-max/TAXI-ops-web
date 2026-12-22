@@ -2,7 +2,7 @@
 <html lang="ja">
 <head>
 <meta charset="UTF-8">
-<meta name="taxiops-build" content="202612231350">
+<meta name="taxiops-build" content="202612231351">
 <script src="capacitor.js"></script>
 <meta name="referrer" content="no-referrer">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
@@ -783,6 +783,10 @@
   #startBtn{height:52px;}
   #setupView .setup-card .btn-ghost{height:52px;}
   #mainView .btn,#mainView .btn-ghost,#mainView .chip,#mainView input[type=text],#mainView select{height:32px !important;min-height:32px !important;max-height:32px !important;padding-top:0 !important;padding-bottom:0 !important;box-sizing:border-box;}
+  .val-btn{background:var(--card2);border:1px solid var(--border);border-radius:8px;color:var(--text);font-size:15px;font-family:'PT Mono',monospace;width:100%;text-align:left;padding:0 9px;cursor:pointer;box-shadow:0 4px 0 rgba(0,0,0,.4),inset 0 1px 0 rgba(255,255,255,.12);}
+  .val-btn:active{transform:translateY(4px);box-shadow:0 0 0 rgba(0,0,0,.4);}
+  .val-btn:disabled{opacity:.45;}
+  #mainView .val-btn{height:32px;}
   .field{display:flex;flex-direction:column;gap:4px;margin-bottom:12px;text-align:left;}
   .field label{font-size:10.5px;color:var(--muted);letter-spacing:.04em;}
   input[type=text],input[type=number],input[type=date],select{
@@ -2087,7 +2091,7 @@ function openHelpModal(){
   const det=(title,body,open)=>`<details ${open?'open':''} style="border-top:1px solid var(--border);padding:7px 0 2px;"><summary style="font-weight:700;font-size:13px;color:var(--text);cursor:pointer;list-style:none;">▸ ${title}</summary>${body}</details>`;
   const body=[
     det('はじめに(TAXI OPSとTAXI INTEL)', p('TAXI OPS(このアプリ)は、出庫から帰庫までの営業中に、運賃・距離・時刻・走行軌跡を記録して、その場で目標との差を見るためのアプリです。\n\nTAXI INTELは、乗務のあとに、Excelにまとめたデータを読み込んで、最新の出番を同じ曜日の過去と比べる分析アプリです。\n\n記録したデータは、この端末の中だけに保存されます。外に出る通信は、住所の取得(国土地理院)、地図の表示(地理院タイル)、更新の確認、INTEL本体の取得(初回と更新時)、トンネルなど測位のない区間を補う経路の検索(OSRM。区間の両端の位置だけを送ります)の5つだけです。'), true),
-    det('1日の流れ', p('1. 出庫: 出番日と出庫時刻を入れて、ボタン列の左端の「出庫」を押します。走行軌跡の記録が自動で始まります(通知に「記録中」)。最初の画面の「⋯ その他」からも、設定・使い方・診断が開けます。\n2. 営業中: お客さんごとに、迎車 → 乗車 → 降車のボタンを押します(時刻と位置が残ります)。降車したら「記録する」で、代金・距離・種別・支払いを入れます。乗車中は迎車・乗車・降車ボタンの下に、GPS実車距離と低速時間から推定した概算運賃がリアルタイムで出ます(2026年4月20日改定の運賃体系。低速時間は加算距離に換算して併算し、深夜割増は距離短縮方式、迎車料金込み。遠距離割引（9,000円超部分1割引）込み、定額は含まない概算です)。降車後は代金欄の下にも概算が出て、タップすると代金欄に入ります。降車ボタンを押すと概算運賃（手数料・高速代込み）が入った代金テンキーが開き、右側の「＋100／−100／＋10／−10」ボタンで微調整でき、「高速代」ボタンで高速代テンキーへ移れます。高速代はゼロから「＋500／＋100／＋50／＋10」ボタンで加算でき、押し間違えたら「↩取消」で直前の加算を取り消せます。確定すると高速代の差額が代金に加算されて代金テンキーに戻ります。障がい者割引のときは代金テンキーの「障割」ボタンを押してください（代金は割引後の受取額のまま。割引額は迎車料金・手数料・高速代を除いて自動計算され、別記録で残ります。テンキーをキャンセルすると障割も解除されます）。続く距離テンキーでは「−0.1／＋0.1」ボタンで0.1km単位で微調整できます（押した回数分だけ増減）。記録の編集で代金・高速代・距離・実車距離を直すときと、帰庫時の累計走行距離でも同じ微調整ボタンが使えます。\n3. 休憩: 自動で数えます(下の「休憩」を参照)。\n4. 帰庫: 「⋯」→「乗務終了・まとめを見る」→ 帰庫時刻を入れます。\n5. まとめ画面: 日報コピー、画像の保存(①②)、「🗺 走行軌跡を見る」。最後に「✕」で次の出番へ。')),
+    det('1日の流れ', p('1. 出庫: 出番日と出庫時刻を入れて、ボタン列の左端の「出庫」を押します。走行軌跡の記録が自動で始まります(通知に「記録中」)。最初の画面の「⋯ その他」からも、設定・使い方・診断が開けます。\n2. 営業中: お客さんごとに、迎車 → 乗車 → 降車のボタンを押します(時刻と位置が残ります)。降車したら「記録する」で、代金・距離・種別・支払いを入れます。乗車中は迎車・乗車・降車ボタンの下に、GPS実車距離と低速時間から推定した概算運賃がリアルタイムで出ます(2026年4月20日改定の運賃体系。低速時間は加算距離に換算して併算し、深夜割増は距離短縮方式、迎車料金込み。遠距離割引（9,000円超部分1割引）込み、定額は含まない概算です)。降車後は代金ボタンの下にも概算が出て、タップすると代金に入ります。代金・距離・降車時刻・高速代は値ボタンをタップしてテンキーで入れ、手数料ボタンはタップで200→100→なしと切り替わります。降車ボタンを押すと概算運賃（手数料・高速代込み）が入った代金テンキーが開き、右側の「＋100／−100／＋10／−10」ボタンで微調整でき、「高速代」ボタンで高速代テンキーへ移れます。高速代はゼロから「＋500／＋100／＋50／＋10」ボタンで加算でき、押し間違えたら「↩取消」で直前の加算を取り消せます。確定すると高速代の差額が代金に加算されて代金テンキーに戻ります。障がい者割引のときは代金テンキーの「障割」ボタンを押してください（代金は割引後の受取額のまま。割引額は迎車料金・手数料・高速代を除いて自動計算され、別記録で残ります。テンキーをキャンセルすると障割も解除されます）。続く距離テンキーでは「−0.1／＋0.1」ボタンで0.1km単位で微調整できます（押した回数分だけ増減）。記録の編集で代金・高速代・距離・実車距離を直すときと、帰庫時の累計走行距離でも同じ微調整ボタンが使えます。\n3. 休憩: 自動で数えます(下の「休憩」を参照)。\n4. 帰庫: 「⋯」→「乗務終了・まとめを見る」→ 帰庫時刻を入れます。\n5. まとめ画面: 日報コピー、画像の保存(①②)、「🗺 走行軌跡を見る」。最後に「✕」で次の出番へ。')),
     det('営業中の画面の見方', p('・時間帯別の目標: 「◯時迄に¥◯」が、いまの時間帯の目標です。\n・距離の目標: ◯kmごとに¥◯のペースに対する差です。\n・「走行距離 ▸降車時点」または「📏 距離確認」ボタンを押すと、直近の降車時点の距離(メーター系と、GPSの実車・迎車・空車別)が出ます。\n・乗車ボタンを押し忘れても、あとから記録の編集で「迎車・乗車の時刻」を入れられます。\n・記録一覧に「⚠乗車時刻なし」が出た記録は、地図の線が灰色になります。時刻を入れると色が付きます。')),
     det('休憩', p('・休憩は自動で数えます。完全停止して10分たつと休憩が始まり、走り出すと止まって記録されます(止まった場所から20m離れるか、速度が出て12m離れたら走り出しとみなします)(軌跡の記録が動いているときだけ。乗車中・帰庫後は始まりません。走り出した地点が300m以上離れていたら、測位が途切れたとみなして記録しません。同じ停車を二重に数えることはありません)。\n・出庫してから走り出すまでの待ちも、10分以上なら休憩です。\n・画面の「休憩」の表示は、押すと記録の確認・修正が開きます。違っていたら、そこで削除できます。\n・休憩として数えるのは、設定した最短時間(初期値10分)以上のときだけです。\n・休憩中に迎車・乗車のボタンを押すと、休憩は自動で止まります(降車では止まりません)。\n・記録の確認・修正は「⋯」→「☕ 休憩の記録・修正」。日報コピーの末尾に、休憩の行が付きます。')),
     det('地図・軌跡・動画', p('・「管理」(出庫前は「⋯その他」)→「🗺 ホットスポット地図」で、過去の乗車地点・迎車地点・降車地点を地図に出します。近いピンは緑の丸にまとめて件数を表示し、拡大すると1本ずつに分かれます。高単価(ミドルの下限以上)を含む所は赤く光ります。月・曜日・時間帯・15分刻み・種別で絞り込め、件数の横に対象期間が出ます。集まりをタップすると拡大、ピンをタップすると日時・運賃・住所と🚗ナビが出ます。「迎車地」「乗車地」の画面からも「🗺 地図で見る」で開けます。Excelの旧データは住所だけなので、地図の左上のボタンで、住所を地理院の住所検索で座標にします(初回だけ通信。町丁目の中心にピンが立ち、結果は端末に保存されます)。\n・「📍」で、1日の走行軌跡の地図が開きます。線の色は、赤=実車、黄=迎車、青=空車、灰=乗車時刻が未入力です。\n・矢印は、迎車ボタン(黄)・乗車(赤)・降車(青)を押した地点で、向きは進行方向です。タップすると住所が出ます。タクシーの絵は、現在地と終点です(上から見た形で、進行方向に向きます。曲がり角ではなめらかに回ります)。\n・「▶」で、1日の走行を約30秒に縮めて再生します。\n・「🎬」を押すと、動画にする範囲(開始・終了の時刻)を聞かれます。初期値は出庫〜帰庫の時刻で、手入力で変えられます(24時を過ぎる時刻は2510のように入れます)。その範囲の再生を約30秒の小さい動画にして、ギャラリーの「TAXI-OPS」アルバムに保存します(名前は TAXI_OPS_日付)。録っている間は、画面を閉じないでください。\n・軌跡は容量を守るため直近10日分だけ保持し、古い分は起動時に自動で整理します(出番の記録・売上は消えません)。容量不足のときは、記録を守るため古い軌跡を消して保存し直し、その旨を表示します。\n・「📸 保存」で、地図を画像にします。\n・住所が空の地点、灰色の区間(乗車時刻のない記録)、距離が未入力の記録は、「⋯」→「🔍 記録の点検」で、1つの画面にまとめて出ます。住所未取得は、迎車・乗車・降車の別、時刻、降車時刻・運賃・種別、座標が明細で出て、「📍 地図で見る」と「✎ この記録を開く」で場所と記録を確認できます。そこで、住所の取得や、GPSでの距離の補完もできます(過去の出番は、詳細の「🔍 記録の点検」)。')),
@@ -5186,7 +5190,19 @@ function restoreFormDraft(){
   const ti=document.getElementById('timeInput');
   if(ti && !ti.value && state.evDr && state.evDr.t!=null) ti.value=fmtTime(state.evDr.t);
   const fe=document.getElementById('feeInput');
-  if(fe && !fe.disabled && d.fee!==undefined && d.fee!=='' && Array.from(fe.options).some(o=>o.value===d.fee)) fe.value=d.fee;
+  if(fe && !fe.disabled && d.fee!==undefined && d.fee!=='') fe.value=d.fee;
+}
+
+function initValButtons(){
+  ['fareInput','distInput','timeInput','feeInput','tollInput'].forEach(id=>{
+    const el=document.getElementById(id); if(!el||el.dataset.valInit) return; el.dataset.valInit='1';
+    let v=el.value||'';
+    const paint=()=>{ el.textContent=v||el.dataset.ph||''; el.style.color=v?'var(--text)':'var(--muted)'; };
+    Object.defineProperty(el,'value',{get:()=>v,set:nv=>{v=(nv==null?'':String(nv));paint();},configurable:true});
+    paint();
+  });
+  const fe=document.getElementById('feeInput');
+  if(fe) fe.onclick=()=>{ if(fe.disabled) return; fe.value = fe.value==='200'?'100':(fe.value==='100'?'':'200'); };
 }
 function renderMain(){
   captureFormDraft();
@@ -5372,30 +5388,26 @@ function renderMain(){
       <div class="add-row">
         <div class="field">
           <label>代金(円)</label>
-          <input type="text" id="fareInput" placeholder="2400" inputmode="none">
+          <button type="button" class="val-btn" id="fareInput" data-ph="2400"></button>
         </div>
         <div class="field">
           <label>距離(km)</label>
-          <input type="text" id="distInput" placeholder="0.0" inputmode="none">
+          <button type="button" class="val-btn" id="distInput" data-ph="0.0"></button>
         </div>
       </div>
       ${editingId?'':fareEstimateHTML()}
       <div class="add-row add-row2">
         <div class="field">
           <label>降車時刻</label>
-          <input type="text" id="timeInput" placeholder="1231" inputmode="none">
+          <button type="button" class="val-btn" id="timeInput" data-ph="1231"></button>
         </div>
         <div class="field">
           <label>手数料(円)</label>
-          <select id="feeInput">
-            <option value="">-</option>
-            <option value="200" selected>200</option>
-            <option value="100">100</option>
-          </select>
+<button type="button" class="val-btn" id="feeInput" data-ph="-" value="200"></button>
         </div>
         <div class="field">
           <label>高速代(円)</label>
-          <input type="text" id="tollInput" placeholder="0" inputmode="none">
+          <button type="button" class="val-btn" id="tollInput" data-ph="0"></button>
         </div>
       </div>
       <div id="typeChips"></div>
@@ -5523,7 +5535,7 @@ function renderMain(){
     </div>
   `;
 
-  renderChips();
+  initValButtons(); renderChips();
   document.getElementById('editDepBtn').onclick = openEditDepModal;
   document.getElementById('editRenpaiBtn2').onclick = openRenpaiModal;
   document.getElementById('editWeatherBtn2').onclick = openWeatherModal;
