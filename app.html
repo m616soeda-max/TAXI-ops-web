@@ -2,7 +2,7 @@
 <html lang="ja">
 <head>
 <meta charset="UTF-8">
-<meta name="taxiops-build" content="202612231349">
+<meta name="taxiops-build" content="202612231350">
 <script src="capacitor.js"></script>
 <meta name="referrer" content="no-referrer">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
@@ -4843,7 +4843,7 @@ function renderRenpaiHTML(){
     <div style="font-family:'PT Mono',monospace;font-size:16px;font-weight:700;color:var(--text);margin-top:2px;">${fmtTime(t)}</div>
     <div style="font-size:9px;color:var(--muted);margin-top:2px;">コアタイム期限 ${fmtTime(t+CFG.coreH)}</div>`;
 }
-const WEATHER_OPTIONS = ['晴れ','くもり','晴れ/くもり','晴れ時々くもり','くもり時々晴れ','晴れのちくもり','くもりのち晴れ','霧','小雨','雨','大雨','豪雨','ゲリラ豪雨','雨時々止む','時々雨','くもり時々雨','雨時々くもり','くもりのち雨','雨のちくもり','晴れのち雨','雨のち晴れ','晴れ時々雨','雨時々晴れ','みぞれ','雪','大雪','吹雪','台風','強風','猛暑','酷暑','厳寒'];
+const WEATHER_OPTIONS = ['晴れ','くもり','晴れ/くもり','小雨','雨','大雨','ゲリラ豪雨','雨時々止む','時々雨','くもりのち雨','雨のちくもり','晴れのち雨','雨のち晴れ','みぞれ','雪','大雪','台風','強風','猛暑'];
 function renderWeatherHTML(){
   const w = state.weather;
   if(!w){
