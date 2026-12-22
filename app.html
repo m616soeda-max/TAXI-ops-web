@@ -2,7 +2,7 @@
 <html lang="ja">
 <head>
 <meta charset="UTF-8">
-<meta name="taxiops-build" content="20261222348">
+<meta name="taxiops-build" content="202612231349">
 <script src="capacitor.js"></script>
 <meta name="referrer" content="no-referrer">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
@@ -4843,7 +4843,7 @@ function renderRenpaiHTML(){
     <div style="font-family:'PT Mono',monospace;font-size:16px;font-weight:700;color:var(--text);margin-top:2px;">${fmtTime(t)}</div>
     <div style="font-size:9px;color:var(--muted);margin-top:2px;">コアタイム期限 ${fmtTime(t+CFG.coreH)}</div>`;
 }
-const WEATHER_OPTIONS = ['晴れ/くもり','小雨','雨','大雨','雨時々止む','くもりのち雨','雨のちくもり','晴れのち雨','雨のち晴れ','ゲリラ豪雨','雪','台風','猛暑'];
+const WEATHER_OPTIONS = ['晴れ','くもり','晴れ/くもり','晴れ時々くもり','くもり時々晴れ','晴れのちくもり','くもりのち晴れ','霧','小雨','雨','大雨','豪雨','ゲリラ豪雨','雨時々止む','時々雨','くもり時々雨','雨時々くもり','くもりのち雨','雨のちくもり','晴れのち雨','雨のち晴れ','晴れ時々雨','雨時々晴れ','みぞれ','雪','大雪','吹雪','台風','強風','猛暑','酷暑','厳寒'];
 function renderWeatherHTML(){
   const w = state.weather;
   if(!w){
@@ -4859,7 +4859,7 @@ function openWeatherModal(){
     <div class="confirm-box">
       <div class="confirm-msg">天気を選択してください</div>
       <div style="display:flex;gap:8px;flex-wrap:wrap;justify-content:center;margin-bottom:14px;">
-        ${WEATHER_OPTIONS.map(w=>`<button class="chip weather-opt" data-w="${w}" style="flex:1 1 40%;padding:10px 0;">${w}</button>`).join('')}
+        ${WEATHER_OPTIONS.map(w=>`<button class="chip weather-opt" data-w="${w}" style="flex:1 1 30%;padding:8px 0;font-size:11px;">${w}</button>`).join('')}
       </div>
       <div class="confirm-actions">
         <button class="confirm-cancel" id="weatherClear">クリア</button>
@@ -6649,6 +6649,25 @@ function buildAnalysis(s, sectionRows, entries, distBinRows, arObj, cancelInfo, 
     '雨のち晴れ': '前半は雨で需要が高まりやすい条件でした。',
     'ゲリラ豪雨': '豪雨の時間帯は需要が急増しやすい一方、安全面のリスクも高い条件でした。',
     '台風': '荒天で需要増が見込める一方、運行リスクの高い条件でした。',
+    '晴れ': '天候による追い風・向かい風は特にない条件でした。',
+    'くもり': '天候による追い風・向かい風は特にない条件でした。',
+    '晴れ時々くもり': '天候による影響は小さい条件でした。',
+    'くもり時々晴れ': '天候による影響は小さい条件でした。',
+    '晴れのちくもり': '天候による影響は小さい条件でした。',
+    'くもりのち晴れ': '天候による影響は小さい条件でした。',
+    '霧': '視界不良で安全最優先の条件でした。',
+    '豪雨': '豪雨で需要は増えやすい一方、安全面のリスクも高い条件でした。',
+    '時々雨': '降っている時間帯に需要が増えやすい条件でした。',
+    'くもり時々雨': '雨の時間帯に需要が増えやすい条件でした。',
+    '雨時々くもり': '雨の時間帯に需要が増えやすい条件でした。',
+    '晴れ時々雨': '雨の時間帯に需要が増えやすい条件でした。',
+    '雨時々晴れ': '雨の時間帯に需要が増えやすい条件でした。',
+    'みぞれ': '足元が悪く需要が増えやすい一方、安全最優先の条件でした。',
+    '大雪': '大雪で需要が増えやすい一方、安全最優先の条件でした。',
+    '吹雪': '荒天で需要増が見込める一方、運行リスクの高い条件でした。',
+    '強風': '強風で歩行を避ける需要が増えやすい条件でした。',
+    '酷暑': '酷暑で歩行を避ける需要が増えやすい条件でした。',
+    '厳寒': '厳寒で歩行を避ける需要が増えやすい条件でした。',
     '猛暑': '猛暑日は歩行を避ける需要で、タクシー利用が増えやすい条件でした。'
   };
 
