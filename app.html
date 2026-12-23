@@ -2,7 +2,7 @@
 <html lang="ja">
 <head>
 <meta charset="UTF-8">
-<meta name="taxiops-build" content="202612231358">
+<meta name="taxiops-build" content="202612231359">
 <script src="capacitor.js"></script>
 <meta name="referrer" content="no-referrer">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
@@ -5411,18 +5411,18 @@ function renderMain(){
       <div class="add-row add-row2" style="margin-top:6px;">
       </div>
       <div class="add-row add-row2" style="margin-top:5px;">
-        <div class="chip" id="nextWhereBtn" style="flex:1 1 0;height:36px;font-size:12px;margin:0;font-weight:700;">🧭 次どこ？</div>
-        <div class="chip" id="spotBtn2" style="flex:1 1 0;height:36px;font-size:11px;margin:0;">📡 迎車地</div>
-        <div class="chip" id="boardBtn2" style="flex:1 1 0;height:36px;font-size:11px;margin:0;">🚏 乗車地</div>
+        <button id="mainRecordsToggleBtn" class="chip" style="flex:1 1 0;height:44px;font-size:12px;margin:0;">${mainViewMode==='records'?'📋閉じる':'📋記録'}</button>
+        <div class="chip" id="checkHubBtn2" style="flex:1 1 0;height:44px;font-size:12px;margin:0;">🔍 記録の点検</div>
       </div>
       <div class="add-row add-row2" style="margin-top:5px;">
-        <div class="chip" id="checkHubBtn2" style="flex:1 1 0;height:36px;font-size:11px;margin:0;">🔍 記録の点検</div>
+        <div class="chip" id="nextWhereBtn" style="flex:1 1 0;height:44px;font-size:13px;margin:0;font-weight:700;">🧭 次どこ？</div>
+        <div class="chip" id="spotBtn2" style="flex:1 1 0;height:44px;font-size:12px;margin:0;">📡 迎車地</div>
+        <div class="chip" id="boardBtn2" style="flex:1 1 0;height:44px;font-size:12px;margin:0;">🚏 乗車地</div>
       </div>
-      <div style="display:grid;grid-template-columns:repeat(4,1fr);gap:4px;margin-top:5px;">
-        <button id="mainGraphsToggleBtn" class="btn-ghost" style="padding:7px 2px;font-size:10.5px;white-space:nowrap;min-width:0;overflow:hidden;">📊グラフ</button>
-        <button id="mainSummaryBtn" class="btn-ghost" style="padding:7px 2px;font-size:10.5px;white-space:nowrap;min-width:0;overflow:hidden;">📑サマリー</button>
-        <button id="mainRecordsToggleBtn" class="btn-ghost" style="padding:7px 2px;font-size:10.5px;white-space:nowrap;min-width:0;overflow:hidden;">${mainViewMode==='records'?'📋閉じる':'📋記録'}</button>
-        <button id="moreMenuBtn" class="btn-ghost" style="padding:7px 2px;font-size:10.5px;white-space:nowrap;min-width:0;overflow:hidden;">⚙️管理${backupStale()?'<span style="color:#ff8a3d;">●</span>':''}</button>
+      <div style="display:grid;grid-template-columns:repeat(3,1fr);gap:4px;margin-top:5px;">
+        <button id="mainGraphsToggleBtn" class="btn-ghost" style="padding:12px 2px;font-size:11.5px;white-space:nowrap;min-width:0;overflow:hidden;">📊グラフ</button>
+        <button id="mainSummaryBtn" class="btn-ghost" style="padding:12px 2px;font-size:11.5px;white-space:nowrap;min-width:0;overflow:hidden;">📑サマリー</button>
+        <button id="moreMenuBtn" class="btn-ghost" style="padding:12px 2px;font-size:11.5px;white-space:nowrap;min-width:0;overflow:hidden;">⚙️管理${backupStale()?'<span style="color:#ff8a3d;">●</span>':''}</button>
       </div>
     </div>
     ` : ''}
