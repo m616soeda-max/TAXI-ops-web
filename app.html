@@ -2,7 +2,7 @@
 <html lang="ja">
 <head>
 <meta charset="UTF-8">
-<meta name="taxiops-build" content="202612231372">
+<meta name="taxiops-build" content="202612231373">
 <script src="capacitor.js"></script>
 <meta name="referrer" content="no-referrer">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
@@ -1026,7 +1026,7 @@
   .more-sheet.full{align-items:stretch;}
   .more-sheet.full .more-sheet-inner{max-width:none;height:100%;max-height:100%;border-radius:0;background:var(--bg);padding-top:calc(12px + env(safe-area-inset-top,0px));}
   .more-sheet-inner{width:100%;max-width:460px;background:var(--card);border-radius:16px 16px 0 0;padding:12px 12px calc(14px + env(safe-area-inset-bottom,0px));max-height:92vh;overflow-y:auto;display:flex;flex-direction:column;gap:8px;}
-  .more-sheet-title{display:flex;align-items:center;justify-content:space-between;font-size:13px;font-weight:700;color:var(--text);padding:2px 2px 4px;}
+  .more-sheet-title{display:flex;align-items:center;justify-content:space-between;font-size:12.5px;font-weight:700;color:var(--text);padding:2px 2px 4px;}
   .footer-row .btn-ghost{flex:1;}
   .more-sheet-inner .footer-row .btn-ghost{padding:7px 6px;}
   @media (max-height:740px){ .setup-hint{display:none;} }   /* 低い画面では、初期画面の説明文を隠して、枠に収める */
@@ -4821,14 +4821,14 @@ function goInfoLine(st, showRenpai){
   if(showRenpai && st.renpaiStart!==null && st.renpaiStart!==undefined){
     line3.push(`連配開始 <span class="nb">${fmtTime(st.renpaiStart)}</span>(コアタイム期限 <span class="nb">${fmtTime(st.renpaiStart+CFG.coreH)}</span>)`);
   }
-  if(st.weather){
+  if(showRenpai && st.weather){
     line3.push(`天気 ${st.weather}`);
   }
   if(!line1.length && !line2.length && !line3.length) return '';
   const rows = [];
   const gi = (arr,cls)=>arr.map((x,i)=>{ const glue = x.charAt(0)==='\u0001'; const t = glue ? x.slice(1) : x; return (i ? (glue ? '<span class="gsl">/</span>' : '<span class="gis"> ・ </span>') : '') + '<span class="gi'+(cls?' '+cls:'')+'">'+t+'</span>'; }).join('');
-  if(line1.length) rows.push(gi(line1));
-  if(line2.length) rows.push(gi(line2));
+  if(!showRenpai && line1.length && line2.length){ rows.push(gi(line1.concat(line2))); }
+  else { if(line1.length) rows.push(gi(line1)); if(line2.length) rows.push(gi(line2)); }
   if(line3.length) rows.push(gi(line3,'gi3'));
   return `<div class="go-info-line" style="text-align:center;font-size:10.5px;color:var(--muted);margin:-2px 0 8px;">${rows.join('<br>')}</div>`;
 }
