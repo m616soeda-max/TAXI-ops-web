@@ -2,7 +2,7 @@
 <html lang="ja">
 <head>
 <meta charset="UTF-8">
-<meta name="taxiops-build" content="202612231366">
+<meta name="taxiops-build" content="202612231367">
 <script src="capacitor.js"></script>
 <meta name="referrer" content="no-referrer">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
@@ -850,13 +850,13 @@
   .meter-target-big.pos{color:var(--green);text-shadow:none;}
   .meter-target-big.neg{color:var(--red);text-shadow:none;}
   .nb{font-weight:700;}
-  .meter-target-caption{font-size:8.5px;color:var(--muted);margin-top:1px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;}
+  .meter-target-caption{font-size:11px;color:var(--muted);margin-top:1px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;}
   .meter-sub{display:flex;gap:8px;margin-top:2px;}
-  .meter-sub div{flex:1;font-size:10px;color:var(--text);}
+  .meter-sub div{flex:1;font-size:12px;color:var(--text);}
   .meter-sub b{display:block;font-family:'PT Mono',monospace;font-size:19px;letter-spacing:-1px;line-height:1.1;color:var(--text);font-weight:700;margin-top:0px;}
   .meter-sub2{display:grid;grid-template-columns:1fr 1.3fr 0.8fr;gap:6px 8px;margin-top:4px;padding-top:4px;border-top:1px solid var(--border);}
-  .meter-sub2 div{font-size:9px;color:var(--muted);}
-  .meter-sub2 b{display:block;font-family:'PT Mono',monospace;font-size:11.5px;color:var(--text);font-weight:700;margin-top:0px;}
+  .meter-sub2 div{font-size:11px;color:var(--muted);}
+  .meter-sub2 b{display:block;font-family:'PT Mono',monospace;font-size:14px;color:var(--text);font-weight:700;margin-top:0px;}
 
   /* add form */
   .add-card{
@@ -892,7 +892,7 @@
     box-shadow:0 4px 0 rgba(0,0,0,.45), 0 6px 10px rgba(0,0,0,.35), inset 0 2px 0 rgba(255,255,255,.4), inset 0 -2px 4px rgba(0,0,0,.15);
     text-shadow:0 1px 0 rgba(255,255,255,.3);
   }
-  .chip.pay{font-size:11px;}
+  .chip.pay{font-size:15px;}
   /* 現金は他の支払い種別と間違えやすいため、選択前でも常に緑で目立たせる */
   .chip.pay.cash-chip{background:linear-gradient(180deg, rgba(255,255,255,.15), rgba(255,255,255,0) 50%), #1d3b25;border-color:#2f6b3f;color:#8fe0a0;}
   .chip.pay.cash-chip.active{background:linear-gradient(180deg, rgba(255,255,255,.3), rgba(255,255,255,0) 50%), #2f6b3f;border-color:#4caf60;color:#eafff0;}
@@ -909,7 +909,7 @@
     display:flex;justify-content:space-between;align-items:center;}
   summary.card-title::-webkit-details-marker{display:none;}
   summary.card-title::marker{content:'';}
-  table{width:100%;table-layout:fixed;border-collapse:collapse;font-size:10px;}
+  table{width:100%;table-layout:fixed;border-collapse:collapse;font-size:12px;}
   th{color:var(--muted2);font-weight:500;text-align:right;padding:2px 2px;font-size:8.5px;border-bottom:1px solid var(--border);overflow-wrap:break-word;}
   th:first-child,td:first-child{text-align:left;}
   td{text-align:right;padding:3px 2px;font-family:'PT Mono',monospace;border-bottom:1px solid var(--border);overflow-wrap:break-word;word-break:break-word;}
