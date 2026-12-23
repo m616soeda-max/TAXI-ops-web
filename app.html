@@ -2,7 +2,7 @@
 <html lang="ja">
 <head>
 <meta charset="UTF-8">
-<meta name="taxiops-build" content="202612231365">
+<meta name="taxiops-build" content="202612231366">
 <script src="capacitor.js"></script>
 <meta name="referrer" content="no-referrer">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
@@ -782,7 +782,7 @@
   #rankTapArea,#renpaiTapArea,#weatherTapArea{height:52px;box-sizing:border-box;display:flex;flex-direction:column;justify-content:center;}
   #startBtn{height:52px;}
   #setupView .setup-card .btn-ghost{height:52px;}
-  #mainView .btn,#mainView .btn-ghost,#mainView .chip,#mainView input[type=text],#mainView select{height:44px !important;min-height:44px !important;max-height:44px !important;padding-top:0 !important;padding-bottom:0 !important;box-sizing:border-box;}
+  #mainView .btn,#mainView .btn-ghost{font-size:15px;font-weight:700;} #mainView .chip,#mainView input[type=text],#mainView select{height:44px !important;min-height:44px !important;max-height:44px !important;padding-top:0 !important;padding-bottom:0 !important;box-sizing:border-box;}
   /* 記録編集モーダルも出動中画面と同じ44pxに揃える */
   #hemOverlay .chip,#hemOverlay input[type=text],#hemOverlay .btn-ghost,#hemOverlay .confirm-cancel,#hemOverlay .confirm-ok-amber,#hemOverlay .val-btn{height:44px !important;min-height:44px !important;max-height:44px !important;padding-top:0 !important;padding-bottom:0 !important;box-sizing:border-box;}
   .val-btn{background:linear-gradient(180deg,rgba(255,255,255,.1),rgba(255,255,255,0) 50%),var(--card2);border:1px solid var(--border);border-radius:8px;color:var(--text);font-size:15px;font-family:'PT Mono',monospace;width:100%;text-align:left;padding:0 9px;cursor:pointer;box-shadow:0 4px 0 rgba(0,0,0,.4),inset 0 1px 0 rgba(255,255,255,.12);}
@@ -875,7 +875,7 @@
     border:1px solid var(--border);
     background:linear-gradient(180deg, rgba(255,255,255,.1), rgba(255,255,255,0) 50%), var(--card2);
     color:var(--text);
-    font-size:12px;font-weight:600;cursor:pointer;user-select:none;
+    font-size:16px;font-weight:700;cursor:pointer;user-select:none;
     white-space:nowrap;overflow:hidden;text-overflow:ellipsis;
     height:37px;box-sizing:border-box;display:flex;align-items:center;justify-content:center;
     box-shadow:0 4px 0 rgba(0,0,0,.4), 0 6px 10px rgba(0,0,0,.3), inset 0 1px 0 rgba(255,255,255,.12), inset 0 -2px 4px rgba(0,0,0,.15);
@@ -5428,17 +5428,17 @@ function renderMain(){
     <div class="add-card">
       <div style="display:grid;grid-template-columns:1fr 1fr;gap:4px;margin-top:4px;">
         <button id="mainRecordsToggleBtn" class="btn-ghost" style="padding:0 2px;font-size:12px;white-space:nowrap;min-width:0;overflow:hidden;">${mainViewMode==='records'?'📋閉じる':'📋記録'}</button>
-        <div class="chip" id="checkHubBtn2" style="font-size:12px;margin:0;">🔍 記録の点検</div>
+        <div class="chip" id="checkHubBtn2" style="font-size:16px;margin:0;">🔍 記録の点検</div>
       </div>
       <div class="add-row add-row2" style="margin-top:4px;">
-        <div class="chip" id="nextWhereBtn" style="flex:1 1 0;font-size:12px;margin:0;font-weight:700;">🧭 次どこ？</div>
-        <div class="chip" id="spotBtn2" style="flex:1 1 0;font-size:11px;margin:0;">📡 迎車地</div>
-        <div class="chip" id="boardBtn2" style="flex:1 1 0;font-size:11px;margin:0;">🚏 乗車地</div>
+        <div class="chip" id="nextWhereBtn" style="flex:1 1 0;font-size:16px;margin:0;font-weight:700;">🧭 次どこ？</div>
+        <div class="chip" id="spotBtn2" style="flex:1 1 0;font-size:15px;margin:0;">📡 迎車地</div>
+        <div class="chip" id="boardBtn2" style="flex:1 1 0;font-size:15px;margin:0;">🚏 乗車地</div>
       </div>
       <div style="display:grid;grid-template-columns:repeat(3,1fr);gap:4px;margin-top:4px;">
-        <button id="mainGraphsToggleBtn" class="btn-ghost" style="padding:0 2px;font-size:11px;white-space:nowrap;min-width:0;overflow:hidden;">📊グラフ</button>
-        <button id="mainSummaryBtn" class="btn-ghost" style="padding:0 2px;font-size:11px;white-space:nowrap;min-width:0;overflow:hidden;">📑サマリー</button>
-        <button id="moreMenuBtn" class="btn-ghost" style="padding:0 2px;font-size:11px;white-space:nowrap;min-width:0;overflow:hidden;">⚙️管理${backupStale()?'<span style="color:#ff8a3d;">●</span>':''}</button>
+        <button id="mainGraphsToggleBtn" class="btn-ghost" style="padding:0 2px;font-size:15px;white-space:nowrap;min-width:0;overflow:hidden;">📊グラフ</button>
+        <button id="mainSummaryBtn" class="btn-ghost" style="padding:0 2px;font-size:15px;white-space:nowrap;min-width:0;overflow:hidden;">📑サマリー</button>
+        <button id="moreMenuBtn" class="btn-ghost" style="padding:0 2px;font-size:15px;white-space:nowrap;min-width:0;overflow:hidden;">⚙️管理${backupStale()?'<span style="color:#ff8a3d;">●</span>':''}</button>
       </div>
     </div>
 
