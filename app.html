@@ -2,7 +2,7 @@
 <html lang="ja">
 <head>
 <meta charset="UTF-8">
-<meta name="taxiops-build" content="202612231376">
+<meta name="taxiops-build" content="202612231377">
 <script src="capacitor.js"></script>
 <meta name="referrer" content="no-referrer">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
@@ -5355,7 +5355,7 @@ function renderMain(){
     <div class="meter">
       <div style="display:flex;justify-content:space-between;align-items:center;font-size:9.5px;color:var(--text);margin-bottom:4px;flex-wrap:wrap;gap:2px 6px;">
         <span id="editDepBtn" style="cursor:pointer;text-decoration:underline dotted;">出庫<span class="nb">${fmtTime(state.depTime)}</span> ✎</span>
-        <span id="editRenpaiBtn2" style="cursor:pointer;text-decoration:underline dotted;">連配${state.renpaiStart!=null?'<span class="nb">'+fmtTime(state.renpaiStart)+'</span>':'未設定'} ✎</span>${state.renpaiStart!=null && !state.coreHidden?`<span id="coreDeadline" class="${corePassed()?'core-blink':''}" title="タップで非表示">コアタイム期限<span class="nb">${fmtTime(state.renpaiStart+CFG.coreH)}</span></span>`:''}
+        ${state.coreHidden?'':`<span id="editRenpaiBtn2" style="cursor:pointer;text-decoration:underline dotted;">連配${state.renpaiStart!=null?'<span class="nb">'+fmtTime(state.renpaiStart)+'</span>':'未設定'} ✎</span>`}${state.renpaiStart!=null && !state.coreHidden?`<span id="coreDeadline" class="${corePassed()?'core-blink':''}" title="タップで非表示">コアタイム期限<span class="nb">${fmtTime(state.renpaiStart+CFG.coreH)}</span></span>`:''}
         <span id="editWeatherBtn2" style="cursor:pointer;text-decoration:underline dotted;">天気${state.weather?state.weather:'未設定'} ✎</span>
         ${shiftDayTag(state.shiftDate)?`<span style="flex:0 0 100%;display:flex;justify-content:space-between;align-items:center;"><span id="shiftDayTag" style="font-size:13px;font-weight:700;line-height:1.1;white-space:nowrap;">${shiftDayTag(state.shiftDate)}</span><span style="font-size:9px;white-space:nowrap;">回送<span class="nb">${fmtTime(state.depTime+CFG.kaisoH)}</span><span id="kaisoRemain">${kaisoRemainText(state.depTime)}</span>・帰庫<span class="nb">${fmtTime(state.depTime+CFG.returnH)}</span></span></span>`:`<span style="font-size:9px;margin-left:auto;">回送<span class="nb">${fmtTime(state.depTime+CFG.kaisoH)}</span><span id="kaisoRemain">${kaisoRemainText(state.depTime)}</span>・帰庫<span class="nb">${fmtTime(state.depTime+CFG.returnH)}</span></span>`}
       </div>
