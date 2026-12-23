@@ -2,7 +2,7 @@
 <html lang="ja">
 <head>
 <meta charset="UTF-8">
-<meta name="taxiops-build" content="202612231361">
+<meta name="taxiops-build" content="202612231362">
 <script src="capacitor.js"></script>
 <meta name="referrer" content="no-referrer">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
@@ -5410,6 +5410,9 @@ function renderMain(){
       </div>
       <div class="add-row add-row2" style="margin-top:6px;">
       </div>
+    </div>
+    ` : ''}
+    <div class="add-card">
       <div style="display:grid;grid-template-columns:1fr 1fr;gap:4px;margin-top:4px;">
         <button id="mainRecordsToggleBtn" class="btn-ghost" style="padding:0 2px;font-size:12px;white-space:nowrap;min-width:0;overflow:hidden;">${mainViewMode==='records'?'📋閉じる':'📋記録'}</button>
         <div class="chip" id="checkHubBtn2" style="font-size:12px;margin:0;">🔍 記録の点検</div>
@@ -5425,7 +5428,6 @@ function renderMain(){
         <button id="moreMenuBtn" class="btn-ghost" style="padding:0 2px;font-size:11px;white-space:nowrap;min-width:0;overflow:hidden;">⚙️管理${backupStale()?'<span style="color:#ff8a3d;">●</span>':''}</button>
       </div>
     </div>
-    ` : ''}
 
     ${mainViewMode==='records' ? `
     <div class="list-card">
@@ -5545,7 +5547,7 @@ function renderMain(){
   const listToggleBtnEl = document.getElementById('listToggleBtn');
   if(listToggleBtnEl) listToggleBtnEl.onclick = ()=>{ listExpanded = !listExpanded; render(); };
   wireGraphSheets();
-  document.getElementById('mainRecordsToggleBtn').onclick = ()=>{ pendingElsePayConfirm = false; mainViewMode = (mainViewMode==='records') ? 'form' : 'records'; render(); };
+  const _rt=document.getElementById('mainRecordsToggleBtn'); if(_rt) _rt.onclick = ()=>{ pendingElsePayConfirm = false; mainViewMode = (mainViewMode==='records') ? 'form' : 'records'; render(); };
   if(mainViewMode==='form'){
     document.getElementById('timeInput').addEventListener('click', ()=>openTimeKeypad('timeInput', null));
     document.getElementById('tollInput').addEventListener('click', ()=>openTollKeypad('tollInput', null));
