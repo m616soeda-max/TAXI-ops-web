@@ -2,7 +2,7 @@
 <html lang="ja">
 <head>
 <meta charset="UTF-8">
-<meta name="taxiops-build" content="202612231369">
+<meta name="taxiops-build" content="202612231371">
 <script src="capacitor.js"></script>
 <meta name="referrer" content="no-referrer">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
@@ -782,7 +782,13 @@
   #rankTapArea,#renpaiTapArea,#weatherTapArea{height:52px;box-sizing:border-box;display:flex;flex-direction:column;justify-content:center;}
   #startBtn{height:52px;}
   #setupView .setup-card .btn-ghost{height:52px;}
-  #mainView .btn,#mainView .btn-ghost{font-size:15px;font-weight:700;} #mainView .btn,#mainView .btn-ghost,#mainView .chip,#mainView input[type=text],#mainView select{height:40px !important;min-height:40px !important;max-height:40px !important;padding-top:0 !important;padding-bottom:0 !important;box-sizing:border-box;}
+  #mainView .btn,#mainView .btn-ghost{font-size:15px;font-weight:700;}
+  /* build370: KPI注記（12時迄に¥28,000等）が…で切れないよう列幅を配分し、記録ボタン文字も15pxに */
+  #mainView .meter-target-caption{font-size:11px;letter-spacing:-.04em;}
+  #mainView .meter-row3 .meter-col:nth-child(1){flex:.95;} #mainView .meter-row3 .meter-col:nth-child(4){flex:.58;}
+  #mainView .meter-row3 .meter-col:nth-child(2),#mainView .meter-row3 .meter-col:nth-child(3){flex:1.28;}
+  #mainView .meter-label{white-space:nowrap;letter-spacing:.02em;}
+  #mainRecordsToggleBtn{font-size:15px !important;} #mainView .btn,#mainView .btn-ghost,#mainView .chip,#mainView input[type=text],#mainView select{height:40px !important;min-height:40px !important;max-height:40px !important;padding-top:0 !important;padding-bottom:0 !important;box-sizing:border-box;}
   /* 記録編集モーダルも出動中画面と同じ44pxに揃える */
   #hemOverlay .chip,#hemOverlay input[type=text],#hemOverlay .btn-ghost,#hemOverlay .confirm-cancel,#hemOverlay .confirm-ok-amber,#hemOverlay .val-btn{height:40px !important;min-height:40px !important;max-height:40px !important;padding-top:0 !important;padding-bottom:0 !important;box-sizing:border-box;}
   .val-btn{background:linear-gradient(180deg,rgba(255,255,255,.1),rgba(255,255,255,0) 50%),var(--card2);border:1px solid var(--border);border-radius:8px;color:var(--text);font-size:15px;font-family:'PT Mono',monospace;width:100%;text-align:left;padding:0 9px;cursor:pointer;box-shadow:0 4px 0 rgba(0,0,0,.4),inset 0 1px 0 rgba(255,255,255,.12);}
@@ -856,7 +862,7 @@
   .meter-sub b{display:block;font-family:'PT Mono',monospace;font-size:19px;letter-spacing:-1px;line-height:1.1;color:var(--text);font-weight:700;margin-top:0px;}
   .meter-sub2{display:grid;grid-template-columns:1fr 1.3fr 0.8fr;gap:6px 8px;margin-top:4px;padding-top:4px;border-top:1px solid var(--border);}
   .meter-sub2 div{font-size:12.5px;color:var(--muted);}
-  .meter-sub2 b{display:block;font-family:'PT Mono',monospace;font-size:16px;color:var(--text);font-weight:700;margin-top:0px;}
+  .meter-sub2 b{display:block;font-family:'PT Mono',monospace;font-size:18px;color:var(--text);font-weight:700;margin-top:0px;}
 
   /* add form */
   .add-card{
@@ -981,10 +987,10 @@
   @media (max-height:740px){
     .header{padding:3px 2px 6px;}
     #mainView>.meter{padding:6px 12px 5px;margin-bottom:4px;}
-    #mainView .meter-digit{font-size:17px;}
+    #mainView .meter-digit{font-size:20px;}
     #mainView .meter-target-caption{margin-top:0;}
     #mainView .meter-sub{margin-top:0;}
-    #mainView .meter-sub b{font-size:16.5px;}
+    #mainView .meter-sub b{font-size:19px;}
     #mainView>.meter .meter-sub2{gap:3px 8px;margin-top:3px;padding-top:4px;}
     #mainView #evBar{margin:0 0 3px !important;}
     #mainView>.add-card{padding:5px 10px;}
@@ -3421,7 +3427,7 @@ function renderHistoryDetail(date){
       <div class="meter-col" style="text-align:center;">
         <div class="meter-label">距離別目標</div>
         <div class="meter-digit meter-target-big ${achievedDistMH!=null?(achievedDistMH>=100?'pos':'neg'):''}">${achievedDistMH!=null?achievedDistMH.toFixed(0)+'%':'—'}</div>
-        <div class="meter-target-caption"><span class="nb">${CFG.kmStep}</span>km毎<span class="nb">¥${fmtYen(CFG.kmPay)}</span>ペース</div>
+        <div class="meter-target-caption"><span class="nb">${CFG.kmStep}</span>km毎<span class="nb">¥${fmtYen(CFG.kmPay)}</span></div>
       </div>
       <div class="meter-col" style="text-align:left;">
         <div class="meter-label">出庫から</div>
@@ -5365,7 +5371,7 @@ function renderMain(){
         <div class="meter-col" style="text-align:center;">
           <div class="meter-label">距離別目標</div>
           <div class="meter-digit meter-target-big ${achievedDistM!=null?(achievedDistM>=100?'pos':'neg'):''}">${achievedDistM!=null?achievedDistM.toFixed(0)+'%':'—'}</div>
-          <div class="meter-target-caption"><span class="nb">${CFG.kmStep}</span>km毎<span class="nb">¥${fmtYen(CFG.kmPay)}</span>ペース</div>
+          <div class="meter-target-caption"><span class="nb">${CFG.kmStep}</span>km毎<span class="nb">¥${fmtYen(CFG.kmPay)}</span></div>
         </div>
         <div class="meter-col" style="text-align:left;">
           <div class="meter-label">出庫から</div>
