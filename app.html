@@ -2,7 +2,7 @@
 <html lang="ja">
 <head>
 <meta charset="UTF-8">
-<meta name="taxiops-build" content="202612231379">
+<meta name="taxiops-build" content="202612231380">
 <script src="capacitor.js"></script>
 <meta name="referrer" content="no-referrer">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
@@ -5460,7 +5460,7 @@ function renderMain(){
 
     <div id="graphSheet" class="more-sheet full ${graphSheetOpen?'open':''}">
       <div class="more-sheet-inner">
-        <div class="more-sheet-title"><span>グラフ</span><button class="btn-ghost" id="graphSheetClose" style="padding:4px 12px;">✕</button></div>
+        <div class="more-sheet-title"><span>グラフ</span><button class="btn-ghost" id="graphSheetClose" style="position:fixed;right:16px;bottom:16px;z-index:99;width:56px;height:56px;border-radius:50%;font-size:22px;">✕</button></div>
         <div class="section-card">
           <div class="card-title">乗務別 時間単価推移</div>
           <div>${buildEntryHourlyTimeSeriesChartHTML(entries, state.depTime, true)}</div>
@@ -5480,7 +5480,7 @@ function renderMain(){
     </div>
     <div id="summarySheet" class="more-sheet full ${summarySheetOpen?'open':''}">
       <div class="more-sheet-inner">
-        <div class="more-sheet-title"><span>サマリー</span><button class="btn-ghost" id="summarySheetClose" style="padding:4px 12px;">✕</button></div>
+        <div class="more-sheet-title"><span>サマリー</span><button class="btn-ghost" id="summarySheetClose" style="position:fixed;right:16px;bottom:16px;z-index:99;width:56px;height:56px;border-radius:50%;font-size:22px;">✕</button></div>
         <div class="section-card">
           <div class="card-title">時間帯別サマリー</div>
           <table class="summary-table has-target">
