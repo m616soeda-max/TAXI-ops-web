@@ -2,7 +2,7 @@
 <html lang="ja">
 <head>
 <meta charset="UTF-8">
-<meta name="taxiops-build" content="202612231375">
+<meta name="taxiops-build" content="202612231376">
 <script src="capacitor.js"></script>
 <meta name="referrer" content="no-referrer">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
@@ -1555,6 +1555,7 @@ function kaisoRemainText(depTime){
     const h = Math.floor(m/60), mm = m%60;
     return (h>0 ? '<span class="nb">'+h+'</span>時間' : '') + '<span class="nb">'+mm+'</span>分';
   };
+  if(mins>=0 && mins<=10) return '(<span class="core-blink">回送まであと'+mins+'分</span>)';
   if(mins >= 0) return '(あと'+fmtHM(mins)+')';
   return '(<span style="color:var(--red);">'+fmtHM(-mins)+'</span>超過)';
 }
@@ -8988,6 +8989,9 @@ function corePassed(){ if(!state||state.renpaiStart==null) return false; const n
 let coreSpokenFor=null;
 setInterval(()=>{ try{ if(!state||state.renpaiStart==null||state.coreHidden) return; if(corePassed()){ const key=state.shiftDate+'_'+state.renpaiStart; if(coreSpokenFor!==key){ coreSpokenFor=key; speakJa('コアタイム終了です',true); } const el=document.getElementById('coreDeadline'); if(el && !el.classList.contains('core-blink')) el.classList.add('core-blink'); } }catch(e){} },5000);
 document.addEventListener('click',e=>{ const el=e.target.closest && e.target.closest('#coreDeadline'); if(el && corePassed()){ state.coreHidden=true; saveState(); el.remove(); } });
+
+let kaisoSpokenMin=null;
+setInterval(()=>{ try{ if(!state||state.depTime==null) return; const mins=Math.ceil(CFG.kaisoH*60-depElapsedMin(state.depTime)); if(mins>=0&&mins<=10&&kaisoSpokenMin!==mins){ kaisoSpokenMin=mins; speakJa(mins===0?'回送時刻です':'回送まであと'+mins+'分です',true); } }catch(e){} },5000);
 function speakJa(text, force){
   try{
     if(!force && typeof CFG!=='undefined' && CFG.voice===0) return;
