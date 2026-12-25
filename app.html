@@ -2,7 +2,7 @@
 <html lang="ja">
 <head>
 <meta charset="UTF-8">
-<meta name="taxiops-build" content="202612251385">
+<meta name="taxiops-build" content="202612251386">
 <script src="capacitor.js"></script>
 <meta name="referrer" content="no-referrer">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
@@ -8598,6 +8598,7 @@ function openDistModal(){
       gps='<div style="font-weight:700;font-size:13px;color:var(--text);margin-top:8px;">GPS軌跡の状態別(km)</div>'
         +'<table style="width:100%;font-size:13px;color:var(--text);border-collapse:collapse;"><tr style="font-size:11px;color:var(--muted);"><td></td><td style="text-align:right;">今回</td><td style="text-align:right;">累計</td></tr>'
         +gr('実車','#e5262b','red')+gr('迎車','#f0b400','yel')+gr('空車','#1f78ff','blue')+gr('乗車時刻未入力','#9aa0a6','unk')
+        +'<tr><td style="padding:4px 0;color:var(--muted);">有効走行率(実車+迎車)</td><td style="text-align:right;font-family:\'PT Mono\',monospace;">'+(sum(g)>0?((g.red+g.yel)/sum(g)*100).toFixed(1)+'%':'—')+'</td><td style="text-align:right;font-family:\'PT Mono\',monospace;"><b>'+(sum(c)>0?((c.red+c.yel)/sum(c)*100).toFixed(1)+'%':'—')+'</b></td></tr>'
         +'<tr><td style="padding:4px 0;color:var(--muted);">GPS合計</td><td style="text-align:right;font-family:\'PT Mono\',monospace;">'+fmtKm(sum(g))+'</td><td style="text-align:right;font-family:\'PT Mono\',monospace;"><b>'+fmtKm(sum(c))+'</b></td></tr></table>'
         +'<div style="font-size:10px;color:var(--muted2);">今回=前の降車('+fmtTime(prevT)+')からこの降車まで。測位が途切れた区間は含みません</div>';
     } else {
