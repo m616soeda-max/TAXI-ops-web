@@ -2,7 +2,7 @@
 <html lang="ja">
 <head>
 <meta charset="UTF-8">
-<meta name="taxiops-build" content="202612251393">
+<meta name="taxiops-build" content="202612261394">
 <script src="capacitor.js"></script>
 <meta name="referrer" content="no-referrer">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
@@ -3446,7 +3446,7 @@ function renderHistoryDetail(date){
       <div>現金収入<b>¥${fmtYen(s.cashTotal)}</b></div>
       ${arH?`<div>累計実車距離<b>${fmtKm(arH.actualSum)}km</b></div>`:''}
       <div>走行距離<b>${fmtKm(s.dist)}km</b></div>
-      ${arH?`<div>実車率<b>${arH.rate.toFixed(1)}%</b></div>`:''}${(()=>{ const er=effectiveRate(state.shiftDate); return er!=null?'<div>有効走行率<b>'+Math.round(er)+'%</b></div>':''; })()}
+      ${arH?`<div>実車率<b>${arH.rate.toFixed(1)}%</b></div>`:''}${(()=>{ const er=effectiveRate(st.shiftDate,st); return er!=null?'<div>有効走行率<b>'+Math.round(er)+'%</b></div>':''; })()}
       ${(st.handleTime!==null&&st.handleTime!==undefined)?`<div>ハンドル時間<b>${fmtHM(st.handleTime)}</b></div>`:''}
     </div>
     <div class="sum-grid">
@@ -6303,7 +6303,7 @@ function openBulkActualDistModal(entriesRef, shiftDate, persistAndRerender){
   overlay.addEventListener('click', (e)=>{ if(e.target===overlay) overlay.remove(); });
 }
 
-function effectiveRate(date){ try{ const pts=(typeof trackDate!=='undefined'&&trackDate===date&&trackPts.length>1)?trackPts:trackLoad(date); if(!pts||pts.length<2) return null; const lastT=(state&&state.entries&&state.entries.length)?Math.max(...state.entries.map(e=>e.time)):null; const S=lastT!=null?evDayStart(date)+lastT*3600:Infinity; const c=evKmByStateRange(pts,evIntervals(date),-Infinity,S,date); const tot=c.red+c.yel+c.blue+c.unk; return tot>0?(c.red+c.yel)/tot*100:null; }catch(e){ return null; } }
+function effectiveRate(date,st){ const S0=st||state; try{ const pts=(typeof trackDate!=='undefined'&&trackDate===date&&trackPts.length>1)?trackPts:trackLoad(date); if(!pts||pts.length<2) return null; const lastT=(S0&&S0.entries&&S0.entries.length)?Math.max(...S0.entries.map(e=>e.time)):null; const S=lastT!=null?evDayStart(date)+lastT*3600:Infinity; const c=evKmByStateRange(pts,evIntervals(date),-Infinity,S,date); const tot=c.red+c.yel+c.blue+c.unk; return tot>0?(c.red+c.yel)/tot*100:null; }catch(e){ return null; } }
 function shiftActualRate(st){
   // トータルの実車率 = 全案件の実車距離合計 ÷ 出庫〜帰庫の総走行距離。
   // 総走行距離には、迎車距離・実車距離(案件の区間走行距離)に加えて、
