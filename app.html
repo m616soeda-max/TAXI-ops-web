@@ -2,7 +2,7 @@
 <html lang="ja">
 <head>
 <meta charset="UTF-8">
-<meta name="taxiops-build" content="202612251388">
+<meta name="taxiops-build" content="202612251389">
 <script src="capacitor.js"></script>
 <meta name="referrer" content="no-referrer">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
@@ -5348,7 +5348,7 @@ function renderMain(){
     } else if(lleg!==null && lleg>0 && !DIST_EXEMPT_PAYS.includes(le.pay)){
       lab = '直前の実車'; val = '未入力 ✎';
     }
-    if(val) lastRateHTML = `<span id="lastRateLine" data-id="${le.id}" style="display:block;font-size:9px;line-height:12px;color:var(--muted2);cursor:pointer;">${lab} ${val}</span>`;
+    if(val){ const er=(()=>{ try{ const pts=(typeof trackDate!=='undefined'&&trackDate===state.shiftDate&&trackPts.length>1)?trackPts:trackLoad(state.shiftDate); if(!pts||pts.length<2) return null; const prevT=li>0?entries[li-1].time:state.depTime; const base=evDayStart(state.shiftDate); const g=evKmByStateRange(pts,evIntervals(state.shiftDate),base+prevT*3600,base+le.time*3600,state.shiftDate); const tot=g.red+g.yel+g.blue+g.unk; return tot>0?(g.red+g.yel)/tot*100:null; }catch(e){ return null; } })(); lastRateHTML = `<span id="lastRateLine" data-id="${le.id}" style="display:block;font-size:9px;line-height:12px;color:var(--muted2);cursor:pointer;">${lab} ${val}${er!=null?' 有効'+er.toFixed(1)+'%':''}</span>`; }
   }
   document.getElementById('mainView').innerHTML = `
 
