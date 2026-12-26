@@ -2,7 +2,7 @@
 <html lang="ja">
 <head>
 <meta charset="UTF-8">
-<meta name="taxiops-build" content="202612261399">
+<meta name="taxiops-build" content="202612261400">
 <script src="capacitor.js"></script>
 <meta name="referrer" content="no-referrer">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
@@ -9193,6 +9193,13 @@ function evBlink(k){ const b=document.querySelector('#evBar .ev-k-'+k); if(!b) r
 function evClear(){ state.evPu=state.evBd=state.evDr=null; evRefreshStat(); saveState(); speakJa('取り消しました'); }
 async function evBtn(k,kind){
   if(!state.shiftDate || state.depTime===null) return;
+  if((k==='pu'&&state.evPu&&!state.evBd)||(k==='bd'&&state.evBd&&!state.evDr)){
+    let tmp=document.getElementById('evTimeTmp');
+    if(!tmp){ tmp=document.createElement('input'); tmp.id='evTimeTmp'; tmp.style.display='none'; document.body.appendChild(tmp); }
+    tmp.value=fmtTime(state[EV_KEY[k]].t);
+    openTimeKeypad('evTimeTmp',null,()=>{ const m=tmp.value.match(/^(\d+):(\d+)$/); if(m){ state[EV_KEY[k]].t=parseInt(m[1],10)+parseInt(m[2],10)/60; evRefreshStat(); saveState(); toast(({pu:'迎車',bd:'乗車'})[k]+' '+tmp.value+' に修正'); } },({pu:'迎車時刻',bd:'乗車時刻'})[k]);
+    return;
+  }
   let restNote='';
   if((k==='pu'||k==='bd') && !state.restRun){       // 5秒ごとの自動検出が間に合っていない分を、ここで拾う
     const ps=restPendingStart();
