@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<meta name="taxiintel-build" content="2026121402">
+<meta name="taxiintel-build" content="2026122601">
 <title>TAXI INTEL</title>
 <style>
   /* 配色: TAXI OPSと同じ24テーマ・同じ色(OPSの値をそのまま移植) */
@@ -2278,7 +2278,7 @@ async function decryptEnvelope(env, pass) {
 function showAutoInfo(updatedAt) {
   const el = document.getElementById('autoInfo');
   if (!el) return;
-  el.innerHTML = '🔐 自動データ（' + fmtUpdated(updatedAt) + '更新） <button class="reload-btn" style="font-size:10px;padding:2px 8px;" onclick="tryAutoLoad()">🔄 再取得</button>';
+  el.innerHTML = '🔐 自動データ（' + fmtUpdated(updatedAt) + '更新・build'+(document.querySelector('meta[name="taxiintel-build"]')||{}).content+'） <button class="reload-btn" style="font-size:10px;padding:2px 8px;" onclick="tryAutoLoad()">🔄 再取得</button>';
   el.style.display = 'block';
 }
 async function tryAutoLoad() {

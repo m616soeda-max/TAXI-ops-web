@@ -2,7 +2,7 @@
 <html lang="ja">
 <head>
 <meta charset="UTF-8">
-<meta name="taxiops-build" content="202612261397">
+<meta name="taxiops-build" content="202612261398">
 <script src="capacitor.js"></script>
 <meta name="referrer" content="no-referrer">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
@@ -7204,7 +7204,7 @@ function applyTheme(theme){
   document.body.classList.toggle('light-base', !!t.light);
   const btn = document.getElementById('themeToggleBtn');
   if(btn) btn.textContent = t.icon;
-  (function(){var m=document.querySelector('meta[name="taxiops-build"]');var v=m?m.content:'';var e=document.getElementById('appVerLbl');if(e&&v)e.textContent='app'+v.slice(-3);})();
+  (function(){var m=document.querySelector('meta[name="taxiops-build"]');var v=m?m.content:'';var e=document.getElementById('appVerLbl');if(e&&v){e.textContent='app'+v.slice(-3)+' 🔄';e.style.cursor='pointer';e.title='タップで最新確認';e.onclick=async()=>{e.textContent='確認中…';try{const r=await fetch('https://raw.githubusercontent.com/m616soeda-max/TAXI-ops-web/main/app.html?t='+Date.now(),{cache:'no-store'});const t=await r.text();const mm=t.match(/taxiops-build" content="(\d+)"/);if(mm&&mm[1]>v){toast('新版 build'+mm[1].slice(-3)+' があります。再読み込みします');setTimeout(()=>location.reload(),800);}else{e.textContent='app'+v.slice(-3)+' ✓最新';toast('最新です（build'+v.slice(-3)+'）');}}catch(err){e.textContent='app'+v.slice(-3)+' ⚠確認失敗';toast('最新確認に失敗しました');}};}})();
   const nl=document.getElementById('themeNameLbl'); if(nl) nl.textContent=t.label;
   currentThemeId = t.id;
   renderThemePicker();
