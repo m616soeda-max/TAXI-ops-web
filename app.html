@@ -2,7 +2,7 @@
 <html lang="ja">
 <head>
 <meta charset="UTF-8">
-<meta name="taxiops-build" content="202612261396">
+<meta name="taxiops-build" content="202612261397">
 <script src="capacitor.js"></script>
 <meta name="referrer" content="no-referrer">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
@@ -3449,7 +3449,8 @@ function renderHistoryDetail(date){
       ${arH?`<div>実車率<b>${arH.rate.toFixed(1)}%</b></div>`:''}${(()=>{ const d=effectiveDetail(st.shiftDate,st); return d?'<div>迎車距離<b>'+d.pickupKm.toFixed(1)+'km</b></div><div>有効走行率<b>'+d.rate.toFixed(1)+'%</b><span style="display:block;font-size:11px;color:var(--muted2);">実車＋迎車の割合</span></div>':''; })()}
       ${(st.handleTime!==null&&st.handleTime!==undefined)?`<div>ハンドル時間<b>${fmtHM(st.handleTime)}</b></div>`:''}
     </div>
-    <div class="sum-grid">
+    ${(()=>{ const parts=SPECIAL_PAYS.map(p=>{ const es=(st.entries||[]).filter(e=>e.pay===p); return es.length?p+es.length+'件¥'+fmtYen(es.reduce((a,e)=>a+netFare(e),0)):''; }).filter(Boolean); return '<div style="margin-top:8px;padding-top:8px;border-top:1px solid var(--border);font-size:11.5px;color:var(--text);line-height:1.7;">メーター金額<b style="margin-left:4px;">¥'+fmtYen(s.total)+'</b> − 運賃<b style="margin-left:4px;">¥'+fmtYen(s.pureTotal)+'</b> ＝ 差額<b style="margin-left:4px;">¥'+fmtYen(s.total-s.pureTotal)+'</b>'+(parts.length?'<span style="display:block;font-size:10.5px;color:var(--muted);">内訳: '+parts.join(' ・ ')+'</span>':'')+'</div>'; })()}
+<div class="sum-grid">
     ${(()=>{
       const bH = monthRevPriorFor(st.shiftDate);
       const cumI = bH.incl + s.pureTotal;
@@ -3474,7 +3475,7 @@ function renderHistoryDetail(date){
       <div class="gc">無線キャンセル<b>${musenCancelCountH}件</b></div>
     </div>
     ${goInfoLine(st)}
-    <div class="sum-grid">
+<div class="sum-grid">
       <div class="gt">運賃帯</div>
       <div class="gc">ミドル<b>${midCountH}件</b></div>
       <div class="gc">ロング<b>${longCountH}件</b></div>
@@ -6473,7 +6474,8 @@ function renderSummary(){
           ${arS?`<div>実車率<b>${arS.rate.toFixed(1)}%</b></div>`:''}
           ${(state.handleTime!==null&&state.handleTime!==undefined)?`<div>ハンドル時間<b>${fmtHM(state.handleTime)}</b></div>`:''}
         </div>
-        <div class="sum-grid">
+        ${(()=>{ const parts=SPECIAL_PAYS.map(p=>{ const es=(st.entries||[]).filter(e=>e.pay===p); return es.length?p+es.length+'件¥'+fmtYen(es.reduce((a,e)=>a+netFare(e),0)):''; }).filter(Boolean); return '<div style="margin-top:8px;padding-top:8px;border-top:1px solid var(--border);font-size:11.5px;color:var(--text);line-height:1.7;">メーター金額<b style="margin-left:4px;">¥'+fmtYen(s.total)+'</b> − 運賃<b style="margin-left:4px;">¥'+fmtYen(s.pureTotal)+'</b> ＝ 差額<b style="margin-left:4px;">¥'+fmtYen(s.total-s.pureTotal)+'</b>'+(parts.length?'<span style="display:block;font-size:10.5px;color:var(--muted);">内訳: '+parts.join(' ・ ')+'</span>':'')+'</div>'; })()}
+<div class="sum-grid">
           <div class="gt">月間累計営収<span class="edit" id="editMonthCumBtn">✎修正</span></div>
           <div class="gc">税込<b>¥${fmtYen(monthCumIncl)}</b></div>
           <div class="gc">税抜<b>¥${fmtYen10(monthCumExcl)}</b></div>
@@ -6489,7 +6491,7 @@ function renderSummary(){
           <div class="gc">無線キャンセル<b>${musenCancelCount}件</b></div>
         </div>
         ${goInfoLine(state, false)}
-        <div class="sum-grid">
+<div class="sum-grid">
           <div class="gt">運賃帯</div>
           <div class="gc">ミドル<b>${midCountS}件</b></div>
           <div class="gc">ロング<b>${longCountS}件</b></div>
