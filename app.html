@@ -2,7 +2,7 @@
 <html lang="ja">
 <head>
 <meta charset="UTF-8">
-<meta name="taxiops-build" content="202612271404">
+<meta name="taxiops-build" content="202612281405">
 <script src="capacitor.js"></script>
 <meta name="referrer" content="no-referrer">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
@@ -9197,7 +9197,7 @@ async function evBtn(k,kind){
     let tmp=document.getElementById('evTimeTmp');
     if(!tmp){ tmp=document.createElement('input'); tmp.id='evTimeTmp'; tmp.style.display='none'; document.body.appendChild(tmp); }
     tmp.value=fmtTime(state[EV_KEY[k]].t);
-    openTimeKeypad('evTimeTmp',null,()=>{ const m=tmp.value.match(/^(\d+):(\d+)$/); if(m){ state[EV_KEY[k]].t=parseInt(m[1],10)+parseInt(m[2],10)/60; evRefreshStat(); saveState(); toast(({pu:'迎車',bd:'乗車'})[k]+' '+tmp.value+' に修正'); } },({pu:'迎車時刻',bd:'乗車時刻'})[k]);
+    openTimeKeypad('evTimeTmp',null,()=>{ const d=tmp.value.replace(/\D/g,'').padStart(4,'0'); const hh=parseInt(d.slice(0,-2),10), mm=parseInt(d.slice(-2),10); if(mm<60){ state[EV_KEY[k]].t=hh+mm/60; evRefreshStat(); saveState(); toast(({pu:'迎車',bd:'乗車'})[k]+' '+fmtTime(state[EV_KEY[k]].t)+' に修正'); } },({pu:'迎車時刻',bd:'乗車時刻'})[k]);
     return;
   }
   let restNote='';
