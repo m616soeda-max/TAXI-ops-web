@@ -2,7 +2,7 @@
 <html lang="ja">
 <head>
 <meta charset="UTF-8">
-<meta name="taxiops-build" content="202612271403">
+<meta name="taxiops-build" content="202612271404">
 <script src="capacitor.js"></script>
 <meta name="referrer" content="no-referrer">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
@@ -8310,7 +8310,7 @@ function hmFit(pts,trim,minZ){      // trim=true: 外れ値(上下2%)を除い�
   const i0=trim?Math.floor(n*0.02):0, i1=trim?Math.max(i0,Math.ceil(n*0.98)-1):n-1;
   const a=la[i0], b=la[i1], c=lo[i0], d=lo[i1];
   let z=18.5;
-  for(; z>3; z-=0.25){ const p1=tmProj(b,c,z), p2=tmProj(a,d,z); if(Math.abs(p2[0]-p1[0])<=hm.W-60 && Math.abs(p2[1]-p1[1])<=hm.H-60) break; }
+  for(; z>3; z-=0.05){ const p1=tmProj(b,c,z), p2=tmProj(a,d,z); if(Math.abs(p2[0]-p1[0])<=hm.W-60 && Math.abs(p2[1]-p1[1])<=hm.H-60) break; }
   if(a===b && c===d) z=16;
   z=Math.min(19,Math.max(z,minZ||0));
   const p1=tmProj(b,c,z), p2=tmProj(a,d,z);
@@ -9448,9 +9448,9 @@ function tmFit(src,topPad){
   let a=90,b=-90,c=180,d=-180;
   for(const p of pts){ if(p.la<a)a=p.la; if(p.la>b)b=p.la; if(p.lo<c)c=p.lo; if(p.lo>d)d=p.lo; }
   let z=17;
-  for(; z>3; z-=0.25){
+  for(; z>3; z-=0.05){
     const p1=tmProj(b,c,z), p2=tmProj(a,d,z);
-    if(Math.abs(p2[0]-p1[0])<=W-70 && Math.abs(p2[1]-p1[1])<=H-70-TP) break;
+    if(Math.abs(p2[0]-p1[0])<=W-24 && Math.abs(p2[1]-p1[1])<=H-24-TP) break;
   }
   if(pts.length===1) z=16;
   tm.z=z;
