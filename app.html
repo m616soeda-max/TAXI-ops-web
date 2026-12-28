@@ -2,7 +2,7 @@
 <html lang="ja">
 <head>
 <meta charset="UTF-8">
-<meta name="taxiops-build" content="202612281413">
+<meta name="taxiops-build" content="202612281414">
 <script src="capacitor.js"></script>
 <meta name="referrer" content="no-referrer">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
@@ -5370,7 +5370,7 @@ function renderMain(){
           <div class="meter-label">時間帯別目標</div>
           <div class="meter-digit meter-target-big ${achievedM!=null?(achievedM>=100?'pos':'neg'):''}">${achievedM!=null?achievedM.toFixed(0)+'%':'—'}</div>
           <div class="meter-target-caption">${curTargetLabel}<span class="nb">¥${fmtYen(curTarget)}</span></div>
-          <div class="meter-target-caption" style="font-weight:700;overflow:visible;text-overflow:clip;font-size:10px;letter-spacing:-.05em;">${curTarget-billableTotal>0?'<span class="neg">あと¥'+fmtYen(curTarget-billableTotal)+'</span>':'<span class="pos">達成 +¥'+fmtYen(billableTotal-curTarget)+'</span>'}${secElapsedRate!=null?' <span style="color:var(--text);font-weight:700;white-space:nowrap;font-size:11px;">時間経過率'+secElapsedRate.toFixed(0)+'%</span>':''}</div>
+          <div class="meter-target-caption" style="font-weight:700;overflow:visible;text-overflow:clip;font-size:10px;letter-spacing:-.05em;">${curTarget-billableTotal>0?'<span class="neg">あと¥'+fmtYen(curTarget-billableTotal)+'</span>':'<span class="pos">達成 +¥'+fmtYen(billableTotal-curTarget)+'</span>'}${secElapsedRate!=null?' <span style="color:var(--text);font-weight:700;white-space:nowrap;font-size:11px;" id="secElapsedRate">時間経過率'+secElapsedRate.toFixed(0)+'%</span>':''}</div>
         </div>
         <div class="meter-col" style="text-align:center;">
           <div class="meter-label">距離別目標</div>
@@ -8995,6 +8995,7 @@ function speakTest(){
 
 function corePassed(){ if(!state||state.renpaiStart==null) return false; const now=new Date(); let h=now.getHours()+now.getMinutes()/60; const dl=state.renpaiStart+CFG.coreH; if(dl>=24 && h<12) h+=24; return h>=dl; }
 let coreSpokenFor=null;
+setInterval(()=>{ try{ const el=document.getElementById('secElapsedRate'); if(!el||!state||state.depTime==null) return; const idx=sectionIndexOf(evNowH()); const end=idx<CUTOFFS.length?CUTOFFS[idx]:state.depTime+CFG.returnH; const start=idx>0?CUTOFFS[idx-1]:state.depTime; if(end>start) el.textContent='時間経過率'+Math.max(0,Math.min(100,(evNowH()-start)/(end-start)*100)).toFixed(0)+'%'; }catch(e){} },10000);
 setInterval(()=>{ try{ if(!state||state.renpaiStart==null||state.coreHidden) return; if(corePassed()){ const key=state.shiftDate+'_'+state.renpaiStart; if(coreSpokenFor!==key){ coreSpokenFor=key; speakJa('コアタイム終了です。コアタイム終了です',true); } const el=document.getElementById('coreDeadline'); if(el && !el.classList.contains('core-blink')) el.classList.add('core-blink'); } }catch(e){} },5000);
 document.addEventListener('click',e=>{ const el=e.target.closest && e.target.closest('#coreDeadline'); if(el && corePassed()){ state.coreHidden=true; saveState(); el.remove(); const rb=document.getElementById('editRenpaiBtn2'); if(rb) rb.remove(); } });
 
