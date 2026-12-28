@@ -2,7 +2,7 @@
 <html lang="ja">
 <head>
 <meta charset="UTF-8">
-<meta name="taxiops-build" content="202612281423">
+<meta name="taxiops-build" content="202612281424">
 <script src="capacitor.js"></script>
 <meta name="referrer" content="no-referrer">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
@@ -5396,9 +5396,9 @@ function renderMain(){
       <div class="meter-sub2">
         <div>メーター金額<b>¥${fmtYen(total)}</b></div>
         <div id="distCell" style="cursor:pointer;white-space:nowrap;">${(()=>{ const ar=shiftActualRate(state); return (ar ? '走行距離・実車率' : '走行距離<span style="color:var(--muted2);font-size:8px;"> ▸降車時点</span>') + '<b>' + fmtKm(dist) + 'km' + (ar ? '<span style="margin-left:5px;font-size:12px;">' + ar.rate.toFixed(0) + '%</span>' : '') + '</b>'; })()}</div>
-        <div>高速代<b>¥${fmtYen(tollTotal)}</b>${(()=>{ const er=effectiveRate(state.shiftDate); return er!=null?'<span style="display:block;font-size:11px;color:var(--muted);">有効走行率 <b class="'+(er>=90?'pos':er<80?'neg':'')+'" style="display:inline;font-size:15.5px;">'+Math.round(er)+'%</b></span>':''; })()}</div>
+        <div>高速代<b>¥${fmtYen(tollTotal)}</b></div>
         <div>手数料<b>¥${fmtYen(feeTotal)}</b></div>
-        <div>現金収入<b>¥${fmtYen(cashTotal)}</b></div>
+        <div>現金収入<b>¥${fmtYen(cashTotal)}</b></div>${(()=>{ const er=effectiveRate(state.shiftDate); return er!=null?'<div>有効走行率<b class="'+(er>=90?'pos':er<80?'neg':'')+'">'+Math.round(er)+'%</b></div>':''; })()}
         ${lastRateHTML?'<div style="grid-column:1 / span 3;">'+lastRateHTML+'</div>':''}
 
       </div>
