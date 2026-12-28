@@ -2,7 +2,7 @@
 <html lang="ja">
 <head>
 <meta charset="UTF-8">
-<meta name="taxiops-build" content="202612281427">
+<meta name="taxiops-build" content="202612281428">
 <script src="capacitor.js"></script>
 <meta name="referrer" content="no-referrer">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
@@ -9528,7 +9528,7 @@ function tmDraw(){
   }
   if(tm.pins && tm.pins.length){      // 迎車ボタン(黄)・乗車(赤)・降車(青)の地点。点線の枠は、まだ記録していない押下分
     const PC={pu:'#f0b400',bd:'#e5262b',dr:'#1f78ff'};      // 文字は付けず色だけ(黄=迎車・赤=乗車・青=降車)。線が見えるよう小さくする
-    for(const k of ['dr','bd','pu']) for(const p of tm.pins){
+    const placedBadges=[]; for(const k of ['dr','bd','pu']) for(const p of tm.pins){
       if(p.k!==k) continue;
       const q=xy(p), hd=tmPinHeading(p);
       if(hd!==null){      // 進行方向の矢印(黄=迎車・赤=乗車・青=降車)
@@ -9542,7 +9542,7 @@ function tmDraw(){
         ctx.lineWidth=1.5; ctx.strokeStyle='#fff'; if(p.pending) ctx.setLineDash([2,2]); ctx.stroke(); ctx.setLineDash([]);
       }
       if(k==='dr' && p.n && !(pl && !pl.done && p.t!=null && evDayStart(tm.date)+p.t*3600>pl.cur)){      // 降車地に営業番号のバッジ(白丸・赤枠・紺数字)。動画再生中は通過した分だけ出す
-        const bx=q[0]+11, by=q[1]-11, r=p.n>=10?10:8.5;
+        let bx=q[0]+11, by=q[1]-11; const r=p.n>=10?10:8.5; for(let tries=0;tries<8 && placedBadges.some(b=>Math.hypot(b[0]-bx,b[1]-by)<17);tries++){ by+=15; if(tries===3){ bx+=17; by=q[1]-11; } } placedBadges.push([bx,by]);
         ctx.beginPath(); ctx.arc(bx,by,r,0,Math.PI*2); ctx.fillStyle='#fff'; ctx.fill();
         ctx.lineWidth=2; ctx.strokeStyle='#e5262b'; ctx.stroke();
         ctx.fillStyle='#16294d'; ctx.font='bold '+(p.n>=10?10:11)+'px sans-serif'; ctx.textAlign='center'; ctx.textBaseline='middle';
