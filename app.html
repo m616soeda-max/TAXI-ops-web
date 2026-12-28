@@ -2,7 +2,7 @@
 <html lang="ja">
 <head>
 <meta charset="UTF-8">
-<meta name="taxiops-build" content="202612281425">
+<meta name="taxiops-build" content="202612281426">
 <script src="capacitor.js"></script>
 <meta name="referrer" content="no-referrer">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
@@ -9248,7 +9248,7 @@ function evPinsFor(date){             // 地図に出す地点(迎車ボタン�
   if(!st) return [];
   const out=[];
   const add=(k,o,t,pending,n)=>{ if(o&&o.la!=null) out.push({k,la:o.la,lo:o.lo,t:(o.t!=null?o.t:t),ad:o.ad||'',kind:o.k||'',pending:!!pending,n:n||null}); };
-  (st.entries||[]).forEach((e,i)=>{ if(e.pay==='障割') return; add('dr',e.dr,e.time,false,i+1); add('bd',e.bd); add('pu',e.pu); });
+  let nn=0; (st.entries||[]).forEach(e=>{ if(e.pay==='障割') return; if(e.dr&&e.dr.la!=null) nn++; add('dr',e.dr,e.time,false,nn||null); add('bd',e.bd); add('pu',e.pu); });
   add('dr',st.evDr,null,true); add('bd',st.evBd,null,true); add('pu',st.evPu,null,true);
   return out;
 }
