@@ -2,7 +2,7 @@
 <html lang="ja">
 <head>
 <meta charset="UTF-8">
-<meta name="taxiops-build" content="202612281416">
+<meta name="taxiops-build" content="202612281417">
 <script src="capacitor.js"></script>
 <meta name="referrer" content="no-referrer">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
@@ -785,14 +785,14 @@
   #mainView .btn,#mainView .btn-ghost{font-size:15px;font-weight:700;}
   /* build370: KPI注記（12時迄に¥28,000等）が…で切れないよう列幅を配分し、記録ボタン文字も15pxに */
   #mainView .meter-target-caption{font-size:11px;letter-spacing:-.04em;}
-  #mainView .meter-row3 .meter-col:nth-child(1){flex:1.12;} #mainView .meter-row3 .meter-col:nth-child(4){flex:.78;}
-  #mainView .meter-row3 .meter-col:nth-child(2){flex:2.3;} #mainView .meter-row3 .meter-col:nth-child(3){flex:.95;}
+  #mainView .meter-row3 .meter-col:nth-child(1){flex:1.25;} #mainView .meter-row3 .meter-col:nth-child(4){flex:.85;}
+  #mainView .meter-row3 .meter-col:nth-child(2){flex:1.95;} #mainView .meter-row3 .meter-col:nth-child(3){flex:1.45;}
   #mainView .meter-label{white-space:nowrap;letter-spacing:.02em;}
   #mainView .meter-label,#mainView .meter-elapsed,#mainView .meter-target-caption,#mainView .meter-sub2 div,#mainView .meter-digit .unit{color:var(--muted) !important;}
-  /* build416: 上部フォント 大20/中13.5/小11 の3種 */
-  #mainView .meter-digit,#mainView .meter-sub b,#mainView .meter-sub2 b{font-size:20px !important;}
-  #mainView .meter-sub div,#mainView .meter-sub2 div{font-size:13.5px !important;}
-  #mainView .meter-label,#mainView .meter-elapsed,#mainView .meter-target-caption,#mainView .meter-digit .unit{font-size:11px !important;letter-spacing:-.06em !important;}
+  /* build417: 上部フォント 大18/中14/小12 の3種 */
+  #mainView .meter-digit,#mainView .meter-sub b,#mainView .meter-sub2 b{font-size:18px !important;}
+  #mainView .meter-sub div,#mainView .meter-sub2 div{font-size:14px !important;}
+  #mainView .meter-label,#mainView .meter-elapsed,#mainView .meter-target-caption,#mainView .meter-digit .unit{font-size:12px !important;letter-spacing:-.06em !important;overflow:visible !important;text-overflow:clip !important;}
   #mainRecordsToggleBtn{font-size:15px !important;} #mainView .btn,#mainView .btn-ghost,#mainView .chip,#mainView input[type=text],#mainView select{height:34px !important;min-height:34px !important;max-height:34px !important;padding-top:0 !important;padding-bottom:0 !important;box-sizing:border-box;}
   /* 記録編集モーダルも出動中画面と同じ44pxに揃える */
   #hemOverlay .chip,#hemOverlay input[type=text],#hemOverlay .btn-ghost,#hemOverlay .confirm-cancel,#hemOverlay .confirm-ok-amber,#hemOverlay .val-btn{height:40px !important;min-height:40px !important;max-height:40px !important;padding-top:0 !important;padding-bottom:0 !important;box-sizing:border-box;}
@@ -3434,7 +3434,7 @@ function renderHistoryDetail(date){
       <div class="meter-col" style="text-align:center;">
         <div class="meter-label">距離別目標</div>
         <div class="meter-digit meter-target-big ${achievedDistMH!=null?(achievedDistMH>=100?'pos':'neg'):''}">${achievedDistMH!=null?achievedDistMH.toFixed(0)+'%':'—'}</div>
-        <div class="meter-target-caption"><span class="nb">${CFG.kmStep}</span>km毎<span class="nb">¥${fmtYen(CFG.kmPay)}</span></div>
+        <div class="meter-target-caption"><span class="nb">${CFG.kmStep}km=¥${fmtYen(CFG.kmPay)}</span></div>
       </div>
       <div class="meter-col" style="text-align:left;">
         <div class="meter-label">出庫から</div>
@@ -5360,11 +5360,11 @@ function renderMain(){
   document.getElementById('mainView').innerHTML = `
 
     <div class="meter">
-      <div style="display:flex;justify-content:space-between;align-items:center;font-size:9.5px;color:var(--text);margin-bottom:4px;flex-wrap:wrap;gap:2px 6px;">
+      <div style="display:flex;justify-content:space-between;align-items:center;font-size:12px;color:var(--text);margin-bottom:4px;flex-wrap:wrap;gap:2px 6px;">
         <span id="editDepBtn" style="cursor:pointer;text-decoration:underline dotted;">出庫<span class="nb">${fmtTime(state.depTime)}</span> ✎</span>
         ${state.coreHidden?'':`<span id="editRenpaiBtn2" style="cursor:pointer;text-decoration:underline dotted;">連配${state.renpaiStart!=null?'<span class="nb">'+fmtTime(state.renpaiStart)+'</span>':'未設定'} ✎</span>`}${state.renpaiStart!=null && !state.coreHidden?`<span id="coreDeadline" class="${corePassed()?'core-blink':''}" title="タップで非表示">コアタイム期限<span class="nb">${fmtTime(state.renpaiStart+CFG.coreH)}</span></span>`:''}
         <span id="editWeatherBtn2" style="cursor:pointer;text-decoration:underline dotted;">天気${state.weather?state.weather:'未設定'} ✎</span>
-        ${shiftDayTag(state.shiftDate)?`<span style="flex:0 0 100%;display:flex;justify-content:space-between;align-items:center;"><span id="shiftDayTag" style="font-size:13px;font-weight:700;line-height:1.1;white-space:nowrap;">${shiftDayTag(state.shiftDate)}</span><span style="font-size:9px;white-space:nowrap;">回送<span class="nb">${fmtTime(state.depTime+CFG.kaisoH)}</span><span id="kaisoRemain">${kaisoRemainText(state.depTime)}</span>・帰庫<span class="nb">${fmtTime(state.depTime+CFG.returnH)}</span></span></span>`:`<span style="font-size:9px;margin-left:auto;">回送<span class="nb">${fmtTime(state.depTime+CFG.kaisoH)}</span><span id="kaisoRemain">${kaisoRemainText(state.depTime)}</span>・帰庫<span class="nb">${fmtTime(state.depTime+CFG.returnH)}</span></span>`}
+        ${shiftDayTag(state.shiftDate)?`<span style="flex:0 0 100%;display:flex;justify-content:space-between;align-items:center;"><span id="shiftDayTag" style="font-size:14px;font-weight:700;line-height:1.1;white-space:nowrap;">${shiftDayTag(state.shiftDate)}</span><span style="font-size:12px;white-space:nowrap;">回送<span class="nb">${fmtTime(state.depTime+CFG.kaisoH)}</span><span id="kaisoRemain">${kaisoRemainText(state.depTime)}</span>・帰庫<span class="nb">${fmtTime(state.depTime+CFG.returnH)}</span></span></span>`:`<span style="font-size:12px;margin-left:auto;">回送<span class="nb">${fmtTime(state.depTime+CFG.kaisoH)}</span><span id="kaisoRemain">${kaisoRemainText(state.depTime)}</span>・帰庫<span class="nb">${fmtTime(state.depTime+CFG.returnH)}</span></span>`}
       </div>
       <div class="meter-row3">
         <div class="meter-col" style="text-align:left;">
@@ -5375,12 +5375,12 @@ function renderMain(){
           <div class="meter-label">時間帯別目標</div>
           <div class="meter-digit meter-target-big ${achievedM!=null?(achievedM>=100?'pos':'neg'):''}">${achievedM!=null?achievedM.toFixed(0)+'%':'—'}</div>
           <div class="meter-target-caption">${curTargetLabel}<span class="nb">¥${fmtYen(curTarget)}</span></div>
-          <div class="meter-target-caption" style="font-weight:700;overflow:visible;text-overflow:clip;letter-spacing:-.05em;">${curTarget-billableTotal>0?'<span class="neg">あと¥'+fmtYen(curTarget-billableTotal)+'</span>':'<span class="pos">達成 +¥'+fmtYen(billableTotal-curTarget)+'</span>'}${secElapsedRate!=null?' <span style="color:var(--muted);font-weight:700;white-space:nowrap;" id="secElapsedRate">時間経過率'+secElapsedRate.toFixed(0)+'%</span>':''}</div>
+          <div class="meter-target-caption" style="font-weight:700;overflow:visible;text-overflow:clip;letter-spacing:-.05em;white-space:normal;line-height:1.15;">${curTarget-billableTotal>0?'<span class="neg">あと¥'+fmtYen(curTarget-billableTotal)+'</span>':'<span class="pos">達成 +¥'+fmtYen(billableTotal-curTarget)+'</span>'}${secElapsedRate!=null?' <span style="color:var(--muted);font-weight:700;white-space:nowrap;" id="secElapsedRate">時間経過率'+secElapsedRate.toFixed(0)+'%</span>':''}</div>
         </div>
         <div class="meter-col" style="text-align:center;">
           <div class="meter-label">距離別目標</div>
           <div class="meter-digit meter-target-big ${achievedDistM!=null?(achievedDistM>=100?'pos':'neg'):''}">${achievedDistM!=null?achievedDistM.toFixed(0)+'%':'—'}</div>
-          <div class="meter-target-caption"><span class="nb">${CFG.kmStep}</span>km毎<span class="nb">¥${fmtYen(CFG.kmPay)}</span></div>
+          <div class="meter-target-caption"><span class="nb">${CFG.kmStep}km=¥${fmtYen(CFG.kmPay)}</span></div>
         </div>
         <div class="meter-col" style="text-align:left;">
           <div class="meter-label">出庫から</div>
@@ -5390,19 +5390,19 @@ function renderMain(){
       </div>
       <div class="meter-sub">
         <div>組数<b>${count}組</b></div>
-        <div>運賃<b>¥${fmtYen(pureTotal)}</b><span style="display:block;font-size:11px;color:var(--text);">税抜<span class="nb">¥${fmtYen10(pureTotal/TAX_RATE)}</span></span></div>
+        <div>運賃<b>¥${fmtYen(pureTotal)}</b><span style="display:block;font-size:12px;color:var(--muted);">税抜<span class="nb">¥${fmtYen10(pureTotal/TAX_RATE)}</span></span></div>
         <div>組単価<b>¥${fmtYen(unitRate)}</b></div>
       </div>
       <div class="meter-sub2">
         <div>メーター金額<b>¥${fmtYen(total)}</b></div>
-        <div id="distCell" style="cursor:pointer;white-space:nowrap;">${(()=>{ const ar=shiftActualRate(state); return (ar ? '走行距離・実車率' : '走行距離<span style="color:var(--muted2);font-size:8px;"> ▸降車時点</span>') + '<b>' + fmtKm(dist) + 'km' + (ar ? '<span style="margin-left:5px;font-size:10.5px;">' + ar.rate.toFixed(0) + '%</span>' : '') + (()=>{ const er=effectiveRate(state.shiftDate); return er!=null?'<span style="margin-left:5px;font-size:10.5px;">有効'+Math.round(er)+'%</span>':''; })() + '</b>'; })()}</div>
+        <div id="distCell" style="cursor:pointer;white-space:nowrap;">${(()=>{ const ar=shiftActualRate(state); return (ar ? '走行距離・実車率' : '走行距離<span style="color:var(--muted2);font-size:8px;"> ▸降車時点</span>') + '<b>' + fmtKm(dist) + 'km' + (ar ? '<span style="margin-left:5px;font-size:12px;">' + ar.rate.toFixed(0) + '%</span>' : '') + (()=>{ const er=effectiveRate(state.shiftDate); return er!=null?'<span style="margin-left:5px;font-size:12px;">有効'+Math.round(er)+'%</span>':''; })() + '</b>'; })()}</div>
         <div>高速代<b>¥${fmtYen(tollTotal)}</b></div>
         <div>手数料<b>¥${fmtYen(feeTotal)}</b></div>
         <div>現金収入<b>¥${fmtYen(cashTotal)}</b></div>
         ${lastRateHTML?'<div style="grid-column:1 / span 3;">'+lastRateHTML+'</div>':''}
 
       </div>
-      ${goInfoLine(state,false).replace('font-size:10.5px','font-size:13px').replace('margin:-2px 0 8px','margin:4px 0 0')}
+      ${goInfoLine(state,false).replace('font-size:10.5px','font-size:14px').replace('margin:-2px 0 8px','margin:4px 0 0')}
     </div>
 
     ${mainViewMode==='form' ? `
