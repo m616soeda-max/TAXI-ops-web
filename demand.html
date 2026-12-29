@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
-<meta name="taxidemand-build" content="2026121709">
+<meta name="taxidemand-build" content="2026123010">
 <title>需要マップ</title>
 <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css">
 <style>
@@ -790,7 +790,15 @@ function locateMe(done){
     if(done) done(true);
   }, () => { if(done) done(false); }, {timeout:6000, maximumAge:60000, enableHighAccuracy:true});
 }
-document.getElementById('locBtn').onclick = () => { if(myLoc) map.setView(myLoc, 14); else locateMe(); };
+document.getElementById('locBtn').onclick = () => { if(myLoc) map.setView(myLoc, 14); else locateMe();
+/* 自車追従: 移動に合わせて青丸を更新（地図は勝手に動かさない） */
+if(navigator.geolocation && navigator.geolocation.watchPosition){
+  navigator.geolocation.watchPosition(pos => {
+    myLoc = [pos.coords.latitude, pos.coords.longitude];
+    if(myMarker) myMarker.setLatLng(myLoc);
+    else myMarker = L.circleMarker(myLoc, {radius:9, color:'#ffffff', weight:2.5, fillColor:'#1f78ff', fillOpacity:1}).addTo(map).bindPopup('現在地');
+  }, () => {}, {maximumAge:5000, enableHighAccuracy:true});
+} };
 locateMe();
 /* 近い順リスト: 表示中のピンを現在地から近い順に並べる（迎車地・乗車地と同じ方式） */
 function havKm(a, b){
