@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
-<meta name="taxidemand-build" content="2026123010">
+<meta name="taxidemand-build" content="2026123011">
 <title>需要マップ</title>
 <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css">
 <style>
@@ -800,6 +800,13 @@ if(navigator.geolocation && navigator.geolocation.watchPosition){
   }, () => {}, {maximumAge:5000, enableHighAccuracy:true});
 } };
 locateMe();
+/* Ops本体から自車位置を受け取る（iframe内GPSが止まる端末向け） */
+window.addEventListener('message', e => {
+  const m = e.data; if(!m || m.type !== 'taxiops-loc') return;
+  myLoc = [m.la, m.lo];
+  if(myMarker) myMarker.setLatLng(myLoc);
+  else myMarker = L.circleMarker(myLoc, {radius:9, color:'#ffffff', weight:2.5, fillColor:'#1f78ff', fillOpacity:1}).addTo(map).bindPopup('現在地');
+});
 /* 近い順リスト: 表示中のピンを現在地から近い順に並べる（迎車地・乗車地と同じ方式） */
 function havKm(a, b){
   const R = 6371, dLa = (b[0]-a[0])*Math.PI/180, dLo = (b[1]-a[1])*Math.PI/180;

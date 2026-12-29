@@ -2,7 +2,7 @@
 <html lang="ja">
 <head>
 <meta charset="UTF-8">
-<meta name="taxiops-build" content="202612301434">
+<meta name="taxiops-build" content="202612301435">
 <script src="capacitor.js"></script>
 <meta name="referrer" content="no-referrer">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
@@ -3868,6 +3868,7 @@ function demandShowMsg(text, retry){
   m.innerHTML=''; const d=document.createElement('div'); d.style.whiteSpace='pre-wrap'; d.textContent=text; m.appendChild(d);
   if(retry){ const b=document.createElement('button'); b.textContent='もう一度読み込む'; b.onclick=()=>{ demandStale=true; demandMounted=false; openDemand(true); }; m.appendChild(b); }
 }
+setInterval(()=>{ try{ if(demandFrame && demandFrame.contentWindow && demandEl && demandEl.classList.contains('show') && typeof trackPts!=='undefined' && trackPts.length){ const p=trackPts[trackPts.length-1]; demandFrame.contentWindow.postMessage({type:'taxiops-loc',la:p.la,lo:p.lo},'*'); } }catch(e){} },3000);
 function demandMount(html){
   demandFrame.srcdoc=html; demandFrame.style.display='block';
   const dt=document.querySelector('#demandBar .t'); if(dt) dt.textContent='需要マップ build '+demandBuildOf(html);
