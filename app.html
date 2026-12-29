@@ -2,7 +2,7 @@
 <html lang="ja">
 <head>
 <meta charset="UTF-8">
-<meta name="taxiops-build" content="202612291429">
+<meta name="taxiops-build" content="202612292430">
 <script src="capacitor.js"></script>
 <meta name="referrer" content="no-referrer">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
@@ -1189,6 +1189,19 @@
   #summaryView .sum-grid .gt, #historyView .sum-grid .gt,
   #summaryView .sum-grid .gc, #historyView .sum-grid .gc{ font-size:9px; }
   #summaryView .sum-grid .gc b, #historyView .sum-grid .gc b{ font-size:11.5px; letter-spacing:0; }
+  /* まとめ・履歴詳細はスクロール前提で大きく(2026-12-29) */
+  #summaryView .summary-time, #historyView .summary-time{ font-size:13px; }
+  #summaryView .go-info-line, #historyView .go-info-line{ font-size:13px !important; }
+  #summaryView .meter-label, #historyView .meter-label{ font-size:12.5px !important; }
+  #summaryView .meter-digit, #historyView .meter-digit{ font-size:26px !important; }
+  #summaryView .meter-target-caption, #historyView .meter-target-caption{ font-size:12px !important; }
+  #summaryView .summary-sub div, #historyView .summary-sub div{ font-size:12.5px; }
+  #summaryView .summary-sub b, #historyView .summary-sub b{ font-size:24px; }
+  #summaryView .summary-sub + .summary-sub div, #historyView .summary-sub + .summary-sub div{ font-size:12.5px; }
+  #summaryView .summary-sub + .summary-sub b, #historyView .summary-sub + .summary-sub b{ font-size:18px; }
+  #summaryView .sum-grid .gt, #historyView .sum-grid .gt,
+  #summaryView .sum-grid .gc, #historyView .sum-grid .gc{ font-size:12.5px; }
+  #summaryView .sum-grid .gc b, #historyView .sum-grid .gc b{ font-size:17px; }
   #historyView .meter-target-caption{ white-space:normal; overflow:visible; text-overflow:clip; line-height:1.15; }
 
   .track-overlay{position:fixed;inset:0;z-index:15;background:var(--bg);display:flex;flex-direction:column;padding:6px 6px calc(6px + env(safe-area-inset-bottom,0px));gap:6px;}
