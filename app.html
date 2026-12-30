@@ -2,7 +2,7 @@
 <html lang="ja">
 <head>
 <meta charset="UTF-8">
-<meta name="taxiops-build" content="202612301438">
+<meta name="taxiops-build" content="202612301439">
 <script src="capacitor.js"></script>
 <meta name="referrer" content="no-referrer">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
@@ -3276,7 +3276,7 @@ function openHistoryEntryModal(st, date, entryId){
     if((puS&&puH===null)||(bdS&&bdH===null)){ toast('迎車・乗車の時刻の形式が正しくありません(例: 1231)'); return; }
     if(bdH!==null && bdH>t){ toast('乗車時刻が降車時刻より後になっています'); return; }
     if(puH!==null && bdH!==null && puH>bdH){ toast('迎車時刻が乗車時刻より後になっています'); return; }
-    const pl=await hemResolve();
+    const okBtn=overlay.querySelector('#hemOk'); okBtn.textContent='更新中…'; const pl=await Promise.race([hemResolve(), new Promise(r=>setTimeout(()=>r(hemPl),1500))]);
     ['pu','bd','dr'].forEach(k=>{ if(pl[k]) entry[k]=pl[k]; else delete entry[k]; });
     entry.time = t;
     entry.fare = fare;
