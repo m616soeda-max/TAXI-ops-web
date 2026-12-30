@@ -2,7 +2,7 @@
 <html lang="ja">
 <head>
 <meta charset="UTF-8">
-<meta name="taxiops-build" content="202612301436">
+<meta name="taxiops-build" content="202612301437">
 <script src="capacitor.js"></script>
 <meta name="referrer" content="no-referrer">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
@@ -5389,8 +5389,8 @@ function renderMain(){
         <div class="meter-col" style="text-align:center;">
           <div class="meter-label">時間帯別目標</div>
           <div class="meter-digit meter-target-big ${achievedM!=null?(achievedM>=100?'pos':'neg'):''}" id="achievedTimeDigit">${achievedM!=null?achievedM.toFixed(0)+'%':'—'}</div>
-          <div class="meter-target-caption">${curTargetLabel}<span class="nb">¥${fmtYen(curTarget)}</span></div>
-          <div class="meter-target-caption" style="font-weight:700;overflow:visible;text-overflow:clip;letter-spacing:-.05em;white-space:normal;line-height:1.15;">${curTarget-billableTotal>0?'<span class="neg">あと¥'+fmtYen(curTarget-billableTotal)+'</span>':'<span class="pos">達成 +¥'+fmtYen(billableTotal-curTarget)+'</span>'}${secElapsedRate!=null?' <span style="color:var(--muted);font-weight:700;white-space:nowrap;" id="secElapsedRate">時間経過率'+secElapsedRate.toFixed(0)+'%</span>':''}</div>
+          <div class="meter-target-caption" id="curTargetCaption">${curTargetLabel}<span class="nb">¥${fmtYen(curTarget)}</span></div>
+          <div class="meter-target-caption" style="font-weight:700;overflow:visible;text-overflow:clip;letter-spacing:-.05em;white-space:normal;line-height:1.15;"><span id="curTargetRemain">${curTarget-billableTotal>0?'<span class="neg">あと¥'+fmtYen(curTarget-billableTotal)+'</span>':'<span class="pos">達成 +¥'+fmtYen(billableTotal-curTarget)+'</span>'}</span>${secElapsedRate!=null?' <span style="color:var(--muted);font-weight:700;white-space:nowrap;" id="secElapsedRate">時間経過率'+secElapsedRate.toFixed(0)+'%</span>':''}</div>
         </div>
         <div class="meter-col" style="text-align:center;">
           <div class="meter-label">距離別目標</div>
@@ -9023,6 +9023,10 @@ setInterval(()=>{ try{
   const idx=sectionIndexOf(nowH); const tgt=idx<SECTION_TARGETS.length?SECTION_TARGETS[idx]:FINAL_TARGET;
   const at=document.getElementById('achievedTimeDigit');
   if(at&&tgt>0){ const v=c.billableTotal/tgt*100; at.textContent=v.toFixed(0)+'%'; at.classList.toggle('pos',v>=100); at.classList.toggle('neg',v<100); }
+  const cap=document.getElementById('curTargetCaption');
+  if(cap) cap.innerHTML=(idx<CUTOFFS.length?'<span class="nb">'+CUTOFFS[idx]+'</span>時迄に':'帰庫迄に')+'<span class="nb">¥'+fmtYen(tgt)+'</span>';
+  const rem=document.getElementById('curTargetRemain');
+  if(rem) rem.innerHTML=tgt-c.billableTotal>0?'<span class="neg">あと¥'+fmtYen(tgt-c.billableTotal)+'</span>':'<span class="pos">達成 +¥'+fmtYen(c.billableTotal-tgt)+'</span>';
   const ad=document.getElementById('achievedDistDigit');
   if(ad){ let km=c.dist; try{ const g=gpsKmBetween(state.shiftDate,state.depTime,nowH); if(g&&g.km>km) km=g.km; }catch(e){}
     const dt=km/CFG.kmStep*CFG.kmPay; if(dt>0){ const v=c.billableTotal/dt*100; ad.textContent=v.toFixed(0)+'%'; ad.classList.toggle('pos',v>=100); ad.classList.toggle('neg',v<100); } }
