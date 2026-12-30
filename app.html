@@ -2,7 +2,7 @@
 <html lang="ja">
 <head>
 <meta charset="UTF-8">
-<meta name="taxiops-build" content="202612301440">
+<meta name="taxiops-build" content="202612301441">
 <script src="capacitor.js"></script>
 <meta name="referrer" content="no-referrer">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
@@ -5407,6 +5407,7 @@ function renderMain(){
         <div>組数<b>${count}組</b></div>
         <div>運賃<b>¥${fmtYen(pureTotal)}</b><span style="display:block;font-size:12px;color:var(--muted);">税抜<span class="nb">¥${fmtYen10(pureTotal/TAX_RATE)}</span></span></div>
         <div>組単価<b>¥${fmtYen(unitRate)}</b></div>
+        <div style="margin-left:auto;display:flex;gap:6px;"><button class="btn-ghost" id="yaesuLiveBtn" style="height:34px;padding:0 10px;">📷八重洲</button><button class="btn-ghost" id="hanedaLiveBtn" style="height:34px;padding:0 10px;">📷羽田</button></div>
       </div>
       <div class="meter-sub2">
         <div>メーター金額<b>¥${fmtYen(total)}</b></div>
@@ -9015,6 +9016,21 @@ function speakTest(){
 
 function corePassed(){ if(!state||state.renpaiStart==null) return false; const now=new Date(); let h=now.getHours()+now.getMinutes()/60; const dl=state.renpaiStart+CFG.coreH; if(dl>=24 && h<12) h+=24; return h>=dl; }
 let coreSpokenFor=null;
+document.addEventListener('click',e=>{
+  const y=e.target.closest('#yaesuLiveBtn'), h=e.target.closest('#hanedaLiveBtn');
+  if(!y&&!h) return;
+  const ov=document.createElement('div');
+  ov.style.cssText='position:fixed;inset:0;z-index:9000;background:rgba(0,0,0,.92);overflow:auto;padding:12px;';
+  const stamp=()=>new Date().toLocaleTimeString('ja-JP',{hour12:false});
+  if(y){ const base='https://svc01.p-counter.jp/doc-server-taxi/tokyo_taxi/data/';
+    ov.innerHTML='<div style="color:#fff;font-weight:700;margin-bottom:8px;">八重洲口 <span id="ylT"></span>（10秒更新・タップで閉じる）</div><div style="color:#ccc;font-size:12px;">乗り場・客列</div><img id="ylA" style="width:100%;border-radius:8px;"><div style="color:#ccc;font-size:12px;margin-top:8px;">待機所</div><img id="ylB" style="width:100%;border-radius:8px;">';
+    const upd=()=>{ const t=Date.now(); ov.querySelector('#ylA').src=base+'cam_a.jpg?t='+t; ov.querySelector('#ylB').src=base+'park.jpg?t='+t; ov.querySelector('#ylT').textContent=stamp(); };
+    document.body.appendChild(ov); upd(); const iv=setInterval(upd,10000); ov.onclick=()=>{clearInterval(iv);ov.remove();};
+  } else {
+    ov.innerHTML='<div style="color:#fff;font-weight:700;margin-bottom:8px;">羽田TP（✕で閉じる）</div><button id="hlX" style="position:absolute;top:10px;right:12px;padding:8px 14px;border-radius:8px;">✕</button><iframe src="https://ttc.taxi-inf.jp/" style="width:100%;height:88%;border:0;background:#fff;border-radius:8px;"></iframe>';
+    document.body.appendChild(ov); ov.querySelector('#hlX').onclick=()=>ov.remove();
+  }
+});
 setInterval(()=>{ try{
   if(!state||state.depTime==null) return;
   const c=computeCumulative(); const nowH=evNowH();
