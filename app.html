@@ -2,7 +2,7 @@
 <html lang="ja">
 <head>
 <meta charset="UTF-8">
-<meta name="taxiops-build" content="202612301435">
+<meta name="taxiops-build" content="202612301436">
 <script src="capacitor.js"></script>
 <meta name="referrer" content="no-referrer">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
@@ -4693,7 +4693,7 @@ function statsAt(entriesList){
   const count = dedupeByTime(billable).length;
   const total = fareable.reduce((s,e)=>s+netFare(e),0);
   const lastTime = entriesList.length ? entriesList[entriesList.length-1].time : state.depTime;
-  const elapsed = Math.max(lastTime - state.depTime, 0.0167);
+  const elapsed = Math.max(evNowH() - state.depTime, 0.0167);
   return {
     count, total, elapsed,
     hourly: total/elapsed,
@@ -5254,7 +5254,7 @@ function renderMain(){
   const entries = state.entries;
   const {count, total, billableTotal, pureTotal, cashTotal, tollFee, tollTotal, feeTotal, dist} = computeCumulative();
   const lastTime = entries.length ? entries[entries.length-1].time : state.depTime;
-  const elapsed = Math.max(lastTime - state.depTime, 0.0167);
+  const elapsed = Math.max(evNowH() - state.depTime, 0.0167);
   const hourlyRate = billableTotal / elapsed;
   const unitRate = count>0 ? billableTotal/count : 0;
   const low = hourlyRate<CFG.rateGood;
@@ -5384,17 +5384,17 @@ function renderMain(){
       <div class="meter-row3">
         <div class="meter-col" style="text-align:left;">
           <div class="meter-label">累計時間単価</div>
-          <div class="meter-digit ${low?'low':''}">¥${fmtYen(hourlyRate)}<span class="unit">/h</span></div>
+          <div class="meter-digit ${low?'low':''}" id="hourlyDigit">¥${fmtYen(hourlyRate)}<span class="unit">/h</span></div>
         </div>
         <div class="meter-col" style="text-align:center;">
           <div class="meter-label">時間帯別目標</div>
-          <div class="meter-digit meter-target-big ${achievedM!=null?(achievedM>=100?'pos':'neg'):''}">${achievedM!=null?achievedM.toFixed(0)+'%':'—'}</div>
+          <div class="meter-digit meter-target-big ${achievedM!=null?(achievedM>=100?'pos':'neg'):''}" id="achievedTimeDigit">${achievedM!=null?achievedM.toFixed(0)+'%':'—'}</div>
           <div class="meter-target-caption">${curTargetLabel}<span class="nb">¥${fmtYen(curTarget)}</span></div>
           <div class="meter-target-caption" style="font-weight:700;overflow:visible;text-overflow:clip;letter-spacing:-.05em;white-space:normal;line-height:1.15;">${curTarget-billableTotal>0?'<span class="neg">あと¥'+fmtYen(curTarget-billableTotal)+'</span>':'<span class="pos">達成 +¥'+fmtYen(billableTotal-curTarget)+'</span>'}${secElapsedRate!=null?' <span style="color:var(--muted);font-weight:700;white-space:nowrap;" id="secElapsedRate">時間経過率'+secElapsedRate.toFixed(0)+'%</span>':''}</div>
         </div>
         <div class="meter-col" style="text-align:center;">
           <div class="meter-label">距離別目標</div>
-          <div class="meter-digit meter-target-big ${achievedDistM!=null?(achievedDistM>=100?'pos':'neg'):''}">${achievedDistM!=null?achievedDistM.toFixed(0)+'%':'—'}</div>
+          <div class="meter-digit meter-target-big ${achievedDistM!=null?(achievedDistM>=100?'pos':'neg'):''}" id="achievedDistDigit">${achievedDistM!=null?achievedDistM.toFixed(0)+'%':'—'}</div>
           <div class="meter-target-caption"><span class="nb">${CFG.kmStep}km=¥${fmtYen(CFG.kmPay)}</span></div>
         </div>
         <div class="meter-col" style="text-align:left;">
@@ -9015,6 +9015,18 @@ function speakTest(){
 
 function corePassed(){ if(!state||state.renpaiStart==null) return false; const now=new Date(); let h=now.getHours()+now.getMinutes()/60; const dl=state.renpaiStart+CFG.coreH; if(dl>=24 && h<12) h+=24; return h>=dl; }
 let coreSpokenFor=null;
+setInterval(()=>{ try{
+  if(!state||state.depTime==null) return;
+  const c=computeCumulative(); const nowH=evNowH();
+  const hd=document.getElementById('hourlyDigit');
+  if(hd){ const hr=c.billableTotal/Math.max(nowH-state.depTime,0.0167); hd.innerHTML='¥'+fmtYen(hr)+'<span class="unit">/h</span>'; hd.classList.toggle('low',hr<CFG.rateGood); }
+  const idx=sectionIndexOf(nowH); const tgt=idx<SECTION_TARGETS.length?SECTION_TARGETS[idx]:FINAL_TARGET;
+  const at=document.getElementById('achievedTimeDigit');
+  if(at&&tgt>0){ const v=c.billableTotal/tgt*100; at.textContent=v.toFixed(0)+'%'; at.classList.toggle('pos',v>=100); at.classList.toggle('neg',v<100); }
+  const ad=document.getElementById('achievedDistDigit');
+  if(ad){ let km=c.dist; try{ const g=gpsKmBetween(state.shiftDate,state.depTime,nowH); if(g&&g.km>km) km=g.km; }catch(e){}
+    const dt=km/CFG.kmStep*CFG.kmPay; if(dt>0){ const v=c.billableTotal/dt*100; ad.textContent=v.toFixed(0)+'%'; ad.classList.toggle('pos',v>=100); ad.classList.toggle('neg',v<100); } }
+}catch(e){} },10000);
 setInterval(()=>{ try{ const el=document.getElementById('secElapsedRate'); if(!el||!state||state.depTime==null) return; const idx=sectionIndexOf(evNowH()); const end=idx<CUTOFFS.length?CUTOFFS[idx]:state.depTime+CFG.returnH; const start=idx>0?CUTOFFS[idx-1]:state.depTime; if(end>start) el.textContent='時間経過率'+Math.max(0,Math.min(100,(evNowH()-start)/(end-start)*100)).toFixed(0)+'%'; }catch(e){} },10000);
 setInterval(()=>{ try{ if(!state||state.renpaiStart==null||state.coreHidden) return; if(corePassed()){ const key=state.shiftDate+'_'+state.renpaiStart; if(coreSpokenFor!==key){ coreSpokenFor=key; speakJa('コアタイム終了です。コアタイム終了です',true); } const el=document.getElementById('coreDeadline'); if(el && !el.classList.contains('core-blink')) el.classList.add('core-blink'); } }catch(e){} },5000);
 document.addEventListener('click',e=>{ const el=e.target.closest && e.target.closest('#coreDeadline'); if(el && corePassed()){ state.coreHidden=true; saveState(); el.remove(); const rb=document.getElementById('editRenpaiBtn2'); if(rb) rb.remove(); } });
