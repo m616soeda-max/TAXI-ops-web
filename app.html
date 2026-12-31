@@ -2,7 +2,7 @@
 <html lang="ja">
 <head>
 <meta charset="UTF-8">
-<meta name="taxiops-build" content="202612311451">
+<meta name="taxiops-build" content="202612311452">
 <script src="capacitor.js"></script>
 <meta name="referrer" content="no-referrer">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
@@ -1831,6 +1831,7 @@ function planAdjustedTarget(mk){
 function applyPlanTargets(monthKey){
   const mk=monthKey||monthKeyOf((state&&state.shiftDate)||todayLocalStr());
   const adj=planAdjustedTarget(mk); if(adj==null) return null;
+  if(!CFG._manualTargets){ CFG._manualTargets=CFG.targets.slice(); CFG._manualFinal=CFG.finalTarget; }
   const per=adj/TEN_MILLION_PLAN[mk].shifts;
   const r100=v=>Math.round(v/100)*100;
   CFG.targets[0]=r100(per*24800/107200);
@@ -7977,12 +7978,13 @@ function openSettingsModal(){
   const inp=(id,val,w,extra)=>'<input id="'+id+'" value="'+String(val).replace(/"/g,'&quot;')+'" inputmode="'+(extra||'decimal')+'" style="width:'+w+'px;padding:6px 7px;border-radius:8px;border:1px solid var(--border);background:var(--card2,#1b1f27);color:var(--text);font-size:14px;text-align:right;">';
   const row=(label,html)=>'<div style="display:flex;align-items:center;gap:6px;flex-wrap:wrap;font-size:13px;color:var(--text);padding:4px 0;"><span style="flex:1 1 96px;color:var(--muted);">'+label+'</span>'+html+'</div>';
   const h=(t)=>'<div style="font-weight:700;font-size:13px;color:var(--text);margin-top:10px;border-top:1px solid var(--border);padding-top:8px;">'+t+'</div>';
-  let tg=''; for(let i=0;i<CFG.cutoffs.length;i++) tg+=row('目標'+(i+1),inp('cfCut'+i,CFG.cutoffs[i],44)+'時迄に ¥'+inp('cfTgt'+i,CFG.targets[i],86,'numeric'));
+  const _mt=CFG._manualTargets||CFG.targets, _mf=(CFG._manualFinal!=null?CFG._manualFinal:CFG.finalTarget);
+  let tg=''; for(let i=0;i<CFG.cutoffs.length;i++) tg+=row('目標'+(i+1),inp('cfCut'+i,CFG.cutoffs[i],44)+'時迄に ¥'+inp('cfTgt'+i,_mt[i],86,'numeric'));
   ov.innerHTML='<div style="width:100%;max-width:440px;max-height:92vh;overflow:auto;background:var(--card);border:1px solid var(--border);border-radius:14px;padding:14px;display:flex;flex-direction:column;gap:2px;box-shadow:0 10px 40px rgba(0,0,0,.5);">'
     +'<div style="font-weight:700;font-size:15px;color:var(--text);">⚙ 設定</div>'
     +'<div style="font-size:11px;color:var(--muted);">保存すると画面を読み込み直します。過去の出番の表示も、新しい基準で計算し直されます。</div>'
-    +h('時間帯別の目標(税込)')+tg
-    +row('出番終了(帰庫)まで','¥'+inp('cfFinal',CFG.finalTarget,86,'numeric'))
+    +h('時間帯別の目標(税込)')+'<div style="font-size:11px;color:var(--muted);">テンミリオンチャレンジ2027の計画月（2026年12月〜2027年11月）は、表示中の目標が自動で切り替わります。ここは計画外の月用の手動値です。</div>'+tg
+    +row('出番終了(帰庫)まで','¥'+inp('cfFinal',_mf,86,'numeric'))
     +h('距離の目標')
     +row('ペース',inp('cfKmStep',CFG.kmStep,46)+'kmごとに ¥'+inp('cfKmPay',CFG.kmPay,74,'numeric'))
     +h('時間単価の色分け(円/h)')
