@@ -2,7 +2,7 @@
 <html lang="ja">
 <head>
 <meta charset="UTF-8">
-<meta name="taxiops-build" content="202612311452">
+<meta name="taxiops-build" content="202701011453">
 <script src="capacitor.js"></script>
 <meta name="referrer" content="no-referrer">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
@@ -4537,7 +4537,7 @@ function renderSetup(){
     const dateVal = document.getElementById('dateInput').value || todayLocalStr();
     const t = parseTime(v);
     if(t===null){ toast('時刻の形式が正しくありません(例: 0730)'); return; }
-    if(!state.goRank || state.goRank.rank==null || state.goRank.total==null){ toast('GOランキング(順位と何人中)を入れてください'); openRankModal(); return; }
+    if(!state.goRank || state.goRank.rank==null){ toast('GOランキングの順位を入れてください(総人数は空欄でOK)'); openRankModal(); return; }
     skipDraftOnce = true; try{ localStorage.removeItem(SETUP_DRAFT_KEY); }catch(e){}
     state.depTime = t; state.shiftDate = dateVal; state.entries = []; state.returnTime = null; state.evPu = state.evBd = state.evDr = null; state.rests = [];
     state.restRun = (()=>{ const q=String(dateVal).split('-'); return new Date(+q[0],+q[1]-1,+q[2]).getTime() + Math.round(t*60)*60000; })();   // 出庫と同時に休憩タイマー開始。開始は入力した出庫時刻(迎車が鳴らないときの鳴り待ち用。迎車・乗車を押すと終了、10分未満は自動で削除)
