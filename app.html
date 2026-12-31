@@ -2,7 +2,7 @@
 <html lang="ja">
 <head>
 <meta charset="UTF-8">
-<meta name="taxiops-build" content="202612311448">
+<meta name="taxiops-build" content="202612311449">
 <script src="capacitor.js"></script>
 <meta name="referrer" content="no-referrer">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
@@ -5450,7 +5450,7 @@ function renderMain(){
         <div>組数<b>${count}組</b></div>
         <div>運賃<b>¥${fmtYen(pureTotal)}</b><span style="display:block;font-size:12px;color:var(--muted);">税抜<span class="nb">¥${fmtYen10(pureTotal/TAX_RATE)}</span></span></div>
         <div>組単価<b>¥${fmtYen(unitRate)}</b></div>
-        <div style="margin-left:auto;display:grid;grid-template-columns:1fr 1fr;gap:4px;align-self:flex-start;margin-top:-38px;flex:1.4;">${['yaesuLiveBtn:📷八重洲','hanedaLiveBtn:📷羽田','ginzaLiveBtn:📷銀座','domeLiveBtn:📷ドーム'].map(x=>{const p=x.split(':');return '<button class="btn-ghost" id="'+p[0]+'" style="height:24px;min-height:0;padding:0 6px;white-space:nowrap;font-size:11px;">'+p[1]+'</button>';}).join('')}</div>
+        <div style="margin-left:auto;display:grid;grid-template-columns:1fr 1fr;gap:4px;align-self:flex-start;margin-top:-27px;flex:1.4;">${['yaesuLiveBtn:📷八重洲','hanedaLiveBtn:📷羽田','ginzaLiveBtn:📷銀座','domeLiveBtn:📷ドーム'].map(x=>{const p=x.split(':');return '<button class="btn-ghost" id="'+p[0]+'" style="height:24px;min-height:0;padding:0 6px;white-space:nowrap;font-size:11px;">'+p[1]+'</button>';}).join('')}</div>
       </div>
       <div class="meter-sub2">
         <div>メーター金額<b>¥${fmtYen(total)}</b></div>
