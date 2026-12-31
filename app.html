@@ -2,7 +2,7 @@
 <html lang="ja">
 <head>
 <meta charset="UTF-8">
-<meta name="taxiops-build" content="202612311449">
+<meta name="taxiops-build" content="202612311450">
 <script src="capacitor.js"></script>
 <meta name="referrer" content="no-referrer">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
@@ -9071,9 +9071,10 @@ document.addEventListener('click',e=>{
     document.body.appendChild(ov); upd(); const iv=setInterval(upd,10000); ov.onclick=()=>{clearInterval(iv);ov.remove();};
   } else if(g||d){
     const title=g?'銀座乗り場':'東京ドームシティ';
-    const src=g?'https://ginza.taxi-inf.jp/':'https://www.youtube.com/embed/7XzfKy8CzdY?autoplay=1&mute=1&playsinline=1';
+    if(g){ window.open('http://ginza.taxi-inf.jp/','_blank'); return; }
+    const src='https://www.youtube.com/embed/7XzfKy8CzdY?autoplay=1&mute=1&playsinline=1';
     ov.innerHTML='<div style="color:#fff;font-weight:700;margin-bottom:8px;">'+title+'</div><button id="hlX" style="position:absolute;top:10px;right:12px;padding:8px 14px;border-radius:8px;">✕</button>'
-      +'<iframe src="'+src+'" allow="autoplay;encrypted-media;picture-in-picture" allowfullscreen style="width:100%;height:82%;border:0;background:#fff;border-radius:8px;"></iframe>'
+      +'<iframe src="'+src+'" referrerpolicy="strict-origin-when-cross-origin" allow="autoplay;encrypted-media;picture-in-picture" allowfullscreen style="width:100%;height:82%;border:0;background:#fff;border-radius:8px;"></iframe>'
       +(g?'<div style="margin-top:8px;"><a href="http://ginza.taxi-inf.jp/" target="_blank" style="color:#8ab4ff;">表示されない場合はこちら</a></div>':'');
     document.body.appendChild(ov); ov.querySelector('#hlX').onclick=()=>ov.remove();
   } else {
