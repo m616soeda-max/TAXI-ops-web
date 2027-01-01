@@ -2,7 +2,7 @@
 <html lang="ja">
 <head>
 <meta charset="UTF-8">
-<meta name="taxiops-build" content="202701011455">
+<meta name="taxiops-build" content="202701011456">
 <script src="capacitor.js"></script>
 <meta name="referrer" content="no-referrer">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
@@ -7959,12 +7959,12 @@ function restBtn(){
   const now=Date.now();
   const pend=restPendingStart();
   if(!state.restRun && pend){
-    state.restSuppressUntil=now+5*60000; toast('休憩タイマーを止めました(止まったまま5分たつと自動で再開します)');
+    state.restSuppressUntil=now+30000; toast('休憩タイマーを止めました(止まったまま30秒たつと自動で再開します)');
   } else if(!state.restRun){
     state.restSuppressUntil=null; state.restRun=now; restDiscardAt=0;
     toast('休憩タイマー開始(完全停止'+CFG.restMin+'分以上で休憩に数えます)');
   } else {
-    state.restSuppressUntil=now+5*60000;
+    state.restSuppressUntil=now+30000;
     const el=now-state.restRun;
     if(el>=REST_MIN_MS){
       restFinish(now);
