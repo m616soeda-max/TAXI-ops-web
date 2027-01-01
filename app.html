@@ -2,7 +2,7 @@
 <html lang="ja">
 <head>
 <meta charset="UTF-8">
-<meta name="taxiops-build" content="202701011454">
+<meta name="taxiops-build" content="202701011455">
 <script src="capacitor.js"></script>
 <meta name="referrer" content="no-referrer">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
@@ -7872,7 +7872,7 @@ function restPendingStart(){     // 自動検出の前段階: 止まっている
       if(trackDistM(lastP,f)>=REST_STILL_M || (trackDistM(lastP,f)>=12 && f.spd!=null && f.spd>=1.2)) return 0;   // もう走り出している
     }
     const t=restStopStart();
-    if(state.restSuppress && t<=state.restSuppress) return 0;
+    if(state.restSuppressUntil && Date.now()<state.restSuppressUntil) return 0;
     if(restList(state).some(r=>t<r.e)) return 0;   // 記録済みの休憩と同じ停車は表示でも数え直さない
     return (Date.now()-t >= REST_PRE_SHOW_S*1000) ? t : 0;
   }catch(e){ return 0; }
@@ -7918,7 +7918,7 @@ function restAutoTick(){
     if((state.evPu || state.evBd) && !state.evDr) return;                    // 乗車中(降車を押すまで)
     if(trackWatchId===null || trackDate!==state.shiftDate || !trackPts.length) return;
     const st=restStopStart();
-    if(state.restSuppress && st<=state.restSuppress) return;
+    if(state.restSuppressUntil && Date.now()<state.restSuppressUntil) return;
     if(Date.now()-st < REST_MIN_MS) return;
     if(restList(state).some(r=>st<r.e)) return;   // 記録済みの休憩と同じ停車(12mで終了した直後など)は二重に始めない
     const last=trackPts[trackPts.length-1];
@@ -7959,12 +7959,12 @@ function restBtn(){
   const now=Date.now();
   const pend=restPendingStart();
   if(!state.restRun && pend){
-    state.restSuppress=pend; toast('休憩タイマーを止めました(この停車では自動で再開しません)');
+    state.restSuppressUntil=now+5*60000; toast('休憩タイマーを止めました(止まったまま5分たつと自動で再開します)');
   } else if(!state.restRun){
-    state.restSuppress=null; state.restRun=now; restDiscardAt=0;
+    state.restSuppressUntil=null; state.restRun=now; restDiscardAt=0;
     toast('休憩タイマー開始(完全停止'+CFG.restMin+'分以上で休憩に数えます)');
   } else {
-    state.restSuppress=state.restRun;
+    state.restSuppressUntil=now+5*60000;
     const el=now-state.restRun;
     if(el>=REST_MIN_MS){
       restFinish(now);
